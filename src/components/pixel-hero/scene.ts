@@ -8,14 +8,14 @@ import {
 	drawModal,
 	drawRocket,
 	drawSteam,
-	drawToast,
 } from "./effects";
 import { FLOOR_Y, type Layout, makeLayout } from "./layout";
 import { P, type SceneTheme, setSceneTheme } from "./palette";
 import { easeInOut, easeOut, lerp, rect, span } from "./pixels";
 import { doorOpenAmount, drawRoomLife, drawStaticRoom } from "./room";
 import { drawMonitorGlow, drawScreens, screenPower } from "./screens";
-import { BOOT, LIVE_AT, LOOP, T, TOOL_CALLS } from "./timeline";
+import { drawAgents, drawDispatchFlash, drawHearts } from "./agents";
+import { BOOT, LIVE_AT, LOOP, T } from "./timeline";
 
 /* ───────────── modals ───────────── */
 
@@ -70,8 +70,8 @@ const arc = (p: number, from: number, to: number, lift: number) => lerp(from, to
 
 const typing = (t: number, hipX: number, hipY: number): Pose => {
 	const f = Math.floor(t * 9) % 2;
-	// every few seconds he glances over his shoulder, then back to the screens
-	const glance = (t > 5.3 && t < 5.75) || (t > 9.1 && t < 9.6);
+	// glances over his shoulder at the agents working, then back to the screens
+	const glance = (t > 6.3 && t < 6.8) || (t > 7.9 && t < 8.4) || (t > 12.2 && t < 12.6);
 	return {
 		view: "back",
 		x: hipX,
@@ -120,7 +120,38 @@ const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
 			pose: { view: "back", x: seatX, y: Math.round(lerp(standY, seatY, p)), legs: { kind: p > 0.5 ? "none" : "stand" } },
 		};
 	}
-	if (t < T.lookUp[0]) return { ...base, mugOnDesk: true, seated: true, pose: typing(t, seatX, seatY) };
+	if (t < T.dispatch[0]) return { ...base, mugOnDesk: true, seated: true, pose: typing(t, seatX, seatY) };
+
+	if (t < T.dispatch[1]) {
+		// snaps his fingers at the rack: "go"
+		const p = span(t, T.dispatch[0], T.dispatch[1]);
+		const point: Arm = p < 0.15 ? [-11, -9, -14, -14] : [-12, -10, -19, -15];
+		return {
+			...base,
+			mugOnDesk: true,
+			seated: true,
+			pose: {
+				view: "back",
+				x: seatX,
+				y: seatY,
+				headTurn: "left",
+				armL: point,
+				armR: REST_BEHIND_R,
+			},
+		};
+	}
+
+	if (t < T.converge[0]) return { ...base, mugOnDesk: true, seated: true, pose: typing(t, seatX, seatY) };
+
+	if (t < T.lookUp[0]) {
+		// leans back while the agents bring the PR over
+		return {
+			...base,
+			mugOnDesk: true,
+			seated: true,
+			pose: { view: "back", x: seatX, y: seatY, headDy: -1, armsBehind: true, armL: REST_BEHIND_L, armR: REST_BEHIND_R },
+		};
+	}
 
 	if (t < T.lookUp[1]) {
 		// notices the modal: leans back, a beat of anticipation
@@ -388,6 +419,7 @@ export const createScene = (canvas: HTMLCanvasElement, initialTheme: SceneTheme 
 
 		ctx.drawImage(room, 0, 0);
 		drawRoomLife(ctx, l, t, doorOpenAmount(t));
+		drawDispatchFlash(ctx, l, t);
 		drawMonitorGlow(ctx, l, t);
 		drawScreens(ctx, l, t);
 
@@ -435,10 +467,11 @@ export const createScene = (canvas: HTMLCanvasElement, initialTheme: SceneTheme 
 			drawModal(ctx, m2, t);
 		}
 
-		// tool calls stack above the left monitor
-		TOOL_CALLS.forEach((call, i) => {
-			drawToast(ctx, l.monL.x - 2, l.monL.y - 30 + (i % 3) * 9, call.text, t, call.at);
-		});
+		// the agents: flights, work effects, PR card and tool-call bubbles
+		drawAgents(ctx, l, t);
+		drawHearts(ctx, l, t);
+		// finger snap that dispatches them
+		drawBurst(ctx, t, T.dispatch[0] + 0.1, l.chairX - 19, l.seatHip - 15, 10, 5, [P.modal, P.codeFn, P.warn], 0.6);
 
 		// approval feedback
 		const b1 = buttonTop(m1);

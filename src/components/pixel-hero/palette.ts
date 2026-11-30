@@ -103,6 +103,15 @@ const NIGHT = {
 	lip: "#7a3b2e",
 	tag: "#ff5a2e",
 	beanieRib: "#22222e",
+	// the three agents
+	agentCode: "#ff8a4c",
+	agentCodeDark: "#c2522a",
+	agentTest: "#3fd6c6",
+	agentTestDark: "#1f8f86",
+	agentReview: "#a594ff",
+	agentReviewDark: "#6a55d6",
+	visor: "#10142a",
+	heart: "#ff5a7a",
 };
 
 export type PaletteKey = keyof typeof NIGHT;

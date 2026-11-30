@@ -108,33 +108,6 @@ export const drawModal = (ctx: CanvasRenderingContext2D, m: ModalSpec, t: number
 	ctx.drawImage(img, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
 };
 
-/* ───────────── tool-call toasts ───────────── */
-
-const checkSmall = () =>
-	sprite(["....g", "...g.", "g.g..", ".g..."], {
-		g: P.ok,
-	});
-let checkSmallCache: HTMLCanvasElement | null = null;
-
-export const drawToast = (ctx: CanvasRenderingContext2D, x: number, y: number, text: string, t: number, at: number) => {
-	const age = t - at;
-	if (age < 0 || age > 1.6) return;
-	const slide = Math.round((1 - Math.min(1, age / 0.15)) * -8);
-	const w = textWidth(text) + 11;
-	const fade = age > 1.3 ? span(age, 1.3, 1.6) : 0;
-	ctx.save();
-	if (fade > 0) ctx.globalAlpha = 1 - fade;
-	rect(ctx, x + slide - 1, y - 1, w + 2, 9, P.ink);
-	rect(ctx, x + slide, y, w, 7, "#121a36");
-	rect(ctx, x + slide, y, 1, 7, P.codeFn);
-	if (!checkSmallCache) checkSmallCache = checkSmall();
-	const done = age > 0.35;
-	if (done) ctx.drawImage(checkSmallCache, x + slide + 3, y + 1);
-	else px(ctx, x + slide + 4 + (Math.floor(age * 12) % 3), y + 3, P.codeFn);
-	drawText(ctx, text, x + slide + 9, y + 1, done ? P.codeText : P.codeDim);
-	ctx.restore();
-};
-
 /* ───────────── particles ───────────── */
 
 /** Radial sparkle burst, deterministic from (seed, t). */

@@ -1,4 +1,5 @@
 import { drawText, textWidth } from "./font";
+import { agentColor } from "./agents";
 import type { Box, Layout } from "./layout";
 import { P, isDay } from "./palette";
 import { px, rand, rect, span } from "./pixels";
@@ -115,11 +116,13 @@ const agentsPanel = (ctx: CanvasRenderingContext2D, s: Box, t: number) => {
 		const p = span(t, a.start, a.end);
 		const done = p >= 1;
 		const running = t >= a.start && !done;
-		const dot = done ? P.ok : running ? (Math.floor(t * 8) % 2 ? P.codeFn : P.codeDim) : P.screenLine;
+		// each row wears its agent's colour, matching the bot in the room
+		const color = agentColor(a.agent);
+		const dot = done ? P.ok : running ? (Math.floor(t * 8) % 2 ? color : P.codeDim) : color;
 		rect(ctx, s.x + 1, y, 2, 2, dot);
 		const barW = s.w - 6;
 		rect(ctx, s.x + 4, y, barW, 2, P.screenLine);
-		rect(ctx, s.x + 4, y, Math.round(barW * p), 2, done ? P.okDark : P.codeFn);
+		rect(ctx, s.x + 4, y, Math.round(barW * p), 2, done ? P.okDark : color);
 		if (done) px(ctx, s.x + 4 + barW - 1, y, P.ok);
 	});
 };

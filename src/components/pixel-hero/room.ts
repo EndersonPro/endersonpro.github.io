@@ -1,7 +1,8 @@
 import { drawText, textWidth } from "./font";
 import { FLOOR_Y, type Layout } from "./layout";
 import { P, isDay } from "./palette";
-import { dither, line, px, rand, rect, span, sprite } from "./pixels";
+import { T } from "./timeline";
+import { dither, line, px, rand, rect, span } from "./pixels";
 import {
 	drawBackpack,
 	drawBin,
@@ -18,6 +19,7 @@ import {
 	drawTowerBody,
 	drawTowerLights,
 	drawWhiteboard,
+	drawWhiteboardLive,
 } from "./props";
 
 /* ───────────── static layer: drawn once per resize ───────────── */
@@ -188,13 +190,14 @@ const drawShelf = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	px(ctx, tx + 1, y - 7, P.codeNum);
 };
 
-const robotSprite = () =>
-	sprite(["...k...", "...a...", ".kkkkk.", "kmmmmmk", "kmemmek", "kmmmmmk", ".kkkkk.", ".k...k."], {
-		k: P.ink,
-		a: P.accent,
-		m: P.bezelHi,
-		e: P.codeFn,
-	});
+/** A solved puzzle cube on the shelf (the agents now live in the rack). */
+const drawShelfCube = (ctx: CanvasRenderingContext2D, l: Layout) => {
+	const x = l.shelf.x0 + 20;
+	const y = l.shelf.y - 6;
+	rect(ctx, x - 1, y - 1, 7, 7, P.ink);
+	const faces = [P.accent, P.warn, P.ok, P.codeFn, P.modal, P.codeKey];
+	for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) rect(ctx, x + i * 2, y + j * 2, 1, 1, faces[(i + j * 2) % faces.length]);
+};
 
 const drawPoster = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	const { x, y, w, h } = l.poster;
@@ -219,11 +222,15 @@ const drawRack = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	rect(ctx, x - 1, y - 1, w + 2, h + 1, P.ink);
 	rect(ctx, x, y, w, h, P.bezel);
 	rect(ctx, x, y, w, 1, P.bezelHi);
-	for (let i = 0; i < 6; i++) {
+	for (let i = 0; i < 5; i++) {
 		const sy = y + 3 + i * 7;
 		rect(ctx, x + 2, sy, w - 4, 5, P.stand);
 		rect(ctx, x + 2, sy, w - 4, 1, P.bezelHi);
 	}
+	// the agents' home: a small "AI" plate and a hatch on top
+	rect(ctx, x + 2, y - 3, w - 4, 3, P.ink);
+	rect(ctx, x + 3, y - 2, w - 6, 1, P.stand);
+	drawText(ctx, "AI", x + Math.floor((w - textWidth("AI")) / 2), y + h - 7, P.codeDim);
 };
 
 const drawDoorFrame = (ctx: CanvasRenderingContext2D, l: Layout) => {
@@ -368,7 +375,7 @@ export const drawStaticRoom = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	drawPoster(ctx, l);
 	drawDoorFrame(ctx, l);
 	drawShelf(ctx, l);
-	ctx.drawImage(robotSprite(), l.shelf.x0 + 19, l.shelf.y - 8);
+	drawShelfCube(ctx, l);
 	drawWhiteboard(ctx, l);
 	drawClockFace(ctx, l);
 	drawFrames(ctx, l);
@@ -463,7 +470,7 @@ export const drawRoomLife = (ctx: CanvasRenderingContext2D, l: Layout, t: number
 	// rack LEDs: agents working in the background
 	const r = l.rack;
 	const step = Math.floor(t * 6);
-	for (let i = 0; i < 6; i++) {
+	for (let i = 0; i < 5; i++) {
 		for (let j = 0; j < 3; j++) {
 			const on = rand(step + j * 3, i, 61) > 0.45;
 			const c = j === 0 ? P.ok : j === 1 ? P.codeFn : P.warn;
@@ -471,17 +478,11 @@ export const drawRoomLife = (ctx: CanvasRenderingContext2D, l: Layout, t: number
 		}
 	}
 
-	// robot mascot eyes: blink and glance
-	const rx = l.shelf.x0 + 19;
-	const ry = l.shelf.y - 8;
-	const blinkNow = t % 4.2 < 0.12;
-	rect(ctx, rx + 2, ry + 4, 1, 1, blinkNow ? P.bezelHi : P.codeFn);
-	rect(ctx, rx + 5, ry + 4, 1, 1, blinkNow ? P.bezelHi : P.codeFn);
-	px(ctx, rx + 3, ry + 1, Math.floor(t * 2) % 2 ? P.accent : P.accentHi);
 
 	drawNeon(ctx, l, t);
 	drawDoor(ctx, l, doorOpen);
 	drawClockHands(ctx, l, t);
+	drawWhiteboardLive(ctx, l, t);
 	drawTowerLights(ctx, l, t);
 	drawPhoneScreen(ctx, l, t);
 };
@@ -547,13 +548,14 @@ const drawDoor = (ctx: CanvasRenderingContext2D, l: Layout, open: number) => {
 };
 
 export const doorOpenAmount = (t: number) => {
-	const opening = span(t, 0, 0.4);
-	const closing = 1 - span(t, 17.3, 17.7);
-	if (t < 0.4) return opening;
-	if (t < 2.4) return 1;
-	if (t < 2.8) return 1 - span(t, 2.4, 2.8);
-	if (t < 15.6) return 0;
-	if (t < 16.0) return span(t, 15.6, 16.0);
-	if (t < 17.3) return 1;
-	return closing;
+	const [, walkInEnd] = T.walkIn;
+	const [walkOutStart] = T.walkOut;
+	const [closeStart, closeEnd] = T.doorClose;
+	if (t < 0.4) return span(t, 0, 0.4);
+	if (t < walkInEnd - 0.4) return 1;
+	if (t < walkInEnd) return 1 - span(t, walkInEnd - 0.4, walkInEnd);
+	if (t < walkOutStart + 0.6) return 0;
+	if (t < walkOutStart + 1.0) return span(t, walkOutStart + 0.6, walkOutStart + 1.0);
+	if (t < closeStart) return 1;
+	return 1 - span(t, closeStart, closeEnd);
 };

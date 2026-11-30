@@ -14,6 +14,7 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 
 - S7 — 2026-11-30 user: "Necesito que lo mejores, necesito más densidad y detalle, menos espacio muerto, tal vez que se combine con el fondo de la web".
 - S8 — 2026-11-30 user: "Lo puedes hacer mejor, yo sé que si, también ten en cuenta el modo Light de la web, mejor mi personaje".
+- S9 — 2026-11-30 user: "Creo que podrías mejorar la animación y el escenario, te delo dejaré que decidas tú cómo queda mucho mejor mostrar mi trabajo con agentes en pixel art dale, como mejor te parezca, analízalo exhaustivamente".
 
 ## Tasks
 
@@ -21,6 +22,7 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 - T2 — S6: hero integration, i18n labels, pause control, reduced motion. Route: inline. Status: done.
 - T4 — S7: diorama redesign (transparent surround, fixed 256×124, dense set dressing). Route: inline. Status: done.
 - T5 — S8: bigger detailed character (14 px heads: ribbed beanie with tag, brows, eyes, nose, moustache/beard, lips, earring; 3 px arms; sneakers with orange tab; shoulder glance; grin on cheer) + daytime room for light mode (cream walls, oak, sky with sun and clouds, sunbeam, lights off) wired to <html data-theme>, theme-aware caption. Route: inline. Status: done.
+- T6 — S9: agents as characters. New 22 s script: spec (live whiteboard) → finger-snap dispatch → 3 hover-bots (code/test/review, colour-coded) fly from the rack to stations, tool calls as speech bubbles, reviewer scan beam, ticks on the board → bots carry the PR card that opens the merge modal → deploy → users' hearts from the phone → bots orbit him, fly home; board wiped on exit. Status panel rows match bot colours; rack labelled AI. Route: inline. Status: done.
 - T3 — S2: visual inspection + iteration with headless captures across the timeline, desktop and mobile. Route: inline. Status: done (3 iterations).
 
 ## Log
@@ -36,3 +38,5 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 - L9: Redesign as a cut-away diorama on a transparent canvas (blends with both themes, no dead side space). Added whiteboard with hexagonal-architecture sketch, wall clock, two frames, hanging plant, low bookcase with speaker and cactus, backpack, bin, cable loops, RGB PC tower, buzzing phone tied to agent pings, sticky notes, headphones; wooden slab edge and contact shadow. Checks: build + lint OK; sheets on dark and light backgrounds.
 - L10 (2026-11-30, user, verbatim): "Lo puedes hacer mejor, yo sé que si, también ten en cuenta el modo Light de la web, mejor mi personaje"
 - L11: Site is light by default (data-theme="dark" only for dark) → light visitors now see the day room. Checks: build + lint OK; sheets night/day; real page captured with preferredColorScheme light and dark.
+- L12 (2026-11-30, user, verbatim): "Creo que podrías mejorar la animación y el escenario, te delo dejaré que decidas tú cómo queda mucho mejor mostrar mi trabajo con agentes en pixel art dale, como mejor te parezca, analízalo exhaustivamente"
+- L13: Analysis: agents were abstract (text on screens), orchestration (spec → parallel agents → review → PR → approval → store) was not visible, whiteboard was decor, ending stopped at "LIVE" with no users. v3 makes agents characters and the workflow the plot. Checks: build + lint OK; night and day sheets across the 22 s loop.

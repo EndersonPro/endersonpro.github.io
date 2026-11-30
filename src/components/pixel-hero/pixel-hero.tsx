@@ -6,8 +6,8 @@ import { SCENE_H, SCENE_W } from "./layout";
 import type { SceneTheme } from "./palette";
 import { type Scene, createScene } from "./scene";
 
-/** Moment shown when motion is reduced: deploy done, LIVE on screen, arms up. */
-const STILL_FRAME = 12.9;
+/** Moment shown when motion is reduced: shipped, users reacting, agents celebrating. */
+const STILL_FRAME = 15.75;
 /** Pixel-art cadence: 24 rendered frames per second is plenty and saves battery. */
 const FPS = 24;
 

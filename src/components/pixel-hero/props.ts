@@ -307,3 +307,52 @@ export const drawPhoneScreen = (ctx: CanvasRenderingContext2D, l: Layout, t: num
 	rect(ctx, x - 2 + buzz, y - 3, 11, 2, P.codeFn);
 	ctx.restore();
 };
+
+/**
+ * Live layer on the whiteboard: the new feature he specs is sketched in red while
+ * he types, each agent's box gets a green tick when it finishes, and he wipes the
+ * additions on his way out so the loop starts clean.
+ */
+export const drawWhiteboardLive = (ctx: CanvasRenderingContext2D, l: Layout, t: number) => {
+	const { x, y, w, h } = l.whiteboard;
+	const [specStart, specEnd] = T.spec;
+	const [eraseStart, eraseEnd] = T.erase;
+	if (t < specStart || t > eraseEnd) return;
+	const wipeX = t > eraseStart ? x + Math.round((w * (t - eraseStart)) / (eraseEnd - eraseStart)) : x - 1;
+	ctx.save();
+	ctx.beginPath();
+	ctx.rect(Math.max(x + 1, wipeX), y + 1, w - 2, h - 5);
+	ctx.clip();
+	// new feature: a red box below the core, wired in with a dashed line
+	const p = Math.min(1, (t - specStart) / (specEnd - specStart));
+	const hx = x + 23;
+	const by = y + 18;
+	const steps = Math.floor(p * 14);
+	const outline: Array<[number, number]> = [];
+	for (let i = 0; i <= 6; i++) outline.push([hx - 3 + i, by]);
+	for (let i = 1; i <= 3; i++) outline.push([hx + 3, by + i]);
+	for (let i = 1; i <= 6; i++) outline.push([hx + 3 - i, by + 3]);
+	for (let i = 1; i <= 2; i++) outline.push([hx - 3, by + 3 - i]);
+	outline.slice(0, Math.floor(p * outline.length)).forEach(([px0, py0]) => px(ctx, px0, py0, MARKER_RED));
+	for (let i = 0; i < Math.min(steps, 4); i += 2) px(ctx, hx, by - 1 - i, MARKER_RED);
+	if (p >= 1) rect(ctx, hx - 1, by + 1, 3, 1, MARKER_RED);
+	// ticks as each agent delivers
+	const ticks: Array<[number, number, number]> = [
+		[7.3, x + 4, y + 2],
+		[7.5, x + 37, y + 2],
+		[8.7, x + 37, y + 13],
+	];
+	for (const [at, tx, ty] of ticks) {
+		if (t < at) continue;
+		px(ctx, tx, ty + 1, MARKER_GREEN);
+		px(ctx, tx + 1, ty + 2, MARKER_GREEN);
+		px(ctx, tx + 2, ty + 1, MARKER_GREEN);
+		px(ctx, tx + 3, ty, MARKER_GREEN);
+	}
+	ctx.restore();
+	// the eraser itself, sweeping across
+	if (t > eraseStart && t < eraseEnd) {
+		rect(ctx, wipeX - 2, y + 14, 5, 4, P.ink);
+		rect(ctx, wipeX - 1, y + 15, 3, 2, P.deskFront);
+	}
+};
