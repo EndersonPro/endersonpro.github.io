@@ -2,43 +2,104 @@ import { drawText, textWidth } from "./font";
 import { FLOOR_Y, type Layout } from "./layout";
 import { P } from "./palette";
 import { dither, line, px, rand, rect, span, sprite } from "./pixels";
+import {
+	drawBackpack,
+	drawBin,
+	drawBookcase,
+	drawCables,
+	drawClockFace,
+	drawClockHands,
+	drawFrames,
+	drawHangingPlant,
+	drawHeadphones,
+	drawPhoneBody,
+	drawPhoneScreen,
+	drawStickyNotes,
+	drawTowerBody,
+	drawTowerLights,
+	drawWhiteboard,
+} from "./props";
 
 /* ───────────── static layer: drawn once per resize ───────────── */
 
 const drawWall = (ctx: CanvasRenderingContext2D, l: Layout) => {
-	rect(ctx, 0, 0, l.w, FLOOR_Y, P.wall);
+	const { x0, x1, top } = l.wall;
+	const w = x1 - x0;
+	rect(ctx, x0, top, w, FLOOR_Y - top, P.wall);
 	// vertical light falloff, dithered between bands
-	rect(ctx, 0, 0, l.w, 18, P.wallTop);
-	dither(ctx, 0, 18, l.w, 4, P.wallTop, null);
-	dither(ctx, 0, 62, l.w, 4, null, P.wallLow);
-	rect(ctx, 0, 66, l.w, FLOOR_Y - 66, P.wallLow);
+	rect(ctx, x0, top, w, 14, P.wallTop);
+	dither(ctx, x0, top + 14, w, 4, P.wallTop, null);
+	dither(ctx, x0, 62, w, 4, null, P.wallLow);
+	rect(ctx, x0, 66, w, FLOOR_Y - 66, P.wallLow);
 	// wall panel seams
-	for (let x = (l.cx % 28) - 14; x < l.w; x += 28) rect(ctx, x, 0, 1, 66, P.wallLine);
+	for (let x = x0 + 16; x < x1; x += 28) rect(ctx, x, top, 1, 66 - top, P.wallLine);
 	// wainscot rail + baseboard
-	rect(ctx, 0, 66, l.w, 1, P.trim);
-	rect(ctx, 0, 67, l.w, 1, P.ink);
-	rect(ctx, 0, FLOOR_Y - 3, l.w, 3, P.trim);
-	rect(ctx, 0, FLOOR_Y - 3, l.w, 1, P.frameHi);
+	rect(ctx, x0, 66, w, 1, P.trim);
+	rect(ctx, x0, 67, w, 1, P.ink);
+	rect(ctx, x0, FLOOR_Y - 3, w, 3, P.trim);
+	rect(ctx, x0, FLOOR_Y - 3, w, 1, P.frameHi);
+	// cut-away edges: the wall's thickness seen in section
+	rect(ctx, x0 - 4, top - 4, w + 8, 4, P.frame);
+	rect(ctx, x0 - 4, top - 4, w + 8, 1, P.frameHi);
+	rect(ctx, x0 - 4, top - 4, 4, FLOOR_Y - top + 4, P.frame);
+	rect(ctx, x1, top - 4, 4, FLOOR_Y - top + 4, P.frame);
+	rect(ctx, x0 - 4, top - 4, 1, FLOOR_Y - top + 4, P.frameHi);
+	rect(ctx, x1 + 3, top - 4, 1, FLOOR_Y - top + 4, P.ink);
+	rect(ctx, x0 - 5, top - 5, w + 10, 1, P.ink);
+	rect(ctx, x0 - 5, top - 5, 1, FLOOR_Y - top + 5, P.ink);
+	rect(ctx, x1 + 4, top - 5, 1, FLOOR_Y - top + 5, P.ink);
+	// ambient occlusion in the inner corners
+	ctx.save();
+	ctx.fillStyle = P.ink;
+	for (let i = 0; i < 5; i++) {
+		ctx.globalAlpha = 0.22 * (1 - i / 5);
+		ctx.fillRect(x0 + i, top, 1, FLOOR_Y - top);
+		ctx.fillRect(x1 - 1 - i, top, 1, FLOOR_Y - top);
+		ctx.fillRect(x0, top + i, w, 1);
+	}
+	ctx.restore();
 };
 
 const drawFloor = (ctx: CanvasRenderingContext2D, l: Layout) => {
-	rect(ctx, 0, FLOOR_Y, l.w, l.h - FLOOR_Y, P.floor);
-	for (let y = FLOOR_Y + 3; y < l.h; y += 5) rect(ctx, 0, y, l.w, 1, P.floorLine);
-	for (let y = FLOOR_Y; y < l.h; y += 5) {
-		const off = (y * 7) % 23;
-		for (let x = off; x < l.w; x += 23) rect(ctx, x, y, 1, 3, P.floorLine);
+	const { x0, x1, front, bottom } = l.slab;
+	const w = x1 - x0;
+	// soft contact shadow on the page beneath the diorama
+	ctx.save();
+	ctx.fillStyle = "#000";
+	for (let i = 0; i < 5; i++) {
+		ctx.globalAlpha = 0.16 * (1 - i / 5);
+		ctx.fillRect(x0 + 4 + i * 2, bottom + i, w - 8 - i * 4, 1);
 	}
-	dither(ctx, 0, FLOOR_Y + 1, l.w, 1, P.floorBoard, null);
+	ctx.restore();
+	// slab: top surface (planks) + front face
+	rect(ctx, x0 - 1, FLOOR_Y, w + 2, bottom - FLOOR_Y + 1, P.ink);
+	rect(ctx, x0, FLOOR_Y, w, front - FLOOR_Y, P.floor);
+	for (let y = FLOOR_Y + 3; y < front; y += 4) rect(ctx, x0, y, w, 1, P.floorLine);
+	for (let y = FLOOR_Y; y < front; y += 4) {
+		const off = (y * 7) % 23;
+		for (let x = x0 + off; x < x1; x += 23) rect(ctx, x, y, 1, 3, P.floorLine);
+	}
+	dither(ctx, x0, FLOOR_Y + 1, w, 1, P.floorBoard, null);
+	// front face: end grain of the floorboards
+	rect(ctx, x0, front, w, bottom - front, P.deskFront);
+	rect(ctx, x0, front, w, 1, P.deskTopHi);
+	for (let x = x0 + 5; x < x1; x += 9) rect(ctx, x, front + 1, 1, bottom - front - 1, P.deskShade);
+	rect(ctx, x0, bottom - 1, w, 1, P.deskShade);
 	// rug under the chair
-	const rx = l.cx - 44;
-	const rw = 88;
-	rect(ctx, rx + 2, FLOOR_Y + 2, rw - 4, 14, P.rug);
-	rect(ctx, rx, FLOOR_Y + 4, rw, 10, P.rug);
-	rect(ctx, rx + 2, FLOOR_Y + 2, rw - 4, 1, P.rugEdge);
-	rect(ctx, rx + 2, FLOOR_Y + 15, rw - 4, 1, P.rugEdge);
+	const rx = l.cx - 40;
+	const rw = 80;
+	rect(ctx, rx + 2, FLOOR_Y + 1, rw - 4, 10, P.rug);
+	rect(ctx, rx, FLOOR_Y + 2, rw, 8, P.rug);
+	rect(ctx, rx + 2, FLOOR_Y + 1, rw - 4, 1, P.rugEdge);
+	rect(ctx, rx + 2, FLOOR_Y + 10, rw - 4, 1, P.rugEdge);
 	for (let i = 0; i < rw - 12; i += 6) {
-		px(ctx, rx + 6 + i, FLOOR_Y + 8, P.rugHi);
-		px(ctx, rx + 9 + i, FLOOR_Y + 10, P.rugHi);
+		px(ctx, rx + 6 + i, FLOOR_Y + 4, P.rugHi);
+		px(ctx, rx + 9 + i, FLOOR_Y + 7, P.rugHi);
+	}
+	// fringe
+	for (let y = FLOOR_Y + 3; y < FLOOR_Y + 9; y += 2) {
+		px(ctx, rx - 1, y, P.rugEdge);
+		px(ctx, rx + rw, y, P.rugEdge);
 	}
 };
 
@@ -272,26 +333,25 @@ export const drawStaticRoom = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	drawDoorFrame(ctx, l);
 	drawShelf(ctx, l);
 	ctx.drawImage(robotSprite(), l.shelf.x0 + 19, l.shelf.y - 8);
+	drawWhiteboard(ctx, l);
+	drawClockFace(ctx, l);
+	drawFrames(ctx, l);
+	drawHangingPlant(ctx, l);
+	drawBookcase(ctx, l);
 	drawPlant(ctx, l);
+	drawBackpack(ctx);
+	drawCables(ctx, l);
 	drawDesk(ctx, l);
+	drawTowerBody(ctx, l);
+	drawBin(ctx, l);
 	drawMonitorBody(ctx, l.monL, l.desk.top);
 	drawMonitorBody(ctx, l.monR, l.desk.top);
 	drawMonitorBody(ctx, l.monC, l.desk.top);
+	drawStickyNotes(ctx, l);
 	drawKeyboard(ctx, l);
+	drawHeadphones(ctx, l);
+	drawPhoneBody(ctx, l);
 	drawLamp(ctx, l);
-};
-
-/** Corner vignette drawn on top of everything. */
-export const drawVignette = (ctx: CanvasRenderingContext2D, l: Layout) => {
-	ctx.save();
-	ctx.globalAlpha = 0.35;
-	for (let i = 0; i < 10; i++) {
-		const inset = i;
-		dither(ctx, inset, 0, 1, l.h, i < 4 ? P.ink : null, P.ink);
-		dither(ctx, l.w - 1 - inset, 0, 1, l.h, i < 4 ? P.ink : null, P.ink);
-		ctx.globalAlpha *= 0.82;
-	}
-	ctx.restore();
 };
 
 /* ───────────── dynamic room details ───────────── */
@@ -299,23 +359,25 @@ export const drawVignette = (ctx: CanvasRenderingContext2D, l: Layout) => {
 /** Warm string lights sagging across the top of the wall. */
 const garland = (l: Layout) => {
 	const points: Array<[number, number]> = [];
-	const spans = Math.max(2, Math.round(l.w / 90));
-	const spanW = l.w / spans;
+	const { x0, x1, top } = l.wall;
+	const spans = 3;
+	const spanW = (x1 - x0) / spans;
 	for (let x = 0; x <= l.w; x++) {
-		const local = (x % spanW) / spanW;
-		points.push([x, 3 + Math.round(Math.sin(local * Math.PI) * 7)]);
+		const inside = x >= x0 && x < x1;
+		const local = ((x - x0) % spanW) / spanW;
+		points.push([x, inside ? top + 1 + Math.round(Math.sin(local * Math.PI) * 6) : -1]);
 	}
 	return points;
 };
 
 export const drawGarlandWire = (ctx: CanvasRenderingContext2D, l: Layout) => {
-	for (const [x, y] of garland(l)) px(ctx, x, y, P.ink);
+	for (const [x, y] of garland(l)) if (y >= 0) px(ctx, x, y, P.ink);
 };
 
 const drawGarlandBulbs = (ctx: CanvasRenderingContext2D, l: Layout, t: number) => {
 	const pts = garland(l);
 	const colors = [P.warmLight, P.bulb, P.accentHi, P.warn];
-	for (let i = 0, x = 4; x < l.w; i++, x += 9) {
+	for (let i = 0, x = l.wall.x0 + 4; x < l.wall.x1 - 2; i++, x += 9) {
 		const y = pts[x][1] + 1;
 		const tw = rand(i, Math.floor(t * 1.5), 81) > 0.85;
 		const c = colors[i % colors.length];
@@ -364,6 +426,9 @@ export const drawRoomLife = (ctx: CanvasRenderingContext2D, l: Layout, t: number
 
 	drawNeon(ctx, l, t);
 	drawDoor(ctx, l, doorOpen);
+	drawClockHands(ctx, l, t);
+	drawTowerLights(ctx, l, t);
+	drawPhoneScreen(ctx, l, t);
 };
 
 const drawNeon = (ctx: CanvasRenderingContext2D, l: Layout, t: number) => {
@@ -376,9 +441,13 @@ const drawNeon = (ctx: CanvasRenderingContext2D, l: Layout, t: number) => {
 	rect(ctx, x - 2, y - 2, tw + 4, 14, P.ink);
 	rect(ctx, x - 1, y - 1, tw + 2, 12, "#12101f");
 	if (!off) {
+		// soft neon bloom: stacked translucent rounded plates
 		ctx.save();
-		ctx.globalAlpha = 0.14;
-		dither(ctx, x - 5, y - 5, tw + 10, 20, P.accent, null);
+		ctx.fillStyle = P.accent;
+		for (let i = 0; i < 4; i++) {
+			ctx.globalAlpha = 0.05;
+			ctx.fillRect(x - 3 - i, y - 2 - i, tw + 6 + i * 2, 14 + i * 2);
+		}
 		ctx.restore();
 	}
 	const color = off ? P.accentDark : P.accentHi;

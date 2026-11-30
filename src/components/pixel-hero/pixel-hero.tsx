@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { m } from "../../paraglide/messages.js";
 import { readFrozenTime, readSheetParams } from "./dev-params";
 import { PixelHeroSheet } from "./dev-sheet";
-import { MAX_W, MIN_W, SCENE_H } from "./layout";
+import { SCENE_H, SCENE_W } from "./layout";
 import { type Scene, createScene } from "./scene";
 
 /** Moment shown when motion is reduced: deploy done, LIVE on screen, arms up. */
@@ -14,17 +14,16 @@ const prefersReducedMotion = () =>
 	typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Picks the largest whole number of *device* pixels per art pixel that keeps the
- * stage under `maxCssH`, so every art pixel maps to an identical square block.
+ * Picks the largest whole number of *device* pixels per art pixel that fits the
+ * container width and stays under `maxCssH`, so every art pixel is an identical
+ * square block. Below 1 device pixel per art pixel we fall back to smooth-free
+ * downscaling rather than overflowing.
  */
 const fit = (cssW: number, maxCssH: number, dpr: number) => {
-	const deviceW = Math.max(1, Math.floor(cssW * dpr));
-	const byWidth = Math.floor(deviceW / MIN_W);
+	const byWidth = Math.floor((cssW * dpr) / SCENE_W);
 	const byHeight = Math.floor((maxCssH * dpr) / SCENE_H);
-	let scale = Math.max(1, Math.min(byWidth, byHeight));
-	if (Math.floor(deviceW / scale) > MAX_W) scale = Math.ceil(deviceW / MAX_W);
-	const logicalW = Math.floor(deviceW / scale);
-	return { scale, logicalW, cssW: (logicalW * scale) / dpr, cssH: (SCENE_H * scale) / dpr };
+	const scale = Math.max(1, Math.min(byWidth, byHeight));
+	return { cssW: (SCENE_W * scale) / dpr, cssH: (SCENE_H * scale) / dpr };
 };
 
 export const PixelHero = () => {
@@ -64,10 +63,10 @@ const PixelHeroLive = () => {
 		sceneRef.current = scene;
 		const layout = () => {
 			const dpr = window.devicePixelRatio || 1;
-			const maxH = Math.min(480, Math.max(180, window.innerHeight * 0.5));
+			const maxH = Math.min(540, Math.max(200, window.innerHeight * 0.62));
 			const f = fit(wrap.clientWidth, maxH, dpr);
-			if (f.logicalW !== scene.width || canvas.height === 0) scene.resize(f.logicalW);
-			setSize({ w: f.cssW, h: f.cssH });
+			const w = Math.min(f.cssW, wrap.clientWidth);
+			setSize({ w, h: f.cssH * (w / f.cssW) });
 			scene.render(frozen ?? (reduced ? STILL_FRAME : timeRef.current));
 		};
 		layout();

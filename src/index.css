@@ -516,19 +516,15 @@ html[data-theme="dark"] .theme .moon {
 /* ─── Pixel hero ─── */
 
 .pixel-hero {
-	margin: clamp(28px, 4.5vh, 48px) 0 0;
-	border: 1.5px solid var(--ink);
-	border-radius: 14px;
-	overflow: hidden;
-	background: #100f1a;
+	margin: clamp(20px, 3.5vh, 40px) 0 0;
 }
 
+/* The diorama has a transparent surround, so it sits directly on the page. */
 .pixel-hero__stage {
 	display: flex;
 	justify-content: center;
 	width: 100%;
-	min-height: 170px;
-	background: #100f1a;
+	min-height: 200px;
 }
 
 .pixel-hero__canvas {
@@ -540,11 +536,9 @@ html[data-theme="dark"] .theme .moon {
 .pixel-hero__bar {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: center;
 	gap: 16px;
-	padding: 10px 16px;
-	border-top: 1.5px solid var(--ink);
-	background: var(--ground);
+	margin-top: 6px;
 	font-family: var(--font-mono);
 	font-size: 12.5px;
 	color: var(--ink-2);

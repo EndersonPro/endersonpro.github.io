@@ -10,7 +10,6 @@ const Frame = ({ t, w, zoom }: { t: number; w: number; zoom: number }) => {
 	useEffect(() => {
 		if (!ref.current) return;
 		const scene = createScene(ref.current);
-		scene.resize(w);
 		scene.render(t);
 	}, [t, w]);
 	return (
@@ -21,7 +20,7 @@ const Frame = ({ t, w, zoom }: { t: number; w: number; zoom: number }) => {
 	);
 };
 
-export const PixelHeroSheet = ({ times, w, zoom }: { times: Array<number>; w: number; zoom: number }) => (
+export const PixelHeroSheet = ({ times, w, zoom, bg }: { times: Array<number>; w: number; zoom: number; bg: string }) => (
 	<div
 		style={{
 			position: "fixed",
@@ -33,8 +32,8 @@ export const PixelHeroSheet = ({ times, w, zoom }: { times: Array<number>; w: nu
 			alignContent: "flex-start",
 			gap: 12,
 			padding: 12,
-			background: "#000",
-			color: "#fff",
+			background: bg,
+			color: "#888",
 		}}
 	>
 		{times.map((t) => (

@@ -12,10 +12,13 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 - S5 — Tech: "totalmente open source", "sin APIs de pago", "ejecución local", "modular y mantenible", "responsive", "respetar prefers-reduced-motion", "buen rendimiento en desktop y mobile". Library wish list ("PXL, Pixelfx, Pixel Anims, Codixel y PixiJS o Canvas 2D"): only Canvas 2D/PixiJS exist as pixel-art render options (verified on npm 2026-11-30) → Canvas 2D, zero dependencies.
 - S6 — "Integra el hero sin dañar la legibilidad del texto principal."
 
+- S7 — 2026-11-30 user: "Necesito que lo mejores, necesito más densidad y detalle, menos espacio muerto, tal vez que se combine con el fondo de la web".
+
 ## Tasks
 
 - T1 — S1–S5: pixel engine (palette, sprites, font, rig, timeline, scene) + React component. Route: inline (no writer trigger: one unit). Status: done.
 - T2 — S6: hero integration, i18n labels, pause control, reduced motion. Route: inline. Status: done.
+- T4 — S7: diorama redesign (transparent surround, fixed 256×124, dense set dressing). Route: inline. Status: done.
 - T3 — S2: visual inspection + iteration with headless captures across the timeline, desktop and mobile. Route: inline. Status: done (3 iterations).
 
 ## Log
@@ -27,3 +30,5 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 - L5: Iteration 1 findings: character hidden by chair and too small, neon "V" read as "U", boxy monitor halo, full-scene green flash looked like a bug, '#' glyph unreadable. Fixed: low-back chair, MAX_W 320 (bigger art pixels), rim light, string lights, solid translucent halo, flash limited to monitors, custom neon tubes, "PR 42".
 - L6: Iteration 2 findings: negative walk frame index at t≈16.5 broke the exit walk (fixed with positive modulo); lamp and door dithering read as noise (replaced by translucent bands). Added front-facing cheer so the face/beard is visible.
 - L7: Checks: `pnpm build` OK, `pnpm lint` OK (0 warnings), dev contact sheets via `?heroSheet=` at 290px and 208px (mobile) widths. Bundle +14 kB gzip, dev hooks tree-shaken from production.
+- L8 (2026-11-30, user, verbatim): "Necesito que lo mejores, necesito más densidad y detalle, menos espacio muerto, tal vez que se combine con el fondo de la web"
+- L9: Redesign as a cut-away diorama on a transparent canvas (blends with both themes, no dead side space). Added whiteboard with hexagonal-architecture sketch, wall clock, two frames, hanging plant, low bookcase with speaker and cactus, backpack, bin, cable loops, RGB PC tower, buzzing phone tied to agent pings, sticky notes, headphones; wooden slab edge and contact shadow. Checks: build + lint OK; sheets on dark and light backgrounds.

@@ -13,7 +13,7 @@ import {
 import { FLOOR_Y, type Layout, makeLayout } from "./layout";
 import { P } from "./palette";
 import { easeInOut, easeOut, lerp, rect, span } from "./pixels";
-import { doorOpenAmount, drawRoomLife, drawStaticRoom, drawVignette } from "./room";
+import { doorOpenAmount, drawRoomLife, drawStaticRoom } from "./room";
 import { drawMonitorGlow, drawScreens, screenPower } from "./screens";
 import { BOOT, LIVE_AT, LOOP, T, TOOL_CALLS } from "./timeline";
 
@@ -331,39 +331,28 @@ const drawChairBack = (ctx: CanvasRenderingContext2D, x: number, hip: number) =>
 /* ───────────── public API ───────────── */
 
 export type Scene = {
-	resize: (w: number) => void;
 	render: (t: number) => void;
 	readonly width: number;
+	readonly height: number;
 };
 
 export const createScene = (canvas: HTMLCanvasElement): Scene => {
-	const ctx = canvas.getContext("2d", { alpha: false });
+	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error("2D canvas unavailable");
-	let layout = makeLayout(200);
-	let room = document.createElement("canvas");
-	let vignette = document.createElement("canvas");
-	let ms = modals(layout);
-
-	const resize = (w: number) => {
-		layout = makeLayout(w);
-		canvas.width = w;
-		canvas.height = layout.h;
-		ctx.imageSmoothingEnabled = false;
-		room = document.createElement("canvas");
-		room.width = w;
-		room.height = layout.h;
-		const rctx = room.getContext("2d");
-		if (rctx) {
-			rctx.imageSmoothingEnabled = false;
-			drawStaticRoom(rctx, layout);
-		}
-		vignette = document.createElement("canvas");
-		vignette.width = w;
-		vignette.height = layout.h;
-		const vctx = vignette.getContext("2d");
-		if (vctx) drawVignette(vctx, layout);
-		ms = modals(layout);
-	};
+	const layout = makeLayout();
+	const ms = modals(layout);
+	canvas.width = layout.w;
+	canvas.height = layout.h;
+	ctx.imageSmoothingEnabled = false;
+	// static diorama, baked once
+	const room = document.createElement("canvas");
+	room.width = layout.w;
+	room.height = layout.h;
+	const rctx = room.getContext("2d");
+	if (rctx) {
+		rctx.imageSmoothingEnabled = false;
+		drawStaticRoom(rctx, layout);
+	}
 
 	const render = (time: number) => {
 		const t = ((time % LOOP) + LOOP) % LOOP;
@@ -374,8 +363,7 @@ export const createScene = (canvas: HTMLCanvasElement): Scene => {
 
 		ctx.imageSmoothingEnabled = false;
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
-		ctx.fillStyle = P.floor;
-		ctx.fillRect(0, 0, l.w, l.h);
+		ctx.clearRect(0, 0, l.w, l.h);
 		ctx.translate(0, shake);
 
 		ctx.drawImage(room, 0, 0);
@@ -442,14 +430,7 @@ export const createScene = (canvas: HTMLCanvasElement): Scene => {
 		drawRocket(ctx, t, LIVE_AT + 0.35, l.monR.x + Math.floor(l.monR.w / 2) - 2, l.monR.y - 9);
 
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
-		ctx.drawImage(vignette, 0, 0);
 	};
 
-	return {
-		resize,
-		render,
-		get width() {
-			return layout.w;
-		},
-	};
+	return { render, width: layout.w, height: layout.h };
 };
