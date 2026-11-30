@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 import { FlowDiagram } from "../../components/flow-diagram/flow-diagram";
 import { LoopSection } from "../../components/loop-section/loop-section";
+import { PixelHero } from "../../components/pixel-hero/pixel-hero";
 import { GITHUB_URL, LINKEDIN_URL, type Product, products, tools } from "../../lib/portfolio-data";
 import { m } from "../../paraglide/messages.js";
 import { getLocale } from "../../paraglide/runtime.js";
@@ -118,6 +119,7 @@ export const HomePage = () => {
 						Vizcaino<span className="dot">.</span>
 					</span>
 				</h1>
+				<PixelHero />
 				<div className="hero__row">
 					<p className="hero__statement">
 						{m.home_hero_statement()} <em>{m.home_hero_statement_accent()}</em>

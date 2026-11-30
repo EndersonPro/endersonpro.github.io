@@ -1,0 +1,29 @@
+# Feature: pixel-hero
+
+Objective: animated pixel-art hero for endersonvizc.dev where Enderson orchestrates dev agents in a loop.
+Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Checks: `pnpm build`, `pnpm lint`, headless Chrome frame captures (no unit test runner in repo).
+
+## Specs
+
+- S1 — Loop story: "Mi personaje entra caminando a la escena", "Se sienta en su escritorio de trabajo", "Empiezan a activarse varios agentes de desarrollo en monitores y paneles", "Aparecen modales de aprobación de cambios, tool calls o deploys", "Mi personaje interactúa con esos modales de manera divertida, por ejemplo saltando sobre un botón “OK” o aprobando cambios de manera exagerada", "Aparecen partículas, checks y feedback visual", "El loop vuelve a comenzar de forma suave".
+- S2 — Art: "Pixel art de alta calidad", "Estilo retro moderno tipo indie game", "No infantil, no genérico, no AI slop", "Resolución base baja con escalado pixel-perfect", "Uso coherente de paleta, sombras e iluminación".
+- S3 — Scene: "Escritorio de desarrollador", "2 o 3 monitores", "terminales y paneles de agentes", "taza de café", "ambiente nocturno o tech cozy", "detalles visuales relacionados con software engineering y agentes", "incluir elementos sutiles de mi personalidad y branding".
+- S4 — Micro-animations: "cursor de terminal parpadeando", "texto pseudo-código moviéndose", "modales animados", "partículas al aprobar", "humo o vapor de café", "luces suaves", "animación de idle mientras el usuario no interactúa".
+- S5 — Tech: "totalmente open source", "sin APIs de pago", "ejecución local", "modular y mantenible", "responsive", "respetar prefers-reduced-motion", "buen rendimiento en desktop y mobile". Library wish list ("PXL, Pixelfx, Pixel Anims, Codixel y PixiJS o Canvas 2D"): only Canvas 2D/PixiJS exist as pixel-art render options (verified on npm 2026-11-30) → Canvas 2D, zero dependencies.
+- S6 — "Integra el hero sin dañar la legibilidad del texto principal."
+
+## Tasks
+
+- T1 — S1–S5: pixel engine (palette, sprites, font, rig, timeline, scene) + React component. Route: inline (no writer trigger: one unit). Status: done.
+- T2 — S6: hero integration, i18n labels, pause control, reduced motion. Route: inline. Status: done.
+- T3 — S2: visual inspection + iteration with headless captures across the timeline, desktop and mobile. Route: inline. Status: done (3 iterations).
+
+## Log
+
+- L1 (2026-11-30, user, verbatim excerpt): "Crear un hero section llamativo, profesional y divertido donde yo aparezca en versión pixel art orquestando agentes de desarrollo." Full request in conversation; specs above quote it.
+- L2: Concepts — A "Night Shift Desk" (cozy front-facing desk diorama, chosen: best clarity/perf, text stays outside the canvas), B "Agent Control Room" (isometric room with robot agents; lower readability at small sizes), C "Terminal Platformer" (side-scroller over modal platforms; most motion, competes with text, weak on mobile).
+- L3: Likeness from profile photo: black beanie, tan skin, short dark beard, brown tee, forearm tattoo, watch, coffee mug. Brand: orange accent #ff5a2e, "EV." logo.
+- L4: Engram mirror pending (memory tools unavailable in this session).
+- L5: Iteration 1 findings: character hidden by chair and too small, neon "V" read as "U", boxy monitor halo, full-scene green flash looked like a bug, '#' glyph unreadable. Fixed: low-back chair, MAX_W 320 (bigger art pixels), rim light, string lights, solid translucent halo, flash limited to monitors, custom neon tubes, "PR 42".
+- L6: Iteration 2 findings: negative walk frame index at t≈16.5 broke the exit walk (fixed with positive modulo); lamp and door dithering read as noise (replaced by translucent bands). Added front-facing cheer so the face/beard is visible.
+- L7: Checks: `pnpm build` OK, `pnpm lint` OK (0 warnings), dev contact sheets via `?heroSheet=` at 290px and 208px (mobile) widths. Bundle +14 kB gzip, dev hooks tree-shaken from production.
