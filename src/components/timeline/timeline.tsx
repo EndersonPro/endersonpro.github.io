@@ -66,8 +66,9 @@ const parseDate = (dateString: string) => {
 	if (dateString === "now") return m.timeline_present();
 	const date = new Date(dateString);
 	const locale = getLocale() === "en" ? "en-US" : "es-ES";
-	const month = date.toLocaleString(locale, { month: "long" });
-	const year = date.getFullYear();
+	const parts = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).formatToParts(date);
+	const month = parts.find((part) => part.type === "month")?.value ?? "";
+	const year = parts.find((part) => part.type === "year")?.value ?? "";
 	return `${month.charAt(0).toUpperCase() + month.slice(1)} ${year}`;
 };
 

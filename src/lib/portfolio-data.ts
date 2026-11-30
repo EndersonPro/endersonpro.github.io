@@ -1,5 +1,5 @@
 import clariIcon from "../assets/img/apps/clari.webp";
-import infinityIcon from "../assets/img/apps/infinity.png";
+import infinityIcon from "../assets/img/apps/infinity.webp";
 import pearMusicIcon from "../assets/img/apps/pear-music.png";
 import reinsIcon from "../assets/img/apps/reins.webp";
 import clariAddEn from "../assets/img/clari/en/add-expense.webp";
@@ -10,8 +10,14 @@ import clariAddEs from "../assets/img/clari/es/add-expense.webp";
 import clariBalancesEs from "../assets/img/clari/es/balances.webp";
 import clariGroupsEs from "../assets/img/clari/es/groups.webp";
 import clariSplitEs from "../assets/img/clari/es/split.webp";
-import infinityAudio from "../assets/img/infinity/audio-options.webp";
-import infinityTrim from "../assets/img/infinity/trim.webp";
+import infinityAudioEn from "../assets/img/infinity/en/audio.webp";
+import infinityFilesEn from "../assets/img/infinity/en/files.webp";
+import infinityQualityEn from "../assets/img/infinity/en/quality.webp";
+import infinityTrimEn from "../assets/img/infinity/en/trim.webp";
+import infinityAudioEs from "../assets/img/infinity/es/audio.webp";
+import infinityFilesEs from "../assets/img/infinity/es/files.webp";
+import infinityQualityEs from "../assets/img/infinity/es/quality.webp";
+import infinityTrimEs from "../assets/img/infinity/es/trim.webp";
 import pearLibraryEn from "../assets/img/pear-music/en/library.webp";
 import pearLyricsEn from "../assets/img/pear-music/en/lyrics.webp";
 import pearLibraryEs from "../assets/img/pear-music/es/library.webp";
@@ -45,6 +51,8 @@ export type Product = {
 	/** Internal route; used instead of `href` when set. */
 	to?: string;
 	linkLabel?: () => string;
+	/** Second store listing, shown next to the primary link. */
+	altLink?: { href: string; label: () => string };
 	shots?: {
 		width: number;
 		height: number;
@@ -100,17 +108,23 @@ export const products: Array<Product> = [
 		icon: infinityIcon,
 		desc: m.product_infinity_desc,
 		status: m.product_infinity_status,
-		nodeStatus: () => "App Store",
+		nodeStatus: () => "iOS · Play",
 		live: true,
 		stack: ["Flutter", "Rust", "Firebase"],
 		href: "https://apps.apple.com/app/id6802155816",
-		linkLabel: m.product_infinity_link,
+		linkLabel: m.product_app_store_link,
+		altLink: {
+			href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.infinity",
+			label: m.product_google_play_link,
+		},
 		shots: {
-			width: 360,
-			height: 779,
+			width: 640,
+			height: 1392,
 			images: [
-				{ src: infinityTrim, alt: m.product_infinity_shot_trim_alt },
-				{ src: infinityAudio, alt: m.product_infinity_shot_audio_alt },
+				{ src: { en: infinityAudioEn, es: infinityAudioEs }, alt: m.product_infinity_shot_audio_alt },
+				{ src: { en: infinityTrimEn, es: infinityTrimEs }, alt: m.product_infinity_shot_trim_alt },
+				{ src: { en: infinityQualityEn, es: infinityQualityEs }, alt: m.product_infinity_shot_quality_alt },
+				{ src: { en: infinityFilesEn, es: infinityFilesEs }, alt: m.product_infinity_shot_files_alt },
 			],
 		},
 	},
@@ -123,7 +137,7 @@ export const products: Array<Product> = [
 		live: true,
 		stack: ["Flutter", "Rust", "Shorebird"],
 		href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.pearmusic",
-		linkLabel: m.product_pear_link,
+		linkLabel: m.product_google_play_link,
 		shots: {
 			width: 360,
 			height: 640,

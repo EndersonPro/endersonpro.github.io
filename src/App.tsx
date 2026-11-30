@@ -49,8 +49,11 @@ export const App = () => {
 
 	return (
 		<div className="app">
+			<a className="skip-link" href="#main">
+				{m.skip_to_content()}
+			</a>
 			<Nav />
-			<main className="app__main">
+			<main id="main" className="app__main" tabIndex={-1}>
 				<MotionConfig reducedMotion="user">
 					<AnimatePresence mode="wait">
 						<motion.div

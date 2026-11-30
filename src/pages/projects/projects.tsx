@@ -36,23 +36,30 @@ type RowProps = {
 	title: string;
 	description: string;
 	meta: string;
-	link?: { label: string; href?: string; to?: string };
+	links?: Array<{ label: string; href?: string; to?: string }>;
 };
 
-const Row = ({ index, title, description, meta, link }: RowProps) => (
+const Row = ({ index, title, description, meta, links = [] }: RowProps) => (
 	<li className="prow">
 		<span className="prow__no">{String(index + 1).padStart(2, "0")}</span>
-		<h3 className="prow__title">{title}</h3>
+		<h3 className="prow__title" translate="no">
+			{title}
+		</h3>
 		<div className="prow__body">
 			<p>{description}</p>
 			<span className="prow__meta">{meta}</span>
 		</div>
 		<div className="prow__link">
-			{link?.to && <NavLink to={link.to}>{link.label} →</NavLink>}
-			{link?.href && (
-				<a href={link.href} target="_blank" rel="noopener noreferrer">
-					{link.label} ↗
-				</a>
+			{links.map((link) =>
+				link.to ? (
+					<NavLink key={link.label} to={link.to}>
+						{link.label} →
+					</NavLink>
+				) : (
+					<a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+						{link.label} ↗
+					</a>
+				),
 			)}
 		</div>
 	</li>
@@ -70,14 +77,17 @@ export const ProjectsPage = () => {
 			<section className="pgroup">
 				<h2 className="pgroup__label">{m.projects_group_products()}</h2>
 				<ol className="prows">
-					{products.map(({ name, desc, stack, status, href, to, linkLabel }, index) => (
+					{products.map(({ name, desc, stack, status, href, to, linkLabel, altLink }, index) => (
 						<Row
 							key={name}
 							index={index}
 							title={name}
 							description={desc()}
 							meta={`${status()} · ${stack.join(" · ")}`}
-							link={linkLabel ? { label: linkLabel(), href, to } : undefined}
+							links={[
+								...(linkLabel ? [{ label: linkLabel(), href, to }] : []),
+								...(altLink ? [{ label: altLink.label(), href: altLink.href }] : []),
+							]}
 						/>
 					))}
 				</ol>
@@ -93,7 +103,7 @@ export const ProjectsPage = () => {
 							title={name}
 							description={desc()}
 							meta={stack}
-							link={{ label: m.projects_link_repo(), href }}
+							links={[{ label: m.projects_link_repo(), href }]}
 						/>
 					))}
 				</ol>
@@ -109,7 +119,7 @@ export const ProjectsPage = () => {
 							title={title}
 							description={description()}
 							meta="Flutter"
-							link={{ label: m.projects_link_project(), href: url }}
+							links={[{ label: m.projects_link_project(), href: url }]}
 						/>
 					))}
 				</ol>

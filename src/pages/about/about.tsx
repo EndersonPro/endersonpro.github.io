@@ -20,14 +20,14 @@ export const AboutPage = () => {
 						</div>
 						<hr className="about__divider" />
 						<div className="about__education">
-							<h4>{m.about_education_heading()}</h4>
+							<h2>{m.about_education_heading()}</h2>
 							<div className="education-item">
 								<span className="education-degree">{m.about_education_degree()}</span>
 								<span className="education-school">Universidad Del Magdalena</span>
 							</div>
 						</div>
 						<div className="about__certs">
-							<h4>{m.about_certs_heading()}</h4>
+							<h2>{m.about_certs_heading()}</h2>
 							<div className="cert-item">
 								<span className="cert-name">AWS Developer Associate</span>
 								<span className="cert-issuer">Amazon Web Services</span>
@@ -35,7 +35,7 @@ export const AboutPage = () => {
 						</div>
 						<hr className="about__divider" />
 						<div className="about__skills">
-							<h4>{m.about_stack_heading()}</h4>
+							<h2>{m.about_stack_heading()}</h2>
 							<div className="skills-sidebar">
 								<div className="skill-group">
 									<span className="skill-label">{m.about_skill_mobile()}</span>

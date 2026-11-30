@@ -30,13 +30,17 @@ const jobs = [
 ];
 
 const ProductRow = ({ product, index }: { product: Product; index: number }) => {
-	const { name, icon, desc, status, live, stack, href, to, linkLabel, shots } = product;
+	const { name, icon, desc, status, live, stack, href, to, linkLabel, altLink, shots } = product;
+	// A row with two store links can't be one big anchor: nested links are invalid HTML.
+	const multiLink = Boolean(altLink && href && linkLabel);
 	const locale = getLocale();
 	const content: ReactNode = (
 		<>
 			<span className="product__no">{String(index + 1).padStart(2, "0")}</span>
 			<div className="product__body">
-				<h3 className="product__name">{name}</h3>
+				<h3 className="product__name" translate="no">
+					{name}
+				</h3>
 				<p className="product__desc">{desc()}</p>
 			</div>
 			<div className="product__side">
@@ -46,10 +50,21 @@ const ProductRow = ({ product, index }: { product: Product; index: number }) => 
 						<span key={item}>{item}</span>
 					))}
 				</div>
-				{linkLabel && (
-					<span className="product__link">
-						{linkLabel()} {to ? "→" : "↗"}
-					</span>
+				{multiLink && altLink && linkLabel ? (
+					<div className="product__links">
+						<a className="product__link" href={href} target="_blank" rel="noopener noreferrer">
+							{linkLabel()} ↗
+						</a>
+						<a className="product__link" href={altLink.href} target="_blank" rel="noopener noreferrer">
+							{altLink.label()} ↗
+						</a>
+					</div>
+				) : (
+					linkLabel && (
+						<span className="product__link">
+							{linkLabel()} {to ? "→" : "↗"}
+						</span>
+					)
 				)}
 			</div>
 			<div className="product__icon">
@@ -72,7 +87,7 @@ const ProductRow = ({ product, index }: { product: Product; index: number }) => 
 				<NavLink className="product" to={to}>
 					{content}
 				</NavLink>
-			) : href ? (
+			) : href && !multiLink ? (
 				<a className="product" href={href} target="_blank" rel="noopener noreferrer">
 					{content}
 				</a>

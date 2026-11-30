@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
-import { useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { useRef } from "react";
 import { HiExternalLink } from "react-icons/hi";
+import { useSearchParams } from "react-router";
 import { CodeBlock } from "../../components/code-block/code-block";
 import { Toc, type TocEntry } from "../../components/toc/toc";
 import { ANDROID_BETA_GROUP_URL, ANDROID_BETA_OPT_IN_URL, REINS_APP_STORE_URL } from "../../lib/reins-links";
@@ -78,8 +79,37 @@ const pieces = [
 
 type NetworkMode = "wifi" | "tailscale";
 
+const NETWORK_MODES: Array<NetworkMode> = ["wifi", "tailscale"];
+
 export const ReinsPage = () => {
-	const [mode, setMode] = useState<NetworkMode>("tailscale");
+	// The selected tab lives in the URL (?network=wifi) so it can be shared and survives reloads.
+	const [searchParams, setSearchParams] = useSearchParams();
+	const mode: NetworkMode = searchParams.get("network") === "wifi" ? "wifi" : "tailscale";
+	const tabRefs = useRef<Partial<Record<NetworkMode, HTMLButtonElement | null>>>({});
+
+	const setMode = (next: NetworkMode) => {
+		setSearchParams(
+			(params) => {
+				if (next === "tailscale") params.delete("network");
+				else params.set("network", next);
+				return params;
+			},
+			{ replace: true, preventScrollReset: true },
+		);
+	};
+
+	const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		const index = NETWORK_MODES.indexOf(mode);
+		let next: NetworkMode | undefined;
+		if (event.key === "ArrowRight") next = NETWORK_MODES[(index + 1) % NETWORK_MODES.length];
+		else if (event.key === "ArrowLeft") next = NETWORK_MODES[(index - 1 + NETWORK_MODES.length) % NETWORK_MODES.length];
+		else if (event.key === "Home") next = NETWORK_MODES[0];
+		else if (event.key === "End") next = NETWORK_MODES[NETWORK_MODES.length - 1];
+		if (!next) return;
+		event.preventDefault();
+		setMode(next);
+		tabRefs.current[next]?.focus();
+	};
 
 	return (
 		<div className="docs-layout">
@@ -293,58 +323,72 @@ scoop install reins-hook`}
 				<Section id="connectivity">
 					<p className="docs__section-lead">{m.reins_connectivity_lead()}</p>
 
-					<div className="docs-tabs" role="tablist" aria-label={m.reins_connectivity_tabs_aria()}>
-						<button
-							type="button"
-							role="tab"
-							aria-selected={mode === "wifi"}
-							className={`docs-tabs__tab ${mode === "wifi" ? "is-active" : ""}`}
-							onClick={() => setMode("wifi")}
-						>
-							{m.reins_tab_wifi()}
-						</button>
-						<button
-							type="button"
-							role="tab"
-							aria-selected={mode === "tailscale"}
-							className={`docs-tabs__tab ${mode === "tailscale" ? "is-active" : ""}`}
-							onClick={() => setMode("tailscale")}
-						>
-							Tailscale
-						</button>
+					<div
+						className="docs-tabs"
+						role="tablist"
+						aria-label={m.reins_connectivity_tabs_aria()}
+						onKeyDown={handleTabKeyDown}
+					>
+						{NETWORK_MODES.map((tab) => (
+							<button
+								key={tab}
+								ref={(node) => {
+									tabRefs.current[tab] = node;
+								}}
+								type="button"
+								role="tab"
+								id={`network-tab-${tab}`}
+								aria-selected={mode === tab}
+								aria-controls={`network-panel-${tab}`}
+								tabIndex={mode === tab ? 0 : -1}
+								className={`docs-tabs__tab ${mode === tab ? "is-active" : ""}`}
+								onClick={() => setMode(tab)}
+							>
+								{tab === "wifi" ? m.reins_tab_wifi() : <span translate="no">Tailscale</span>}
+							</button>
+						))}
 					</div>
 
-					{mode === "wifi" ? (
-						<div className="docs-tabs__panel" role="tabpanel">
-							<p>
-								{m.reins_wifi_p1_a()} <code>reins-hook setup</code> {m.reins_wifi_p1_b()}
-							</p>
-							<CodeBlock
-								code={`ipconfig getifaddr en0    # Wi-Fi
+					<div
+						className="docs-tabs__panel"
+						role="tabpanel"
+						id="network-panel-wifi"
+						aria-labelledby="network-tab-wifi"
+						hidden={mode !== "wifi"}
+					>
+						<p>
+							{m.reins_wifi_p1_a()} <code>reins-hook setup</code> {m.reins_wifi_p1_b()}
+						</p>
+						<CodeBlock
+							code={`ipconfig getifaddr en0    # Wi-Fi
 ipconfig getifaddr en1    # ${m.reins_wifi_fallback_comment()}`}
-								label="macOS"
-							/>
-							<CodeBlock code="hostname -I" label="Linux" />
-							<CodeBlock code="ipconfig" label="Windows" />
-							<CodeBlock code="192.168.x.x" plain label={m.reins_label_expected_output()} />
-							<p>{renderRich(m.reins_wifi_p2())}</p>
-						</div>
-					) : (
-						<div className="docs-tabs__panel" role="tabpanel">
-							<p>{m.reins_tailscale_p1()}</p>
-							<CodeBlock
-								code={`brew install --cask tailscale                      # macOS
+							label="macOS"
+						/>
+						<CodeBlock code="hostname -I" label="Linux" />
+						<CodeBlock code="ipconfig" label="Windows" />
+						<CodeBlock code="192.168.x.x" plain label={m.reins_label_expected_output()} />
+						<p>{renderRich(m.reins_wifi_p2())}</p>
+					</div>
+					<div
+						className="docs-tabs__panel"
+						role="tabpanel"
+						id="network-panel-tailscale"
+						aria-labelledby="network-tab-tailscale"
+						hidden={mode !== "tailscale"}
+					>
+						<p>{m.reins_tailscale_p1()}</p>
+						<CodeBlock
+							code={`brew install --cask tailscale                      # macOS
 curl -fsSL https://tailscale.com/install.sh | sh   # Linux
 winget install Tailscale.Tailscale                 # Windows
 tailscale up
 tailscale ip -4                                    # ${m.reins_tailscale_ip_comment()}`}
-							/>
-							<p>
-								{renderRich(m.reins_tailscale_p2_a())} <code>reins-hook setup</code>{" "}
-								{m.reins_tailscale_p2_b()}
-							</p>
-						</div>
-					)}
+						/>
+						<p>
+							{renderRich(m.reins_tailscale_p2_a())} <code>reins-hook setup</code>{" "}
+							{m.reins_tailscale_p2_b()}
+						</p>
+					</div>
 				</Section>
 
 				<Section id="pairing">

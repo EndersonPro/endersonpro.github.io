@@ -1,5 +1,5 @@
 import { LuGithub, LuLinkedin } from "react-icons/lu";
-import profileImg from "../../assets/img/Perfil.png";
+import profileImg from "../../assets/img/profile.webp";
 
 export const Profile = () => {
 	return (
@@ -8,6 +8,9 @@ export const Profile = () => {
 				src={profileImg}
 				alt="Enderson Vizcaino"
 				className="profile__img"
+				width={176}
+				height={176}
+				fetchPriority="high"
 			/>
 			<div className="profile__links">
 				<a

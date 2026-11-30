@@ -67,8 +67,11 @@ export const CodeBlock = ({ code, label, plain = false }: CodeBlockProps) => {
 				onClick={handleCopy}
 				aria-label={copied ? m.code_block_copied() : m.code_block_copy()}
 			>
-				{copied ? <HiCheck /> : <HiClipboardCopy />}
+				{copied ? <HiCheck aria-hidden="true" /> : <HiClipboardCopy aria-hidden="true" />}
 			</button>
+			<span className="sr-only" role="status" aria-live="polite">
+				{copied ? m.code_block_copied() : ""}
+			</span>
 			<pre className="code-block__pre">
 				<code>
 					{lines.map((line, index) => (
