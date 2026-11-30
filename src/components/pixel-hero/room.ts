@@ -1,6 +1,6 @@
 import { drawText, textWidth } from "./font";
 import { FLOOR_Y, type Layout } from "./layout";
-import { P } from "./palette";
+import { P, isDay } from "./palette";
 import { dither, line, px, rand, rect, span, sprite } from "./pixels";
 import {
 	drawBackpack,
@@ -27,9 +27,15 @@ const drawWall = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	const w = x1 - x0;
 	rect(ctx, x0, top, w, FLOOR_Y - top, P.wall);
 	// vertical light falloff, dithered between bands
+	// smooth bands instead of checker dither: reads cleanly in both themes
 	rect(ctx, x0, top, w, 14, P.wallTop);
-	dither(ctx, x0, top + 14, w, 4, P.wallTop, null);
-	dither(ctx, x0, 62, w, 4, null, P.wallLow);
+	ctx.save();
+	ctx.fillStyle = P.wallTop;
+	for (let i = 0; i < 4; i++) {
+		ctx.globalAlpha = 0.75 - i * 0.18;
+		ctx.fillRect(x0, top + 14 + i, w, 1);
+	}
+	ctx.restore();
 	rect(ctx, x0, 66, w, FLOOR_Y - 66, P.wallLow);
 	// wall panel seams
 	for (let x = x0 + 16; x < x1; x += 28) rect(ctx, x, top, 1, 66 - top, P.wallLine);
@@ -52,7 +58,7 @@ const drawWall = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	ctx.save();
 	ctx.fillStyle = P.ink;
 	for (let i = 0; i < 5; i++) {
-		ctx.globalAlpha = 0.22 * (1 - i / 5);
+		ctx.globalAlpha = (isDay() ? 0.1 : 0.22) * (1 - i / 5);
 		ctx.fillRect(x0 + i, top, 1, FLOOR_Y - top);
 		ctx.fillRect(x1 - 1 - i, top, 1, FLOOR_Y - top);
 		ctx.fillRect(x0, top + i, w, 1);
@@ -109,11 +115,25 @@ const drawWindow = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	rect(ctx, x - 1, y - 1, w + 2, h + 2, P.frame);
 	// sky gradient
 	rect(ctx, x, y, w, h, P.sky);
-	dither(ctx, x, y + h - 16, w, 6, P.sky, P.skyLow);
+	ctx.save();
+	ctx.fillStyle = P.skyLow;
+	for (let i = 0; i < 8; i++) {
+		ctx.globalAlpha = (i + 1) / 9;
+		ctx.fillRect(x, y + h - 18 + i, w, 1);
+	}
+	ctx.restore();
 	rect(ctx, x, y + h - 10, w, 10, P.skyLow);
-	// moon
+	// moon by night, sun by day
 	const mx = x + w - 11;
 	const my = y + 5;
+	if (isDay()) {
+		ctx.save();
+		ctx.fillStyle = P.moon;
+		ctx.globalAlpha = 0.35;
+		ctx.fillRect(mx - 2, my - 1, 10, 8);
+		ctx.fillRect(mx - 1, my - 2, 8, 10);
+		ctx.restore();
+	}
 	rect(ctx, mx + 1, my, 4, 6, P.moon);
 	rect(ctx, mx, my + 1, 6, 4, P.moon);
 	px(ctx, mx + 4, my + 1, P.moonShade);
@@ -129,7 +149,7 @@ const drawWindow = (ctx: CanvasRenderingContext2D, l: Layout) => {
 		for (let wy = top + 2; wy < y + h - 1; wy += 3) {
 			for (let wx = bx + 1; wx < Math.min(bx + bw - 1, x + w); wx += 2) {
 				const r = rand(wx, wy, 11);
-				if (r > 0.78) px(ctx, wx, wy, r > 0.93 ? P.winCool : P.winWarm);
+				if (r > (isDay() ? 0.6 : 0.78)) px(ctx, wx, wy, r > 0.93 ? P.winCool : P.winWarm);
 			}
 		}
 		bx += bw;
@@ -266,14 +286,14 @@ const drawLamp = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	// warm cone of light: translucent trapezoid, brighter at the core
 	ctx.save();
 	ctx.fillStyle = P.warmLight;
-	for (let j = 0; j < 15; j++) {
+	for (let j = 0; j < 15 && !isDay(); j++) {
 		const half = 3 + Math.floor(j * 0.75);
 		ctx.globalAlpha = 0.07;
 		ctx.fillRect(x + 12 - half, y - 15 + j, half * 2, 1);
 		ctx.globalAlpha = 0.06;
 		ctx.fillRect(x + 12 - Math.floor(half / 2), y - 15 + j, half, 1);
 	}
-	ctx.globalAlpha = 0.25;
+	ctx.globalAlpha = isDay() ? 0 : 0.25;
 	ctx.fillRect(x + 4, y - 1, 16, 1);
 	ctx.restore();
 	// base
@@ -291,9 +311,11 @@ const drawLamp = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	rect(ctx, x + 7, y - 22, 10, 5, P.ink);
 	rect(ctx, x + 8, y - 21, 8, 2, P.lampMetal);
 	rect(ctx, x + 8, y - 21, 8, 1, P.lampHi);
-	rect(ctx, x + 9, y - 18, 6, 1, P.bulb);
-	px(ctx, x + 11, y - 17, P.bulb);
-	px(ctx, x + 12, y - 17, P.bulb);
+	rect(ctx, x + 9, y - 18, 6, 1, isDay() ? P.lampHi : P.bulb);
+	if (!isDay()) {
+		px(ctx, x + 11, y - 17, P.bulb);
+		px(ctx, x + 12, y - 17, P.bulb);
+	}
 };
 
 const drawPlant = (ctx: CanvasRenderingContext2D, l: Layout) => {
@@ -323,10 +345,24 @@ const drawPlant = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	dither(ctx, x + 2, base + 6, 10, 3, null, P.accentDark);
 };
 
+/** Daylight falling through the window onto the wall and floor. */
+const drawSunbeam = (ctx: CanvasRenderingContext2D, l: Layout) => {
+	const { x, y, w, h } = l.window;
+	ctx.save();
+	ctx.fillStyle = "#fff6d6";
+	for (let j = 0; j < FLOOR_Y + 8 - (y + h); j++) {
+		const shift = Math.round(j * 0.55);
+		ctx.globalAlpha = 0.16 * (1 - j / 70);
+		ctx.fillRect(x - shift, y + h + 3 + j, w, 1);
+	}
+	ctx.restore();
+};
+
 export const drawStaticRoom = (ctx: CanvasRenderingContext2D, l: Layout) => {
 	drawWall(ctx, l);
 	drawFloor(ctx, l);
 	drawWindow(ctx, l);
+	if (isDay()) drawSunbeam(ctx, l);
 	drawGarlandWire(ctx, l);
 	drawRack(ctx, l);
 	drawPoster(ctx, l);
@@ -381,6 +417,10 @@ const drawGarlandBulbs = (ctx: CanvasRenderingContext2D, l: Layout, t: number) =
 		const y = pts[x][1] + 1;
 		const tw = rand(i, Math.floor(t * 1.5), 81) > 0.85;
 		const c = colors[i % colors.length];
+		if (isDay()) {
+			px(ctx, x, y, i % 2 ? P.modalShade : P.modal);
+			continue;
+		}
 		ctx.save();
 		ctx.globalAlpha = tw ? 0.08 : 0.18;
 		rect(ctx, x - 1, y - 1, 3, 3, c);
@@ -391,9 +431,24 @@ const drawGarlandBulbs = (ctx: CanvasRenderingContext2D, l: Layout, t: number) =
 
 export const drawRoomLife = (ctx: CanvasRenderingContext2D, l: Layout, t: number, doorOpen: number) => {
 	drawGarlandBulbs(ctx, l, t);
-	// twinkling stars
 	const { x, y, w } = l.window;
-	for (let i = 0; i < 7; i++) {
+	if (isDay()) {
+		// two clouds drifting across the window
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(x, y, w, l.window.h);
+		ctx.clip();
+		for (let i = 0; i < 2; i++) {
+			const cxp = x - 12 + ((t * (2 + i) + i * 23) % (w + 24));
+			const cyp = y + 4 + i * 9;
+			rect(ctx, cxp, cyp + 1, 11, 3, P.star);
+			rect(ctx, cxp + 2, cyp, 6, 1, P.star);
+			rect(ctx, cxp + 1, cyp + 4, 9, 1, P.winCool);
+		}
+		ctx.restore();
+	}
+	// twinkling stars
+	for (let i = 0; i < 7 && !isDay(); i++) {
 		const sx = x + 1 + Math.floor(rand(i, 41) * (w - 14));
 		const sy = y + 1 + Math.floor(rand(i, 43) * 12);
 		const phase = (t * 0.7 + rand(i, 47) * 3) % 3;
@@ -403,7 +458,7 @@ export const drawRoomLife = (ctx: CanvasRenderingContext2D, l: Layout, t: number
 	const blink = Math.floor(t / 1.5);
 	const wx = x + 2 + Math.floor(rand(blink, 51) * (w - 4));
 	const wy = y + l.window.h - 3 - Math.floor(rand(blink, 53) * 6);
-	px(ctx, wx, wy, P.winWarm);
+	if (!isDay()) px(ctx, wx, wy, P.winWarm);
 
 	// rack LEDs: agents working in the background
 	const r = l.rack;
@@ -445,7 +500,7 @@ const drawNeon = (ctx: CanvasRenderingContext2D, l: Layout, t: number) => {
 		ctx.save();
 		ctx.fillStyle = P.accent;
 		for (let i = 0; i < 4; i++) {
-			ctx.globalAlpha = 0.05;
+			ctx.globalAlpha = isDay() ? 0.025 : 0.05;
 			ctx.fillRect(x - 3 - i, y - 2 - i, tw + 6 + i * 2, 14 + i * 2);
 		}
 		ctx.restore();
@@ -467,9 +522,9 @@ const drawNeon = (ctx: CanvasRenderingContext2D, l: Layout, t: number) => {
 const drawDoor = (ctx: CanvasRenderingContext2D, l: Layout, open: number) => {
 	const { x, y, w, h } = l.door;
 	if (open <= 0) {
-		rect(ctx, x, y, w, h, "#2a2238");
-		rect(ctx, x + 2, y + 3, w - 4, 11, "#322943");
-		rect(ctx, x + 2, y + 17, w - 4, 13, "#322943");
+		rect(ctx, x, y, w, h, P.door);
+		rect(ctx, x + 2, y + 3, w - 4, 11, P.doorPanel);
+		rect(ctx, x + 2, y + 17, w - 4, 13, P.doorPanel);
 		rect(ctx, x + w - 4, y + 17, 2, 2, P.warn);
 		return;
 	}
@@ -479,7 +534,7 @@ const drawDoor = (ctx: CanvasRenderingContext2D, l: Layout, open: number) => {
 	rect(ctx, x, y + Math.floor(h * 0.75), w, h - Math.floor(h * 0.75), "#6b3f22");
 	rect(ctx, x, y + h - 1, w, 1, P.warmLight);
 	const panel = Math.max(2, Math.round(w * (1 - open)));
-	rect(ctx, x, y, panel, h, "#2a2238");
+	rect(ctx, x, y, panel, h, P.door);
 	rect(ctx, x + panel - 1, y, 1, h, P.ink);
 	// light spilling onto the floor
 	ctx.save();

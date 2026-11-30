@@ -79,8 +79,8 @@ export const makeLayout = (): Layout => {
 		mugDesk: { x: cx + 14, y: 68 },
 		chairX: cx,
 		seatHip: 92,
-		standHip: 89,
-		modal1: { x: cx - 33, y: 16, w: 66, h: 28 },
-		modal2: { x: cx - 40, y: 13, w: 80, h: 33 },
+		standHip: 88,
+		modal1: { x: cx - 33, y: 19, w: 66, h: 28 },
+		modal2: { x: cx - 40, y: 17, w: 80, h: 32 },
 	};
 };

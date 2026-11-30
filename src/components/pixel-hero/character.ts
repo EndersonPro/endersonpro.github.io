@@ -2,105 +2,172 @@ import { P } from "./palette";
 import { flipX, line, mirrored, rect, sprite } from "./pixels";
 
 /**
- * Enderson's pixel avatar: black beanie, tan skin, short dark beard, brown tee,
- * forearm tattoo and a watch on the left wrist. Heads and torsos are hand-drawn
- * sprites; arms and legs are drawn as outlined pixel limbs so poses stay flexible.
+ * Enderson's pixel avatar, drawn from his profile photo: black ribbed beanie with
+ * an orange tag, tan skin, dark fade under the beanie, full short beard and
+ * moustache, small earring, brown tee with the site's orange dot, forearm tattoo
+ * and a watch on the left wrist.
+ *
+ * Heads and torsos are hand-placed sprites (14 px wide); arms and legs are drawn
+ * as outlined pixel limbs so every pose in the timeline stays flexible.
  */
 
-const LEGEND = {
+const legend = () => ({
 	k: P.ink,
 	b: P.beanie,
 	B: P.beanieHi,
 	c: P.beanieCuff,
+	g: P.beanieRib,
+	o: P.tag,
 	s: P.skin,
 	S: P.skinShade,
 	H: P.skinHi,
+	n: P.skinShade,
 	h: P.hair,
 	d: P.beard,
+	e: P.modal,
+	m: P.lip,
+	r: P.watch,
 	t: P.shirt,
 	u: P.shirtHi,
 	T: P.shirtShade,
+	a: P.accent,
 	p: P.pants,
+});
+
+/** Replace single characters in a sprite map: [row, col, char]. */
+const patch = (rows: Array<string>, edits: Array<[number, number, string]>) => {
+	const out = [...rows];
+	for (const [r, c, ch] of edits) out[r] = out[r].slice(0, c) + ch + out[r].slice(c + 1);
+	return out;
 };
+
+const HEAD_BACK = patch(
+	mirrored([
+		"....kkk",
+		"..kkbbb",
+		".kbbBbb",
+		".kbBBbb",
+		"kbbBbbb",
+		"kbbbbbb",
+		"kcgcgcg",
+		"kcgcgcg",
+		"ksShhhh",
+		"ksShhhh",
+		".kSshsh",
+		"...kSss",
+		"...kSss",
+	]),
+	[
+		// sheen only on the left, tag stitched on the cuff
+		[2, 9, "b"],
+		[3, 9, "b"],
+		[3, 10, "b"],
+		[4, 10, "b"],
+		[6, 3, "o"],
+		[7, 3, "o"],
+		// earring on his left ear
+		[10, 1, "r"],
+	],
+);
+
+const FACE_ROWS = [
+	"....kkk",
+	"..kkbbb",
+	".kbbBbb",
+	".kbBBbb",
+	"kbbBbbb",
+	"kcgcgcg",
+	"kcgcgcg",
+	"kssssss",
+	"kshhhss",
+	"kSsekss",
+	"kSssssn",
+	".kddddd",
+	".kdddmm",
+	"..kdddd",
+];
+
+const HEAD_FRONT = patch(mirrored(FACE_ROWS), [
+	[2, 9, "b"],
+	[3, 9, "b"],
+	[3, 10, "b"],
+	[4, 10, "b"],
+	[5, 10, "o"],
+	[6, 10, "o"],
+	[10, 0, "r"],
+]);
+
+/** Cheering: open grin showing teeth. */
+const HEAD_FRONT_CHEER = patch(HEAD_FRONT, [
+	[12, 5, "k"],
+	[12, 6, "e"],
+	[12, 7, "e"],
+	[12, 8, "k"],
+	[11, 5, "m"],
+	[11, 8, "m"],
+]);
+
+const HEAD_SIDE = [
+	"...kkkkkk.....",
+	"..kbbbbbbk....",
+	".kbBBbbbbbk...",
+	".kbBbbbbbbbk..",
+	"kbbbbbbbbbbbk.",
+	"kcgcgcgcgcgcgk",
+	"kcgcgcgcgcgck.",
+	"khhhSssshhsk..",
+	"khhsSsssekssk.",
+	"khhsSssssssnsk",
+	".khdrdssssdddk",
+	"..kdddddmmddk.",
+	"...kddddddddk.",
+	"....kSssk.....",
+];
+
+const TORSO_BACK = patch(
+	mirrored(["..kkkkk", ".kuuttt", "kuutttt", "kuttttt", "kTttttt", "kTtttTt", "kTttttt", "kTTtttT", "kTTTttt", "kpppppp"]),
+	[[2, 9, "a"]],
+);
+
+const TORSO_FRONT = patch(
+	mirrored(["..kkkss", ".kuutkS", "kuutttk", "kuttttt", "kTttttt", "kTttttt", "kTtttTt", "kTTtttt", "kTTTttt", "kpppppp"]),
+	[[3, 4, "a"]],
+);
+
+const TORSO_SIDE = [
+	"..kkkkk..",
+	".kuuuttk.",
+	"kuuttttk.",
+	"kuttttttk",
+	"kTtttttk.",
+	"kTtttttk.",
+	"kTttttTk.",
+	"kTTtttTk.",
+	"kTTTtttk.",
+	"kpppppppk",
+];
+
+const MUG = ["kkkkk..", "kHmmkkk", "kmmmk.k", "kmmmkkk", "kSSSk..", ".kkk..."];
 
 let cache: ReturnType<typeof build> | null = null;
 
 const build = () => {
-	const headBack = sprite(
-		mirrored([
-			"...kkk",
-			"..kbbb",
-			".kbBbb",
-			".kbBbb",
-			"kbbbbb",
-			"kccccc",
-			"kccccc",
-			"kShhhh",
-			"kShhhh",
-			".kShhh",
-			"..kSss",
-		]),
-		LEGEND,
-	);
-	const headFront = sprite(
-		mirrored([
-			"...kkk",
-			"..kbbb",
-			".kbBbb",
-			".kbBbb",
-			"kbbbbb",
-			"kccccc",
-			"kccccc",
-			"kSssss",
-			"kSskss",
-			".ksssH",
-			".kdddk",
-			"..kddd",
-		]),
-		LEGEND,
-	);
-	const headSide = sprite(
-		[
-			"...kkkkk....",
-			"..kbbbbbk...",
-			".kbBBbbbbk..",
-			".kbBbbbbbbk.",
-			"kbbbbbbbbbk.",
-			"kcccccccccck",
-			"kccccccccck.",
-			"khSssssksk..",
-			"khssssssssk.",
-			".khsddddddk.",
-			"..kSdddddk..",
-		],
-		LEGEND,
-	);
-	const torsoBack = sprite(
-		mirrored([".kkkkk", "kuuttt", "kutttt", "kTtttt", "kTtttt", "kTtttt", "kTtttT", "kTTttT", "kppppp"]),
-		LEGEND,
-	);
-	const torsoFront = sprite(
-		mirrored([".kkkks", "kuuttk", "kutttt", "kTtttt", "kTtttt", "kTtttt", "kTtttt", "kTTttt", "kppppp"]),
-		LEGEND,
-	);
-	const torsoSide = sprite(
-		["..kkkk..", ".kuuutk.", "kuttttk.", "kTttttk.", "kTttttk.", "kTtttttk", "kTttttTk", "kTTtttTk", "kppppppk"],
-		LEGEND,
-	);
-	const mug = sprite(
-		["kkkkk..", "kHmmkkk", "kmmmk.k", "kmmmkkk", "kSSSk..", ".kkk..."],
-		{ k: P.ink, m: P.mug, H: P.mugHi, S: P.mugShade },
-	);
+	const L = legend();
+	const headSide = sprite(HEAD_SIDE, L);
+	const torsoSide = sprite(TORSO_SIDE, L);
+	const mug = sprite(MUG, { k: P.ink, m: P.mug, H: P.mugHi, S: P.mugShade });
 	return {
-		headBack,
-		headFront,
+		headBack: sprite(HEAD_BACK, L),
+		headFront: sprite(HEAD_FRONT, L),
+		headFrontCheer: sprite(HEAD_FRONT_CHEER, L),
 		headSide,
 		headSideL: flipX(headSide),
-		torsoBack,
-		torsoFront,
+		torsoBack: sprite(TORSO_BACK, L),
+		torsoFront: sprite(TORSO_FRONT, L),
 		torsoSide,
 		torsoSideL: flipX(torsoSide),
 		mug,
+		mugL: flipX(mug),
 	};
 };
 
@@ -134,12 +201,19 @@ export type Pose = {
 	legs?: Legs;
 	mugIn?: "L" | "R";
 	headDy?: number;
+	/** Back view with the head turned: glancing over the shoulder. */
+	headTurn?: "left" | "right";
+	/** Front view: open grin. */
+	grin?: boolean;
 };
 
-const REST_L: Arm = [-7, -4, -7, 0];
-const REST_R: Arm = [6, -4, 6, 0];
+/** Height of the art above the hip, for effects that attach to the head. */
+export const HEAD_TOP = 22;
 
-/** Outlined limb: 1px ink outline around a 2px body. */
+const REST_L: Arm = [-8, -4, -8, 1];
+const REST_R: Arm = [7, -4, 7, 1];
+
+/** Outlined limb: 1px ink outline around a 3px body, short sleeve on top. */
 const limb = (
 	ctx: CanvasRenderingContext2D,
 	sx: number,
@@ -148,68 +222,68 @@ const limb = (
 	ey: number,
 	hx: number,
 	hy: number,
-	sleeve: boolean,
 	tattoo: boolean,
 	watch: boolean,
+	shade = false,
 ) => {
-	line(ctx, sx, sy, ex, ey, P.ink, 4);
-	line(ctx, ex, ey, hx, hy, P.ink, 4);
-	line(ctx, sx, sy, ex, ey, P.skin, 2);
-	line(ctx, ex, ey, hx, hy, P.skin, 2);
-	if (sleeve) {
-		const mx = sx + (ex - sx) * 0.55;
-		const my = sy + (ey - sy) * 0.55;
-		line(ctx, sx, sy, mx, my, P.shirt, 3);
+	line(ctx, sx, sy, ex, ey, P.ink, 5);
+	line(ctx, ex, ey, hx, hy, P.ink, 5);
+	const skin = shade ? P.skinShade : P.skin;
+	line(ctx, sx, sy, ex, ey, skin, 3);
+	line(ctx, ex, ey, hx, hy, skin, 3);
+	// sleeve covers the top half of the upper arm
+	const mx = sx + (ex - sx) * 0.55;
+	const my = sy + (ey - sy) * 0.55;
+	line(ctx, sx, sy, mx, my, shade ? P.shirtShade : P.shirt, 3);
+	rect(ctx, mx - 1, my, 3, 1, P.shirtShade);
+	if (tattoo) {
+		const fx = ex + (hx - ex) * 0.45;
+		const fy = ey + (hy - ey) * 0.45;
+		rect(ctx, fx, fy, 1, 1, P.tattoo);
+		rect(ctx, fx + 1, fy + 1, 1, 1, P.tattoo);
 	}
-	// shading on the forearm
-	const fx = ex + (hx - ex) * 0.5;
-	const fy = ey + (hy - ey) * 0.5;
-	if (tattoo) rect(ctx, fx, fy, 1, 1, P.tattoo);
 	if (watch) {
-		const wx = ex + (hx - ex) * 0.8;
-		const wy = ey + (hy - ey) * 0.8;
-		rect(ctx, wx, wy, 1, 1, P.watch);
+		const wx = ex + (hx - ex) * 0.78;
+		const wy = ey + (hy - ey) * 0.78;
+		rect(ctx, wx - 1, wy, 3, 1, P.watch);
 	}
 	// hand
-	rect(ctx, hx - 1, hy - 1, 3, 3, P.ink);
+	rect(ctx, hx - 1, hy - 1, 4, 4, P.ink);
+	rect(ctx, hx, hy, 2, 2, skin);
 	rect(ctx, hx, hy, 1, 1, P.skinHi);
 };
 
-const leg = (ctx: CanvasRenderingContext2D, hx: number, hy: number, kx: number, ky: number, fx: number, fy: number, dir: number) => {
+const leg = (
+	ctx: CanvasRenderingContext2D,
+	hx: number,
+	hy: number,
+	kx: number,
+	ky: number,
+	fx: number,
+	fy: number,
+	dir: number,
+	shade = false,
+) => {
 	line(ctx, hx, hy, kx, ky, P.ink, 5);
 	line(ctx, kx, ky, fx, fy, P.ink, 5);
-	line(ctx, hx, hy, kx, ky, P.pants, 3);
-	line(ctx, kx, ky, fx, fy, P.pants, 3);
-	// sneaker
-	const sx = dir >= 0 ? fx - 2 : fx - 3;
-	rect(ctx, sx - 1, fy, 7, 4, P.ink);
-	rect(ctx, sx, fy + 1, 5, 2, P.shoe);
-	rect(ctx, sx, fy + 2, 5, 1, P.shoeShade);
+	const c = shade ? P.pantsShade : P.pants;
+	line(ctx, hx, hy, kx, ky, c, 3);
+	line(ctx, kx, ky, fx, fy, c, 3);
+	// knee highlight
+	rect(ctx, kx, ky, 1, 1, shade ? P.pants : P.bezelHi);
+	// sneaker: white upper, grey sole, orange heel tab
+	const sx = dir >= 0 ? fx - 2 : fx - 4;
+	rect(ctx, sx - 1, fy, 8, 4, P.ink);
+	rect(ctx, sx, fy + 1, 6, 1, P.shoe);
+	rect(ctx, sx, fy + 2, 6, 1, P.shoeShade);
+	rect(ctx, dir >= 0 ? sx : sx + 5, fy + 1, 1, 1, P.accent);
 };
 
-const drawArm = (
-	ctx: CanvasRenderingContext2D,
-	pose: Pose,
-	side: "L" | "R",
-	arm: Arm,
-	shoulderX: number,
-	shoulderY: number,
-) => {
+const drawArm = (ctx: CanvasRenderingContext2D, pose: Pose, side: "L" | "R", arm: Arm, sx: number, sy: number) => {
 	const { x, y } = pose;
 	const [ex, ey, hx, hy] = arm;
-	const showDetails = pose.view !== "back" || !pose.armsBehind;
-	limb(
-		ctx,
-		shoulderX,
-		shoulderY,
-		x + ex,
-		y + ey,
-		x + hx,
-		y + hy,
-		true,
-		side === "R" && showDetails,
-		side === "L" && showDetails,
-	);
+	const details = pose.view !== "back" || !pose.armsBehind;
+	limb(ctx, sx, sy, x + ex, y + ey, x + hx, y + hy, side === "R" && details, side === "L" && details);
 	if (pose.mugIn === side) {
 		const { mug } = characterSprites();
 		ctx.drawImage(mug, Math.round(x + hx - 3), Math.round(y + hy - 5));
@@ -220,37 +294,37 @@ const drawLegsFrontBack = (ctx: CanvasRenderingContext2D, pose: Pose) => {
 	const legs = pose.legs ?? { kind: "none" };
 	const { x, y } = pose;
 	if (legs.kind === "stand") {
-		leg(ctx, x - 3, y, x - 3, y + 4, x - 3, y + 8, -1);
-		leg(ctx, x + 2, y, x + 2, y + 4, x + 2, y + 8, 1);
+		leg(ctx, x - 3, y, x - 3, y + 5, x - 3, y + 9, -1);
+		leg(ctx, x + 2, y, x + 2, y + 5, x + 2, y + 9, 1);
 	} else if (legs.kind === "tuck") {
-		leg(ctx, x - 3, y, x - 6, y + 3, x - 4, y + 6, -1);
-		leg(ctx, x + 2, y, x + 5, y + 3, x + 3, y + 6, 1);
+		leg(ctx, x - 3, y, x - 7, y + 4, x - 4, y + 7, -1);
+		leg(ctx, x + 2, y, x + 6, y + 4, x + 3, y + 7, 1);
 	} else if (legs.kind === "seatedFront") {
 		// knees towards the viewer, sneakers dangling under the seat
 		leg(ctx, x - 3, y + 1, x - 4, y + 4, x - 4, y + 7, -1);
 		leg(ctx, x + 2, y + 1, x + 3, y + 4, x + 3, y + 7, 1);
 	} else if (legs.kind === "spread") {
-		leg(ctx, x - 3, y, x - 5, y + 4, x - 6, y + 8, -1);
-		leg(ctx, x + 2, y, x + 4, y + 4, x + 5, y + 8, 1);
+		leg(ctx, x - 3, y, x - 6, y + 5, x - 7, y + 9, -1);
+		leg(ctx, x + 2, y, x + 5, y + 5, x + 6, y + 9, 1);
 	}
 };
 
-/** Walk cycle foot offsets [dx, lift] for the two legs, per frame. */
+/** Walk cycle foot offsets [dx, lift] for the far and near legs, per frame. */
 const WALK: Array<[[number, number], [number, number]]> = [
 	[
-		[4, 0],
-		[-3, 0],
+		[5, 0],
+		[-4, 0],
 	],
 	[
 		[1, 0],
-		[-1, 2],
+		[-1, 3],
 	],
 	[
-		[-3, 0],
-		[4, 0],
+		[-4, 0],
+		[5, 0],
 	],
 	[
-		[-1, 2],
+		[-1, 3],
 		[1, 0],
 	],
 ];
@@ -263,27 +337,27 @@ const drawSide = (ctx: CanvasRenderingContext2D, pose: Pose) => {
 	const bob = legs.kind === "walk" && frame % 2 === 1 ? -1 : 0;
 	const x = pose.x;
 	const y = pose.y + bob;
-	const ground = pose.y + 8;
-	const feet = legs.kind === "walk" ? WALK[frame] : WALK[1].map(() => [0, 0] as [number, number]);
-	// back arm swings opposite the far leg
-	const swing = legs.kind === "walk" ? [-2, 0, 2, 0][frame] : 0;
-	limb(ctx, x - dir, y - 7, x - dir + swing * dir, y - 3, x + (swing * 2 - 1) * dir, y + 1, true, false, false);
+	const ground = pose.y + 9;
+	const feet: [[number, number], [number, number]] =
+		legs.kind === "walk"
+			? WALK[frame]
+			: [
+					[0, 0],
+					[0, 0],
+				];
+	const swing = legs.kind === "walk" ? [-3, 0, 3, 0][frame] : 0;
+	// far arm swings opposite the far leg (in shadow)
+	limb(ctx, x - dir, y - 8, x + (swing - 1) * dir, y - 3, x + (swing * 2 - 1) * dir, y + 1, false, false, true);
 	const [far, near] = feet;
-	leg(ctx, x, y, x + (far[0] / 2 + 1) * dir, y + 4 - far[1], x + far[0] * dir, ground - far[1], dir);
-	ctx.drawImage(pose.facingLeft ? s.torsoSideL : s.torsoSide, Math.round(x - 4), Math.round(y - 9));
-	leg(ctx, x, y, x + (near[0] / 2 + 1) * dir, y + 4 - near[1], x + near[0] * dir, ground - near[1], dir);
-	ctx.drawImage(pose.facingLeft ? s.headSideL : s.headSide, Math.round(x - 6 + (pose.facingLeft ? 0 : 1)), Math.round(y - 19));
-	// front arm carries the mug
-	limb(ctx, x + dir, y - 7, x + 2 * dir, y - 3, x + 5 * dir, y - 4, true, true, false);
+	leg(ctx, x, y, x + (far[0] / 2 + 1) * dir, y + 5 - far[1], x + far[0] * dir, ground - far[1], dir, true);
+	ctx.drawImage(pose.facingLeft ? s.torsoSideL : s.torsoSide, Math.round(x - (pose.facingLeft ? 5 : 4)), Math.round(y - 10));
+	leg(ctx, x, y, x + (near[0] / 2 + 1) * dir, y + 5 - near[1], x + near[0] * dir, ground - near[1], dir);
+	ctx.drawImage(pose.facingLeft ? s.headSideL : s.headSide, Math.round(x - (pose.facingLeft ? 8 : 6)), Math.round(y - 23));
+	// near arm carries the mug
+	limb(ctx, x + dir, y - 8, x + 2 * dir, y - 3, x + 6 * dir, y - 4, true, false);
 	if (pose.mugIn) {
-		ctx.drawImage(pose.facingLeft ? flipMug() : s.mug, Math.round(x + 5 * dir - 3), Math.round(y - 9));
+		ctx.drawImage(pose.facingLeft ? s.mugL : s.mug, Math.round(x + 6 * dir - 3), Math.round(y - 9));
 	}
-};
-
-let mugL: HTMLCanvasElement | null = null;
-const flipMug = () => {
-	if (!mugL) mugL = flipX(characterSprites().mug);
-	return mugL;
 };
 
 export const drawCharacter = (ctx: CanvasRenderingContext2D, pose: Pose) => {
@@ -295,37 +369,44 @@ export const drawCharacter = (ctx: CanvasRenderingContext2D, pose: Pose) => {
 	const { x, y } = pose;
 	const armL = pose.armL ?? REST_L;
 	const armR = pose.armR ?? REST_R;
-	const shoulderL: [number, number] = [x - 5, y - 7];
-	const shoulderR: [number, number] = [x + 4, y - 7];
+	const shoulderL: [number, number] = [x - 6, y - 8];
+	const shoulderR: [number, number] = [x + 5, y - 8];
 	drawLegsFrontBack(ctx, pose);
 	if (pose.armsBehind) {
 		drawArm(ctx, pose, "L", armL, ...shoulderL);
 		drawArm(ctx, pose, "R", armR, ...shoulderR);
 	}
-	ctx.drawImage(pose.view === "front" ? s.torsoFront : s.torsoBack, Math.round(x - 6), Math.round(y - 9));
+	ctx.drawImage(pose.view === "front" ? s.torsoFront : s.torsoBack, Math.round(x - 7), Math.round(y - 10));
 	if (!pose.armsBehind) {
 		drawArm(ctx, pose, "L", armL, ...shoulderL);
 		drawArm(ctx, pose, "R", armR, ...shoulderR);
 	}
-	const head = pose.view === "front" ? s.headFront : s.headBack;
-	ctx.drawImage(head, Math.round(x - 6), Math.round(y - 19 + (pose.headDy ?? 0) - (pose.view === "front" ? 1 : 0)));
+	const dy = pose.headDy ?? 0;
+	if (pose.view === "front") {
+		ctx.drawImage(pose.grin ? s.headFrontCheer : s.headFront, Math.round(x - 7), Math.round(y - 23 + dy));
+	} else if (pose.headTurn) {
+		const left = pose.headTurn === "left";
+		ctx.drawImage(left ? s.headSideL : s.headSide, Math.round(x - (left ? 8 : 6)), Math.round(y - 23 + dy));
+	} else {
+		ctx.drawImage(s.headBack, Math.round(x - 7), Math.round(y - 22 + dy));
+	}
 };
 
 /** Cool monitor light catching the silhouette edges (back view). */
 export const drawRim = (ctx: CanvasRenderingContext2D, pose: Pose, color: string, alpha: number) => {
 	const { x, y } = pose;
-	const hy = y - 19 + (pose.headDy ?? 0);
+	const hy = y - 22 + (pose.headDy ?? 0);
 	ctx.save();
 	ctx.globalAlpha = alpha;
 	ctx.fillStyle = color;
 	// beanie crown
 	ctx.fillRect(x - 3, hy + 1, 6, 1);
-	ctx.fillRect(x - 4, hy + 2, 1, 1);
-	ctx.fillRect(x + 3, hy + 2, 1, 1);
-	ctx.fillRect(x - 5, hy + 3, 1, 2);
-	ctx.fillRect(x + 4, hy + 3, 1, 2);
+	ctx.fillRect(x - 5, hy + 2, 2, 1);
+	ctx.fillRect(x + 3, hy + 2, 2, 1);
+	ctx.fillRect(x - 6, hy + 3, 1, 3);
+	ctx.fillRect(x + 5, hy + 3, 1, 3);
 	// shoulders
-	ctx.fillRect(x - 5, y - 8, 3, 1);
-	ctx.fillRect(x + 2, y - 8, 3, 1);
+	ctx.fillRect(x - 5, y - 9, 4, 1);
+	ctx.fillRect(x + 1, y - 9, 4, 1);
 	ctx.restore();
 };

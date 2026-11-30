@@ -1,17 +1,18 @@
 import { useEffect, useRef } from "react";
+import type { SceneTheme } from "./palette";
 import { createScene } from "./scene";
 
 /**
  * Dev-only contact sheet: `?heroSheet=1.5,7.7,11.5&heroW=290&heroZoom=2` renders those
  * moments side by side so the whole loop can be reviewed in one screenshot.
  */
-const Frame = ({ t, w, zoom }: { t: number; w: number; zoom: number }) => {
+const Frame = ({ t, w, zoom, theme }: { t: number; w: number; zoom: number; theme: SceneTheme }) => {
 	const ref = useRef<HTMLCanvasElement>(null);
 	useEffect(() => {
 		if (!ref.current) return;
-		const scene = createScene(ref.current);
+		const scene = createScene(ref.current, theme);
 		scene.render(t);
-	}, [t, w]);
+	}, [t, w, theme]);
 	return (
 		<div style={{ display: "grid", gap: 4 }}>
 			<canvas ref={ref} style={{ width: w * zoom, imageRendering: "pixelated" }} />
@@ -20,7 +21,13 @@ const Frame = ({ t, w, zoom }: { t: number; w: number; zoom: number }) => {
 	);
 };
 
-export const PixelHeroSheet = ({ times, w, zoom, bg }: { times: Array<number>; w: number; zoom: number; bg: string }) => (
+export const PixelHeroSheet = ({
+	times,
+	w,
+	zoom,
+	bg,
+	theme,
+}: { times: Array<number>; w: number; zoom: number; bg: string; theme: SceneTheme }) => (
 	<div
 		style={{
 			position: "fixed",
@@ -37,7 +44,7 @@ export const PixelHeroSheet = ({ times, w, zoom, bg }: { times: Array<number>; w
 		}}
 	>
 		{times.map((t) => (
-			<Frame key={t} t={t} w={w} zoom={zoom} />
+			<Frame key={t} t={t} w={w} zoom={zoom} theme={theme} />
 		))}
 	</div>
 );

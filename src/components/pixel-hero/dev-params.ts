@@ -18,6 +18,7 @@ export const readSheetParams = () => {
 		times: raw.split(",").map(Number).filter(Number.isFinite),
 		w: Number(params.get("heroW") ?? 256),
 		bg: params.get("heroBg") ?? "#0f0f0d",
+		theme: (params.get("heroTheme") === "day" ? "day" : "night") as "day" | "night",
 		zoom: Number(params.get("heroZoom") ?? 2),
 	};
 };

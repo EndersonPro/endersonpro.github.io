@@ -13,12 +13,14 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 - S6 — "Integra el hero sin dañar la legibilidad del texto principal."
 
 - S7 — 2026-11-30 user: "Necesito que lo mejores, necesito más densidad y detalle, menos espacio muerto, tal vez que se combine con el fondo de la web".
+- S8 — 2026-11-30 user: "Lo puedes hacer mejor, yo sé que si, también ten en cuenta el modo Light de la web, mejor mi personaje".
 
 ## Tasks
 
 - T1 — S1–S5: pixel engine (palette, sprites, font, rig, timeline, scene) + React component. Route: inline (no writer trigger: one unit). Status: done.
 - T2 — S6: hero integration, i18n labels, pause control, reduced motion. Route: inline. Status: done.
 - T4 — S7: diorama redesign (transparent surround, fixed 256×124, dense set dressing). Route: inline. Status: done.
+- T5 — S8: bigger detailed character (14 px heads: ribbed beanie with tag, brows, eyes, nose, moustache/beard, lips, earring; 3 px arms; sneakers with orange tab; shoulder glance; grin on cheer) + daytime room for light mode (cream walls, oak, sky with sun and clouds, sunbeam, lights off) wired to <html data-theme>, theme-aware caption. Route: inline. Status: done.
 - T3 — S2: visual inspection + iteration with headless captures across the timeline, desktop and mobile. Route: inline. Status: done (3 iterations).
 
 ## Log
@@ -32,3 +34,5 @@ Branch: `feat/pixel-hero` · Delivery: ask-on-risk (single PR expected) · Check
 - L7: Checks: `pnpm build` OK, `pnpm lint` OK (0 warnings), dev contact sheets via `?heroSheet=` at 290px and 208px (mobile) widths. Bundle +14 kB gzip, dev hooks tree-shaken from production.
 - L8 (2026-11-30, user, verbatim): "Necesito que lo mejores, necesito más densidad y detalle, menos espacio muerto, tal vez que se combine con el fondo de la web"
 - L9: Redesign as a cut-away diorama on a transparent canvas (blends with both themes, no dead side space). Added whiteboard with hexagonal-architecture sketch, wall clock, two frames, hanging plant, low bookcase with speaker and cactus, backpack, bin, cable loops, RGB PC tower, buzzing phone tied to agent pings, sticky notes, headphones; wooden slab edge and contact shadow. Checks: build + lint OK; sheets on dark and light backgrounds.
+- L10 (2026-11-30, user, verbatim): "Lo puedes hacer mejor, yo sé que si, también ten en cuenta el modo Light de la web, mejor mi personaje"
+- L11: Site is light by default (data-theme="dark" only for dark) → light visitors now see the day room. Checks: build + lint OK; sheets night/day; real page captured with preferredColorScheme light and dark.

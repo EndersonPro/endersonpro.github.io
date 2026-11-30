@@ -1,6 +1,6 @@
 import { drawText, textWidth } from "./font";
 import type { Box, Layout } from "./layout";
-import { P } from "./palette";
+import { P, isDay } from "./palette";
 import { px, rand, rect, span } from "./pixels";
 import { AGENTS, BOOT, LIVE_AT, T, TERMINAL } from "./timeline";
 
@@ -165,7 +165,7 @@ export const drawMonitorGlow = (ctx: CanvasRenderingContext2D, l: Layout, t: num
 	const halo = (m: Box, color: string, strength: number) => {
 		ctx.fillStyle = color;
 		for (let r = 1; r <= 5; r++) {
-			ctx.globalAlpha = Math.min(0.5, strength * g * 0.035);
+			ctx.globalAlpha = Math.min(0.5, strength * g * (isDay() ? 0.018 : 0.035));
 			const x = m.x - r - 1;
 			const y = m.y - r - 1;
 			const w = m.w + r * 2 + 2;

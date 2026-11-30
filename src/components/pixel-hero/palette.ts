@@ -3,7 +3,7 @@
  * Night "tech cozy" ramp: cool blue-violet room, warm lamp, cyan monitor light,
  * and the site's orange accent (#ff5a2e) reserved for brand moments.
  */
-export const P = {
+const NIGHT = {
 	// outline / darkest
 	ink: "#0b0a12",
 	// room
@@ -98,6 +98,59 @@ export const P = {
 	mugHi: "#ff8a5c",
 	mugShade: "#b83c1d",
 	steam: "#c9cfe6",
-} as const;
+	door: "#2a2238",
+	doorPanel: "#322943",
+	lip: "#7a3b2e",
+	tag: "#ff5a2e",
+	beanieRib: "#22222e",
+};
+
+export type PaletteKey = keyof typeof NIGHT;
+export type SceneTheme = "night" | "day";
+
+/**
+ * Daytime overrides used when the site is in light mode: cream walls, light oak,
+ * blue sky. The character, screens and UI keep their night values on purpose.
+ */
+const DAY: Partial<Record<PaletteKey, string>> = {
+	wallTop: "#e2d7c4",
+	wall: "#e9dfcd",
+	wallLow: "#ddd0b8",
+	wallLine: "#d6c8ae",
+	trim: "#b99a74",
+	floor: "#b48659",
+	floorBoard: "#c49668",
+	floorLine: "#966c46",
+	rug: "#b85a3c",
+	rugHi: "#d47b56",
+	rugEdge: "#8c3f2a",
+	sky: "#7cc4f0",
+	skyLow: "#bfe5fa",
+	moon: "#fff2b8",
+	moonShade: "#ffd166",
+	star: "#ffffff",
+	city: "#7f93b6",
+	cityHi: "#95a9c8",
+	winWarm: "#e4edf8",
+	winCool: "#c2d8ee",
+	frame: "#c9b896",
+	frameHi: "#efe5d2",
+	door: "#9a7552",
+	doorPanel: "#ad8762",
+	chair: "#2f3048",
+	steam: "#ffffff",
+};
+
+/** Live palette, mutated in place by `setSceneTheme` so every module reads the same values. */
+export const P: Record<PaletteKey, string> = { ...NIGHT };
+
+let current: SceneTheme = "night";
+export const sceneTheme = () => current;
+export const isDay = () => current === "day";
+
+export const setSceneTheme = (theme: SceneTheme) => {
+	current = theme;
+	Object.assign(P, NIGHT, theme === "day" ? DAY : {});
+};
 
 export type Color = string;

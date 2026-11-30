@@ -11,7 +11,7 @@ import {
 	drawToast,
 } from "./effects";
 import { FLOOR_Y, type Layout, makeLayout } from "./layout";
-import { P } from "./palette";
+import { P, type SceneTheme, setSceneTheme } from "./palette";
 import { easeInOut, easeOut, lerp, rect, span } from "./pixels";
 import { doorOpenAmount, drawRoomLife, drawStaticRoom } from "./room";
 import { drawMonitorGlow, drawScreens, screenPower } from "./screens";
@@ -56,22 +56,27 @@ type Actor = {
 	chairDx: number;
 };
 
-const TYPE_L: Arm = [-8, -4, -3, -8];
-const TYPE_R: Arm = [7, -4, 2, -8];
-const UP_L: Arm = [-8, -11, -10, -16];
-const UP_R: Arm = [7, -11, 9, -16];
-const OUT_L: Arm = [-9, -7, -13, -8];
-const OUT_R: Arm = [8, -7, 12, -8];
+const TYPE_L: Arm = [-10, -5, -4, -9];
+const TYPE_R: Arm = [9, -5, 3, -9];
+const UP_L: Arm = [-9, -13, -11, -19];
+const UP_R: Arm = [8, -13, 10, -19];
+const OUT_L: Arm = [-10, -8, -15, -9];
+const OUT_R: Arm = [9, -8, 14, -9];
+const REST_BEHIND_L: Arm = [-9, -3, -7, 1];
+const REST_BEHIND_R: Arm = [8, -3, 6, 1];
 
 /** Short hop arc between two points with an extra lift at the apex. */
 const arc = (p: number, from: number, to: number, lift: number) => lerp(from, to, p) - 4 * lift * p * (1 - p);
 
 const typing = (t: number, hipX: number, hipY: number): Pose => {
 	const f = Math.floor(t * 9) % 2;
+	// every few seconds he glances over his shoulder, then back to the screens
+	const glance = (t > 5.3 && t < 5.75) || (t > 9.1 && t < 9.6);
 	return {
 		view: "back",
 		x: hipX,
 		y: hipY,
+		headTurn: glance ? "left" : undefined,
 		armsBehind: true,
 		armL: [TYPE_L[0], TYPE_L[1] - f, TYPE_L[2], TYPE_L[3]],
 		armR: [TYPE_R[0], TYPE_R[1] - (1 - f), TYPE_R[2], TYPE_R[3]],
@@ -99,7 +104,7 @@ const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
 	}
 	if (t < T.placeMug[1]) {
 		const p = span(t, T.placeMug[0], T.placeMug[1]);
-		const reach: Arm = [9, -11, l.mugDesk.x - seatX + 3, l.mugDesk.y - standY + 4];
+		const reach: Arm = [10, -12, l.mugDesk.x - seatX + 3, l.mugDesk.y - standY + 4];
 		return {
 			...base,
 			mugOnDesk: p > 0.6,
@@ -124,11 +129,11 @@ const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
 			...base,
 			mugOnDesk: true,
 			seated: true,
-			pose: { view: "back", x: seatX, y: seatY + crouch, headDy: -1, armsBehind: true, armL: [-8, -3, -6, 1], armR: [7, -3, 5, 1] },
+			pose: { view: "back", x: seatX, y: seatY + crouch, headDy: -1, armsBehind: true, armL: REST_BEHIND_L, armR: REST_BEHIND_R },
 		};
 	}
 	const b1 = buttonTop(m1);
-	const land1 = b1.y - 12;
+	const land1 = b1.y - 13;
 	if (t < T.jump1[1]) {
 		const p = span(t, T.jump1[0], T.jump1[1]);
 		return {
@@ -183,14 +188,14 @@ const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
 				x: seatX + (t > T.crack[0] + 0.45 ? shake : 0),
 				y: seatY,
 				armsBehind: true,
-				armL: [-10, -6, -2, -9],
-				armR: [9, -6, 1, -9],
+				armL: [-12, -7, -2, -10],
+				armR: [11, -7, 1, -10],
 				headDy: t > T.crack[0] + 0.45 ? 0 : -1,
 			},
 		};
 	}
 	const b2 = buttonTop(m2);
-	const land2 = b2.y - 12;
+	const land2 = b2.y - 13;
 	if (t < T.jump2[1]) {
 		const p = span(t, T.jump2[0], T.jump2[1]);
 		const views = ["back", "side", "front", "side"] as const;
@@ -246,6 +251,7 @@ const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
 			turned: !turning,
 			pose: {
 				view: turning ? "side" : "front",
+				grin: !turning,
 				legs: { kind: turning ? "stand" : "seatedFront" },
 				x: seatX,
 				y: seatY - bounce,
@@ -266,8 +272,9 @@ const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
 				x: seatX,
 				y: seatY,
 				headDy: up ? -1 : 0,
-				armL: [-8, -3, -6, 1],
-				armR: up ? [9, -9, 5, -15] : [9, -6, 8, -10],
+				armL: REST_BEHIND_L,
+				armR: up ? [10, -10, 5, -17] : [10, -7, 9, -11],
+				headTurn: up ? undefined : "right",
 				mugIn: "R",
 			},
 		};
@@ -332,11 +339,13 @@ const drawChairBack = (ctx: CanvasRenderingContext2D, x: number, hip: number) =>
 
 export type Scene = {
 	render: (t: number) => void;
+	/** Night room for the dark site theme, daylight for the light one. */
+	setTheme: (theme: SceneTheme) => void;
 	readonly width: number;
 	readonly height: number;
 };
 
-export const createScene = (canvas: HTMLCanvasElement): Scene => {
+export const createScene = (canvas: HTMLCanvasElement, initialTheme: SceneTheme = "night"): Scene => {
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error("2D canvas unavailable");
 	const layout = makeLayout();
@@ -344,18 +353,29 @@ export const createScene = (canvas: HTMLCanvasElement): Scene => {
 	canvas.width = layout.w;
 	canvas.height = layout.h;
 	ctx.imageSmoothingEnabled = false;
-	// static diorama, baked once
+	// static diorama, baked once per theme
 	const room = document.createElement("canvas");
 	room.width = layout.w;
 	room.height = layout.h;
 	const rctx = room.getContext("2d");
-	if (rctx) {
+	let theme = initialTheme;
+	const bake = () => {
+		setSceneTheme(theme);
+		if (!rctx) return;
 		rctx.imageSmoothingEnabled = false;
+		rctx.clearRect(0, 0, layout.w, layout.h);
 		drawStaticRoom(rctx, layout);
-	}
+	};
+	bake();
+	const setTheme = (next: SceneTheme) => {
+		if (next === theme) return;
+		theme = next;
+		bake();
+	};
 
 	const render = (time: number) => {
 		const t = ((time % LOOP) + LOOP) % LOOP;
+		setSceneTheme(theme);
 		const l = layout;
 		const [m1, m2] = ms;
 		const actor = direct(t, l, m1, m2);
@@ -396,7 +416,7 @@ export const createScene = (canvas: HTMLCanvasElement): Scene => {
 			}
 			drawCharacter(ctx, actor.pose);
 			const lit = screenPower(t, BOOT.C);
-			if (lit > 0 && actor.pose.view === "back") {
+			if (lit > 0 && actor.pose.view === "back" && !actor.pose.headTurn) {
 				drawRim(ctx, actor.pose, t >= LIVE_AT && t < T.screensOn[1] ? P.ok : P.coolLight, 0.75 * lit);
 			}
 			ctx.restore();
@@ -405,7 +425,7 @@ export const createScene = (canvas: HTMLCanvasElement): Scene => {
 				drawSteam(ctx, actor.pose.x + 5 * dir - 1, actor.pose.y - 10, t);
 			}
 			if (actor.pose.mugIn === "R" && actor.pose.view === "back" && t >= T.sip[0] && t < T.sip[1]) {
-				drawSteam(ctx, actor.pose.x + 5, actor.pose.y - 22, t, true);
+				drawSteam(ctx, actor.pose.x + 5, actor.pose.y - 24, t, true);
 			}
 		}
 		if (actor.seated && !actor.turned) drawChairBack(ctx, chairX, l.seatHip);
@@ -432,5 +452,5 @@ export const createScene = (canvas: HTMLCanvasElement): Scene => {
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 	};
 
-	return { render, width: layout.w, height: layout.h };
+	return { render, setTheme, width: layout.w, height: layout.h };
 };

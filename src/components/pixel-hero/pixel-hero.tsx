@@ -3,12 +3,17 @@ import { m } from "../../paraglide/messages.js";
 import { readFrozenTime, readSheetParams } from "./dev-params";
 import { PixelHeroSheet } from "./dev-sheet";
 import { SCENE_H, SCENE_W } from "./layout";
+import type { SceneTheme } from "./palette";
 import { type Scene, createScene } from "./scene";
 
 /** Moment shown when motion is reduced: deploy done, LIVE on screen, arms up. */
 const STILL_FRAME = 12.9;
 /** Pixel-art cadence: 24 rendered frames per second is plenty and saves battery. */
 const FPS = 24;
+
+/** The site is light by default and sets <html data-theme="dark"> for dark mode. */
+const siteTheme = (): SceneTheme =>
+	typeof document !== "undefined" && document.documentElement.dataset.theme !== "dark" ? "day" : "night";
 
 const prefersReducedMotion = () =>
 	typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,6 +48,7 @@ const PixelHeroLive = () => {
 	const [tabVisible, setTabVisible] = useState(true);
 	const visible = onScreen && tabVisible;
 	const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+	const [theme, setTheme] = useState<SceneTheme>(siteTheme);
 	const frozen = readFrozenTime();
 	const still = reduced || frozen !== null;
 
@@ -59,8 +65,14 @@ const PixelHeroLive = () => {
 		const wrap = wrapRef.current;
 		const canvas = canvasRef.current;
 		if (!wrap || !canvas) return;
-		const scene = createScene(canvas);
+		const scene = createScene(canvas, siteTheme());
 		sceneRef.current = scene;
+		const themeObserver = new MutationObserver(() => {
+			setTheme(siteTheme());
+			scene.setTheme(siteTheme());
+			scene.render(frozen ?? (reduced ? STILL_FRAME : timeRef.current));
+		});
+		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 		const layout = () => {
 			const dpr = window.devicePixelRatio || 1;
 			const maxH = Math.min(540, Math.max(200, window.innerHeight * 0.62));
@@ -74,6 +86,7 @@ const PixelHeroLive = () => {
 		observer.observe(wrap);
 		window.addEventListener("resize", layout);
 		return () => {
+			themeObserver.disconnect();
 			observer.disconnect();
 			window.removeEventListener("resize", layout);
 			sceneRef.current = null;
@@ -129,7 +142,7 @@ const PixelHeroLive = () => {
 			<figcaption className="pixel-hero__bar">
 				<span className="pixel-hero__live">
 					<span className={`pixel-hero__dot ${still || paused ? "" : "is-on"}`} aria-hidden="true" />
-					{m.home_pixel_hero_caption()}
+					{theme === "day" ? m.home_pixel_hero_caption_day() : m.home_pixel_hero_caption()}
 				</span>
 				{!reduced && frozen === null && (
 					<button
