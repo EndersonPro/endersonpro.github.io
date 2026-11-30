@@ -201,7 +201,7 @@ export type Pose = {
 	legs?: Legs;
 	mugIn?: "L" | "R";
 	headDy?: number;
-	/** Back view with the head turned: glancing over the shoulder. */
+	/** Head turned to one side (profile), in back or front view. */
 	headTurn?: "left" | "right";
 	/** Front view: open grin. */
 	grin?: boolean;
@@ -382,11 +382,11 @@ export const drawCharacter = (ctx: CanvasRenderingContext2D, pose: Pose) => {
 		drawArm(ctx, pose, "R", armR, ...shoulderR);
 	}
 	const dy = pose.headDy ?? 0;
-	if (pose.view === "front") {
-		ctx.drawImage(pose.grin ? s.headFrontCheer : s.headFront, Math.round(x - 7), Math.round(y - 23 + dy));
-	} else if (pose.headTurn) {
+	if (pose.headTurn) {
 		const left = pose.headTurn === "left";
 		ctx.drawImage(left ? s.headSideL : s.headSide, Math.round(x - (left ? 8 : 6)), Math.round(y - 23 + dy));
+	} else if (pose.view === "front") {
+		ctx.drawImage(pose.grin ? s.headFrontCheer : s.headFront, Math.round(x - 7), Math.round(y - 23 + dy));
 	} else {
 		ctx.drawImage(s.headBack, Math.round(x - 7), Math.round(y - 22 + dy));
 	}

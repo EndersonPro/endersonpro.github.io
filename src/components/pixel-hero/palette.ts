@@ -111,6 +111,8 @@ const NIGHT = {
 	agentReview: "#a594ff",
 	agentReviewDark: "#6a55d6",
 	visor: "#10142a",
+	boothInside: "#26305a",
+	boothLine: "#2e3a6a",
 	heart: "#ff5a7a",
 };
 
@@ -147,6 +149,8 @@ const DAY: Partial<Record<PaletteKey, string>> = {
 	door: "#9a7552",
 	doorPanel: "#ad8762",
 	chair: "#2f3048",
+	boothInside: "#cfd8ea",
+	boothLine: "#bcc7dd",
 	steam: "#ffffff",
 };
 

@@ -1,369 +1,177 @@
-import { type Arm, type Pose, characterSprites, drawCharacter, drawRim } from "./character";
+import { drawAgents, drawHearts } from "./agents";
+import { type Arm, type Pose, characterSprites, drawCharacter } from "./character";
+import { drawBurst, drawCheckStamp, drawConfetti, drawSteam } from "./effects";
 import {
-	type ModalSpec,
-	buttonTop,
-	drawBurst,
-	drawCheckStamp,
-	drawConfetti,
-	drawModal,
-	drawRocket,
-	drawSteam,
-} from "./effects";
-import { FLOOR_Y, type Layout, makeLayout } from "./layout";
+	drawBelt,
+	drawBoardLife,
+	drawBoothSign,
+	drawCodeScreen,
+	drawConsole,
+	drawFactoryStatic,
+	drawGate,
+	drawLever,
+	drawPortalLife,
+	drawReviewLamp,
+	drawTestBeam,
+	drawWindowLife,
+	leverHandle,
+} from "./factory";
+import { drawText, textWidth } from "./font";
+import { type ItemStage, drawAppIcon, drawBug, drawItem } from "./items";
+import { type Layout, makeLayout } from "./layout";
 import { P, type SceneTheme, setSceneTheme } from "./palette";
-import { easeInOut, easeOut, lerp, rect, span } from "./pixels";
-import { doorOpenAmount, drawRoomLife, drawStaticRoom } from "./room";
-import { drawMonitorGlow, drawScreens, screenPower } from "./screens";
-import { drawAgents, drawDispatchFlash, drawHearts } from "./agents";
-import { BOOT, LIVE_AT, LOOP, T } from "./timeline";
+import { easeBack, easeInOut, lerp, rect, span } from "./pixels";
+import { APPS, type AppId, BUGGY, CYCLE, LOOP, REACTIONS, U, cycleOf, shippedCount } from "./timeline";
 
-/* ───────────── modals ───────────── */
+/* ───────────── the item on the line ───────────── */
 
-const modals = (l: Layout): [ModalSpec, ModalSpec] => [
-	{
-		box: l.modal1,
-		title: "REVIEW",
-		body: "MERGE PR 42?",
-		button: { label: "OK", w: 20, h: 8, tone: "ok" },
-		secondary: "NO",
-		openAt: T.modal1,
-		pressAt: T.press1[0],
-		closeAt: T.modal1Close[0],
-		closeEnd: T.modal1Close[1],
-	},
-	{
-		box: l.modal2,
-		title: "DEPLOY",
-		body: "SHIP TO PROD?",
-		button: { label: "SHIP IT", w: 36, h: 10, tone: "ship" },
-		openAt: T.modal2,
-		pressAt: T.press2[0],
-		closeAt: T.modal2Close[0],
-		closeEnd: T.modal2Close[1],
-	},
-];
+type Item = { x: number; y: number; stage: ItemStage; scale: number; tilt: number; visible: boolean };
 
-/* ───────────── character direction ───────────── */
-
-type Actor = {
-	pose: Pose | null;
-	seated: boolean;
-	mugOnDesk: boolean;
-	/** Seated but turned towards the viewer: the chair back goes behind him. */
-	turned?: boolean;
-	/** Clip the actor to the right of this x (walking through the door). */
-	clipX?: number;
-	chairDx: number;
+const itemAt = (u: number, l: Layout): Item => {
+	const { intake, beltY, stations, gateX, portal } = l;
+	const stage: ItemStage =
+		u < 1.9 ? "spec" : u < 3.05 ? "module" : u < 3.75 ? "tested" : u < U.pack ? "reviewed" : "box";
+	const base = { y: beltY, stage, scale: 1, tilt: 0, visible: true };
+	if (u < U.drop[1]) {
+		const p = span(u, U.drop[0], U.drop[1]);
+		const tilt = Math.round(Math.sin(p * 9) * 2);
+		return { ...base, x: intake.x, y: lerp(intake.mouthY + 4, beltY, p * p), tilt };
+	}
+	const segment = (from: number, to: number, a: number, b: number) =>
+		lerp(from, to, easeInOut(span(u, a, b)));
+	if (u < U.code[1]) return { ...base, x: segment(intake.x, stations.code, U.toCode[0], U.toCode[1]) };
+	if (u < U.test[1]) return { ...base, x: segment(stations.code, stations.test, U.toTest[0], U.toTest[1]) };
+	if (u < U.review[1]) return { ...base, x: segment(stations.test, stations.review, U.toReview[0], U.toReview[1]) };
+	if (u < U.toPortal[0]) return { ...base, x: segment(stations.review, gateX - 8, U.toGate[0], U.toGate[1]) };
+	// accelerates into the portal and shrinks away
+	const p = span(u, U.toPortal[0], U.toPortal[1]);
+	const x = lerp(gateX - 8, portal.x + portal.w / 2, p * p);
+	const scale = 1 - span(u, U.toPortal[1] - 0.2, U.toPortal[1]);
+	return { ...base, x, scale, visible: u < U.toPortal[1] };
 };
 
-const TYPE_L: Arm = [-10, -5, -4, -9];
-const TYPE_R: Arm = [9, -5, 3, -9];
+/** Total distance the belt has carried items, so its texture moves with them. */
+const beltOffset = (k: number, item: Item, l: Layout) => k * 300 + Math.max(0, item.x - l.intake.x);
+
+const bugAt = (k: number, u: number, l: Layout) => {
+	if (!BUGGY.includes(k) || u < 2.7 || u > 2.98) return null;
+	const p = span(u, 2.7, 2.88);
+	return { x: lerp(l.stations.test + 2, l.stations.test + 12, p), y: l.beltY - 1 };
+};
+
+/* ───────────── Enderson in the booth ───────────── */
+
+const ON_DESK_L: Arm = [-10, -2, -6, -3];
+const ON_DESK_R: Arm = [9, -2, 5, -3];
 const UP_L: Arm = [-9, -13, -11, -19];
 const UP_R: Arm = [8, -13, 10, -19];
-const OUT_L: Arm = [-10, -8, -15, -9];
-const OUT_R: Arm = [9, -8, 14, -9];
-const REST_BEHIND_L: Arm = [-9, -3, -7, 1];
-const REST_BEHIND_R: Arm = [8, -3, 6, 1];
 
-/** Short hop arc between two points with an extra lift at the apex. */
-const arc = (p: number, from: number, to: number, lift: number) => lerp(from, to, p) - 4 * lift * p * (1 - p);
+/** Arm that reaches a world point (hand) from the hip, with a bent elbow. */
+const reach = (hipX: number, hipY: number, hx: number, hy: number, side: -1 | 1): Arm => {
+	const sx = side < 0 ? -6 : 5;
+	const dx = hx - hipX;
+	const dy = hy - hipY;
+	return [Math.round((sx + dx) / 2 + side * 2), Math.round((-8 + dy) / 2 + 3), Math.round(dx), Math.round(dy)];
+};
 
-const typing = (t: number, hipX: number, hipY: number): Pose => {
-	const f = Math.floor(t * 9) % 2;
-	// glances over his shoulder at the agents working, then back to the screens
-	const glance = (t > 6.3 && t < 6.8) || (t > 7.9 && t < 8.4) || (t > 12.2 && t < 12.6);
+type Booth = { pose: Pose; lever: number; mugOnConsole: boolean };
+
+const boothActor = (t: number, l: Layout): Booth => {
+	const { k, u } = cycleOf(t);
+	const { x: sx, y: sy } = l.seat;
+	const reaction = REACTIONS[k];
+	const pull = span(u, U.pull[0], U.pull[1]);
+	const lever = u < U.pull[0] ? 0 : u < 5.2 ? easeInOut(pull) : 1 - easeInOut(span(u, 5.2, 5.55));
+	const base: Pose = { view: "front", x: sx, y: sy, legs: { kind: "none" }, armL: ON_DESK_L, armR: ON_DESK_R };
+
+	// working: typing, following the item with his eyes, the odd sip of coffee
+	if (u < U.stand[0] || u >= U.react[1]) {
+		const f = Math.floor(t * 8) % 2;
+		const sipping = k % 2 === 0 && u > 0.15 && u < 0.85;
+		const look: Pose["headTurn"] = u > 1.15 && u < 2.1 ? "left" : u > 3.45 && u < 3.95 ? "right" : undefined;
+		if (sipping) {
+			return {
+				pose: { ...base, armR: [9, -6, 4, -15], mugIn: "R", headTurn: undefined, headDy: -1 },
+				lever,
+				mugOnConsole: false,
+			};
+		}
+		return {
+			pose: {
+				...base,
+				headTurn: look,
+				armL: [ON_DESK_L[0], ON_DESK_L[1], ON_DESK_L[2], ON_DESK_L[3] - f],
+				armR: [ON_DESK_R[0], ON_DESK_R[1], ON_DESK_R[2], ON_DESK_R[3] - (1 - f)],
+			},
+			lever,
+			mugOnConsole: true,
+		};
+	}
+	// the release prompt: he stands, grabs the lever with both hands and hangs on it
+	if (u < U.react[0]) {
+		const rise = easeInOut(span(u, U.stand[0], U.stand[1]));
+		const lean = easeInOut(span(u, U.grab[0], U.grab[1]));
+		const hipX = Math.round(sx + lean * 8);
+		const hang = Math.round(pull * 4);
+		const hipY = Math.round(sy - rise * 3 + hang);
+		const handle = leverHandle(l, lever);
+		const holding = u >= U.grab[0] + 0.12;
+		const armR = holding ? reach(hipX, hipY, handle.ex, handle.ey, 1) : base.armR;
+		const armL = holding ? reach(hipX, hipY, handle.ex - 2, handle.ey + 1, -1) : base.armL;
+		return {
+			pose: { ...base, x: hipX, y: hipY, armL, armR, headTurn: lean > 0.3 ? "right" : undefined, grin: pull >= 1 },
+			lever,
+			mugOnConsole: true,
+		};
+	}
+	// celebrate, a different way for each app
+	const r = span(u, U.react[0], U.react[1]);
+	const settle = Math.round(lerp(8, 0, easeInOut(span(u, U.react[0], U.react[0] + 0.2))));
+	const beat = Math.floor(t * 6) % 2;
+	const hipX = sx + settle;
+	if (reaction === "cheer") {
+		return { pose: { ...base, x: hipX, y: sy - beat, armL: UP_L, armR: UP_R, grin: true }, lever, mugOnConsole: true };
+	}
+	if (reaction === "fist") {
+		const pump: Arm = beat ? [9, -12, 9, -19] : [9, -8, 8, -13];
+		return { pose: { ...base, x: hipX, armR: pump, grin: true }, lever, mugOnConsole: true };
+	}
+	if (reaction === "sip") {
+		const up = r > 0.2 && r < 0.85;
+		return {
+			pose: { ...base, x: hipX, armR: up ? [9, -6, 4, -15] : [9, -5, 7, -10], mugIn: "R", headDy: up ? -1 : 0, grin: !up },
+			lever,
+			mugOnConsole: false,
+		};
+	}
+	// dance: alternating arms and a sway
+	const sway = beat ? 1 : -1;
 	return {
-		view: "back",
-		x: hipX,
-		y: hipY,
-		headTurn: glance ? "left" : undefined,
-		armsBehind: true,
-		armL: [TYPE_L[0], TYPE_L[1] - f, TYPE_L[2], TYPE_L[3]],
-		armR: [TYPE_R[0], TYPE_R[1] - (1 - f), TYPE_R[2], TYPE_R[3]],
-		legs: { kind: "none" },
-		headDy: Math.floor(t * 2.5) % 4 === 0 ? 1 : 0,
+		pose: { ...base, x: hipX + sway, armL: beat ? UP_L : ON_DESK_L, armR: beat ? ON_DESK_R : UP_R, grin: true },
+		lever,
+		mugOnConsole: true,
 	};
 };
 
-const direct = (t: number, l: Layout, m1: ModalSpec, m2: ModalSpec): Actor => {
-	const seatX = l.chairX;
-	const seatY = l.seatHip;
-	const standY = l.standHip;
-	const doorX = l.door.x + Math.floor(l.door.w / 2);
-	const base: Actor = { pose: null, seated: false, mugOnDesk: false, chairDx: 0 };
+/* ───────────── release prompt on the booth glass ───────────── */
 
-	if (t < T.walkIn[0]) return base;
-	if (t < T.walkIn[1]) {
-		const p = span(t, T.walkIn[0], T.walkIn[1]);
-		const x = Math.round(lerp(doorX, seatX - 2, easeOut(p * 0.92 + 0.08 * p * p)));
-		return {
-			...base,
-			clipX: l.door.x,
-			pose: { view: "side", x, y: standY, legs: { kind: "walk", frame: Math.floor(x / 3) }, mugIn: "R" },
-		};
-	}
-	if (t < T.placeMug[1]) {
-		const p = span(t, T.placeMug[0], T.placeMug[1]);
-		const reach: Arm = [10, -12, l.mugDesk.x - seatX + 3, l.mugDesk.y - standY + 4];
-		return {
-			...base,
-			mugOnDesk: p > 0.6,
-			pose: { view: "back", x: seatX, y: standY, legs: { kind: "stand" }, armR: reach, mugIn: p > 0.6 ? undefined : "R" },
-		};
-	}
-	if (t < T.sitDown[1]) {
-		const p = easeInOut(span(t, T.sitDown[0], T.sitDown[1]));
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: p > 0.5,
-			pose: { view: "back", x: seatX, y: Math.round(lerp(standY, seatY, p)), legs: { kind: p > 0.5 ? "none" : "stand" } },
-		};
-	}
-	if (t < T.dispatch[0]) return { ...base, mugOnDesk: true, seated: true, pose: typing(t, seatX, seatY) };
-
-	if (t < T.dispatch[1]) {
-		// snaps his fingers at the rack: "go"
-		const p = span(t, T.dispatch[0], T.dispatch[1]);
-		const point: Arm = p < 0.15 ? [-11, -9, -14, -14] : [-12, -10, -19, -15];
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: true,
-			pose: {
-				view: "back",
-				x: seatX,
-				y: seatY,
-				headTurn: "left",
-				armL: point,
-				armR: REST_BEHIND_R,
-			},
-		};
-	}
-
-	if (t < T.converge[0]) return { ...base, mugOnDesk: true, seated: true, pose: typing(t, seatX, seatY) };
-
-	if (t < T.lookUp[0]) {
-		// leans back while the agents bring the PR over
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: true,
-			pose: { view: "back", x: seatX, y: seatY, headDy: -1, armsBehind: true, armL: REST_BEHIND_L, armR: REST_BEHIND_R },
-		};
-	}
-
-	if (t < T.lookUp[1]) {
-		// notices the modal: leans back, a beat of anticipation
-		const crouch = t > T.lookUp[1] - 0.2 ? 1 : 0;
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: true,
-			pose: { view: "back", x: seatX, y: seatY + crouch, headDy: -1, armsBehind: true, armL: REST_BEHIND_L, armR: REST_BEHIND_R },
-		};
-	}
-	const b1 = buttonTop(m1);
-	const land1 = b1.y - 13;
-	if (t < T.jump1[1]) {
-		const p = span(t, T.jump1[0], T.jump1[1]);
-		return {
-			...base,
-			mugOnDesk: true,
-			chairDx: Math.round(3 * Math.sin(p * Math.PI)),
-			pose: {
-				view: "back",
-				x: Math.round(lerp(seatX, b1.x, p)),
-				y: Math.round(arc(p, seatY, land1, 14)),
-				legs: { kind: "tuck" },
-				armL: UP_L,
-				armR: UP_R,
-			},
-		};
-	}
-	if (t < T.press1[1]) {
-		const squash = t < T.press1[0] + 0.1 ? 1 : 0;
-		return {
-			...base,
-			mugOnDesk: true,
-			pose: { view: "back", x: b1.x, y: land1 + squash, legs: { kind: "spread" }, armL: OUT_L, armR: OUT_R },
-		};
-	}
-	if (t < T.fall1[1]) {
-		const p = span(t, T.fall1[0], T.fall1[1]);
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: p >= 1,
-			pose: {
-				view: "back",
-				x: Math.round(lerp(b1.x, seatX, p)),
-				y: Math.round(arc(p, land1, seatY, 6)),
-				legs: { kind: "tuck" },
-				armL: UP_L,
-				armR: UP_R,
-			},
-		};
-	}
-	if (t < T.crack[0]) return { ...base, mugOnDesk: true, seated: true, pose: typing(t, seatX, seatY) };
-
-	if (t < T.crack[1]) {
-		// cracks knuckles and rolls the shoulders before the big one
-		const shake = Math.floor(t * 14) % 2;
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: true,
-			pose: {
-				view: "back",
-				x: seatX + (t > T.crack[0] + 0.45 ? shake : 0),
-				y: seatY,
-				armsBehind: true,
-				armL: [-12, -7, -2, -10],
-				armR: [11, -7, 1, -10],
-				headDy: t > T.crack[0] + 0.45 ? 0 : -1,
-			},
-		};
-	}
-	const b2 = buttonTop(m2);
-	const land2 = b2.y - 13;
-	if (t < T.jump2[1]) {
-		const p = span(t, T.jump2[0], T.jump2[1]);
-		const views = ["back", "side", "front", "side"] as const;
-		const spin = p < 0.85 ? views[Math.floor(p * 12) % 4] : "back";
-		return {
-			...base,
-			mugOnDesk: true,
-			chairDx: Math.round(4 * Math.sin(p * Math.PI)),
-			pose: {
-				view: spin,
-				facingLeft: Math.floor(p * 12) % 4 === 3,
-				x: Math.round(lerp(seatX, b2.x, p)),
-				y: Math.round(arc(p, seatY, land2, 18)),
-				legs: { kind: spin === "side" ? "stand" : "tuck" },
-				armL: UP_L,
-				armR: UP_R,
-			},
-		};
-	}
-	if (t < T.press2[1]) {
-		const squash = t < T.press2[0] + 0.1 ? 2 : t < T.press2[0] + 0.18 ? 1 : 0;
-		return {
-			...base,
-			mugOnDesk: true,
-			pose: { view: "back", x: b2.x, y: land2 + squash, legs: { kind: "spread" }, armL: UP_L, armR: UP_R },
-		};
-	}
-	if (t < T.fall2[1]) {
-		const p = span(t, T.fall2[0], T.fall2[1]);
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: p >= 1,
-			pose: {
-				view: "back",
-				x: Math.round(lerp(b2.x, seatX, p)),
-				y: Math.round(arc(p, land2, seatY, 8)),
-				legs: { kind: "tuck" },
-				armL: UP_L,
-				armR: UP_R,
-			},
-		};
-	}
-	if (t < T.cheer[1]) {
-		// spins the chair round to celebrate with the viewer
-		const bounce = Math.floor(t * 5) % 2;
-		const wave = Math.floor(t * 5) % 2 ? 1 : -1;
-		const turning = t < T.cheer[0] + 0.12 || t > T.cheer[1] - 0.12;
-		return {
-			...base,
-			mugOnDesk: true,
-			seated: true,
-			turned: !turning,
-			pose: {
-				view: turning ? "side" : "front",
-				grin: !turning,
-				legs: { kind: turning ? "stand" : "seatedFront" },
-				x: seatX,
-				y: seatY - bounce,
-				armL: [UP_L[0], UP_L[1], UP_L[2] - wave, UP_L[3]],
-				armR: [UP_R[0], UP_R[1], UP_R[2] + wave, UP_R[3]],
-			},
-		};
-	}
-	if (t < T.sip[1]) {
-		// leans back with the coffee: the earned sip
-		const p = span(t, T.sip[0], T.sip[1]);
-		const up = p > 0.15 && p < 0.85;
-		return {
-			...base,
-			seated: true,
-			pose: {
-				view: "back",
-				x: seatX,
-				y: seatY,
-				headDy: up ? -1 : 0,
-				armL: REST_BEHIND_L,
-				armR: up ? [10, -10, 5, -17] : [10, -7, 9, -11],
-				headTurn: up ? undefined : "right",
-				mugIn: "R",
-			},
-		};
-	}
-	if (t < T.standUp[1]) {
-		const p = span(t, T.standUp[0], T.standUp[1]);
-		return {
-			...base,
-			pose: { view: "side", facingLeft: true, x: seatX, y: Math.round(lerp(seatY, standY, p)), legs: { kind: "stand" }, mugIn: "R" },
-		};
-	}
-	if (t < T.walkOut[1]) {
-		const p = span(t, T.walkOut[0], T.walkOut[1]);
-		const x = Math.round(lerp(seatX, doorX, easeInOut(p)));
-		return {
-			...base,
-			clipX: l.door.x,
-			pose: {
-				view: "side",
-				facingLeft: true,
-				x,
-				y: standY,
-				legs: { kind: "walk", frame: Math.floor(-x / 3) },
-				mugIn: "R",
-			},
-		};
-	}
-	return base;
-};
-
-/* ───────────── chair ───────────── */
-
-const drawChairBase = (ctx: CanvasRenderingContext2D, x: number, hip: number) => {
-	// gas lift + five-star base with wheels
-	rect(ctx, x - 1, hip + 4, 3, FLOOR_Y - hip - 5, P.ink);
-	rect(ctx, x, hip + 4, 1, FLOOR_Y - hip - 5, P.chairHi);
-	rect(ctx, x - 9, FLOOR_Y - 2, 19, 2, P.ink);
-	rect(ctx, x - 8, FLOOR_Y - 2, 17, 1, P.chair);
-	for (const wx of [x - 9, x, x + 9]) {
-		rect(ctx, wx - 1, FLOOR_Y, 3, 2, P.ink);
-		rect(ctx, wx, FLOOR_Y, 1, 1, P.chairHi);
-	}
-	// seat
-	rect(ctx, x - 10, hip + 1, 21, 4, P.ink);
-	rect(ctx, x - 9, hip + 2, 19, 2, P.chair);
-	rect(ctx, x - 9, hip + 2, 19, 1, P.chairHi);
-};
-
-/** Low-back chair: covers only the hips so the torso and arms stay readable. */
-const drawChairBack = (ctx: CanvasRenderingContext2D, x: number, hip: number) => {
-	const top = hip - 3;
-	rect(ctx, x - 8, top, 17, 7, P.ink);
-	rect(ctx, x - 9, top + 1, 19, 5, P.ink);
-	rect(ctx, x - 8, top + 1, 17, 4, P.chair);
-	rect(ctx, x - 7, top + 1, 15, 1, P.chairHi);
-	for (let i = -6; i <= 6; i += 2) rect(ctx, x + i, top + 3, 1, 1, P.chairDark);
-	// orange accent stitching: a nod to the brand
-	rect(ctx, x - 8, top + 5, 17, 1, P.accentDark);
+const drawPrompt = (ctx: CanvasRenderingContext2D, l: Layout, app: AppId, u: number) => {
+	const open = u >= U.modal && u < 5.35;
+	if (!open) return;
+	const { x, y, w, h } = l.modal;
+	const pop = easeBack(span(u, U.modal, U.modal + 0.25));
+	const close = span(u, 5.15, 5.35);
+	const sh = Math.max(1, Math.round(h * pop * (1 - close)));
+	const top = y + Math.round((h - sh) / 2);
+	rect(ctx, x - 1, top - 1, w + 2, sh + 2, P.ink);
+	rect(ctx, x, top, w, sh, P.modal);
+	if (sh < h - 2) return;
+	rect(ctx, x, y, w, 3, P.modalTitle);
+	drawAppIcon(ctx, app, x + Math.floor((w - 8) / 2), y + 4);
+	const shipped = u >= U.ship;
+	const label = shipped ? "LIVE" : "SHIP?";
+	const blink = !shipped && Math.floor(u * 6) % 2 === 0;
+	drawText(ctx, label, x + Math.floor((w - textWidth(label)) / 2), y + 13, shipped ? P.okDark : blink ? P.accentDark : P.modalText);
 };
 
 /* ───────────── public API ───────────── */
@@ -379,111 +187,109 @@ export type Scene = {
 export const createScene = (canvas: HTMLCanvasElement, initialTheme: SceneTheme = "night"): Scene => {
 	const ctx = canvas.getContext("2d");
 	if (!ctx) throw new Error("2D canvas unavailable");
-	const layout = makeLayout();
-	const ms = modals(layout);
-	canvas.width = layout.w;
-	canvas.height = layout.h;
-	ctx.imageSmoothingEnabled = false;
-	// static diorama, baked once per theme
+	const l = makeLayout();
+	canvas.width = l.w;
+	canvas.height = l.h;
 	const room = document.createElement("canvas");
-	room.width = layout.w;
-	room.height = layout.h;
+	room.width = l.w;
+	room.height = l.h;
 	const rctx = room.getContext("2d");
 	let theme = initialTheme;
 	const bake = () => {
 		setSceneTheme(theme);
 		if (!rctx) return;
 		rctx.imageSmoothingEnabled = false;
-		rctx.clearRect(0, 0, layout.w, layout.h);
-		drawStaticRoom(rctx, layout);
+		rctx.clearRect(0, 0, l.w, l.h);
+		drawFactoryStatic(rctx, l);
 	};
 	bake();
+
+	const render = (time: number) => {
+		const t = ((time % LOOP) + LOOP) % LOOP;
+		setSceneTheme(theme);
+		const { k, u, app } = cycleOf(t);
+		const cycleStart = k * CYCLE;
+		const item = itemAt(u, l);
+		const bug = bugAt(k, u, l);
+		const booth = boothActor(t, l);
+		const gate =
+			u < U.pull[0] + 0.05 ? 0 : u < 5.3 ? easeInOut(span(u, U.pull[0] + 0.05, U.ship + 0.05)) : 1 - span(u, 5.3, 5.6);
+		const flare = u > U.toPortal[1] - 0.15 && u < U.toPortal[1] + 0.35 ? 1 - span(u, U.toPortal[1], U.toPortal[1] + 0.35) : 0;
+		const shake = u >= U.pull[1] && u < U.pull[1] + 0.12 ? (Math.floor(t * 40) % 2 ? 1 : -1) : 0;
+
+		ctx.imageSmoothingEnabled = false;
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.clearRect(0, 0, l.w, l.h);
+		ctx.translate(0, shake);
+		ctx.drawImage(room, 0, 0);
+
+		drawWindowLife(ctx, l, t);
+		drawBoothSign(ctx, l, t);
+		drawBoardLife(ctx, l, shippedCount(t), u >= U.toPortal[1] && u < U.toPortal[1] + 0.25 ? 1 : 0);
+		// shipped icons on the shelf (the current one lands at the end of its flight)
+		const landed = k + (u >= U.shelf[1] ? 1 : 0);
+		for (let i = 0; i < landed; i++) drawAppIcon(ctx, APPS[i], l.shelf.x + i * l.shelf.slot + 1, l.shelf.y + 1);
+
+		// station machinery
+		drawCodeScreen(ctx, l, t, u > U.code[0] && u < U.code[1] + 0.3);
+		drawPortalLife(ctx, l, t, flare);
+		drawBelt(ctx, l, beltOffset(k, item, l));
+
+		// the product
+		if (item.visible) drawItem(ctx, item.stage, app, item.x, item.y, item.scale, item.tilt);
+		if (bug) drawBug(ctx, bug.x, bug.y, t);
+		drawTestBeam(ctx, l, t, u > U.test[0] && u < U.test[1] ? 1 : 0, bug !== null);
+		drawReviewLamp(ctx, l, u > U.review[0] - 0.1 && u < U.review[1] + 0.1 ? 1 : 0);
+		drawGate(ctx, l, gate);
+
+		// transformation puffs at each station
+		drawBurst(ctx, t, cycleStart + 1.9, l.stations.code, l.beltY - 6, 10, 21, [P.agentCode, P.modal, P.warn], 0.5);
+		drawBurst(ctx, t, cycleStart + 3.05, l.stations.test, l.beltY - 6, 10, 22, [P.ok, P.agentTest, P.modal], 0.5);
+		drawBurst(ctx, t, cycleStart + U.pack, l.stations.review, l.beltY - 6, 12, 23, [P.agentReview, P.deskTopHi, P.modal], 0.5);
+		if (bug === null && BUGGY.includes(k)) {
+			drawBurst(ctx, t, cycleStart + 2.97, l.stations.test + 12, l.beltY - 3, 12, 24, [P.accent, P.warn, P.modal], 0.5);
+		}
+
+		// Enderson in the booth
+		const { pose, lever, mugOnConsole } = booth;
+		const mugX = l.seat.x - 17;
+		const mugY = l.console.y - 6;
+		drawCharacter(ctx, pose);
+		drawConsole(ctx, l, t);
+		if (mugOnConsole) {
+			ctx.drawImage(characterSprites().mug, mugX, mugY);
+			drawSteam(ctx, mugX + 2, mugY - 1, t);
+		} else if (pose.mugIn) {
+			drawSteam(ctx, pose.x + 4, pose.y - 22, t, true);
+		}
+		drawLever(ctx, l, lever);
+		drawPrompt(ctx, l, app, u);
+
+		// the agents at their stations
+		drawAgents(ctx, l, t, item.visible ? item : null, bug);
+
+		// release feedback
+		const handle = leverHandle(l, 1);
+		drawBurst(ctx, t, cycleStart + U.pull[1], handle.ex, handle.ey, 14, 31, [P.warn, P.accent, P.modal], 0.6);
+		drawBurst(ctx, t, cycleStart + U.ship + 0.05, l.gateX, l.beltY - 14, 18, 32, [P.ok, P.modal, P.warn], 0.8);
+		drawCheckStamp(ctx, t, cycleStart + U.toPortal[1], l.portal.x + Math.floor(l.portal.w / 2), l.portal.y + 14);
+		drawConfetti(ctx, t, cycleStart + U.toPortal[1], l.portal.x + 6, l.portal.y, 26, l.w);
+		drawHearts(ctx, l, t);
+		// icon flies from the portal up to its slot on the shelf
+		if (u >= U.shelf[0] && u < U.shelf[1]) {
+			const p = easeInOut(span(u, U.shelf[0], U.shelf[1]));
+			const fx = lerp(l.portal.x + 9, l.shelf.x + k * l.shelf.slot + 1, p);
+			const fy = lerp(l.portal.y + 10, l.shelf.y + 1, p) - Math.sin(p * Math.PI) * 16;
+			drawAppIcon(ctx, app, fx, fy);
+		}
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+	};
+
 	const setTheme = (next: SceneTheme) => {
 		if (next === theme) return;
 		theme = next;
 		bake();
 	};
 
-	const render = (time: number) => {
-		const t = ((time % LOOP) + LOOP) % LOOP;
-		setSceneTheme(theme);
-		const l = layout;
-		const [m1, m2] = ms;
-		const actor = direct(t, l, m1, m2);
-		const shake = t >= T.press2[0] && t < T.press2[0] + 0.16 ? (Math.floor(t * 40) % 2 ? 1 : -1) : 0;
-
-		ctx.imageSmoothingEnabled = false;
-		ctx.setTransform(1, 0, 0, 1, 0, 0);
-		ctx.clearRect(0, 0, l.w, l.h);
-		ctx.translate(0, shake);
-
-		ctx.drawImage(room, 0, 0);
-		drawRoomLife(ctx, l, t, doorOpenAmount(t));
-		drawDispatchFlash(ctx, l, t);
-		drawMonitorGlow(ctx, l, t);
-		drawScreens(ctx, l, t);
-
-		// mug on the desk + steam
-		if (actor.mugOnDesk) {
-			ctx.drawImage(characterSprites().mug, l.mugDesk.x, l.mugDesk.y);
-			drawSteam(ctx, l.mugDesk.x + 2, l.mugDesk.y - 1, t);
-		}
-
-		const chairX = l.chairX + actor.chairDx;
-		drawChairBase(ctx, chairX, l.seatHip);
-		if (!actor.seated || actor.turned) drawChairBack(ctx, chairX, l.seatHip);
-
-		const modalFirst = actor.pose && !actor.seated && actor.pose.y < l.seatHip - 20;
-		if (modalFirst) {
-			drawModal(ctx, m1, t);
-			drawModal(ctx, m2, t);
-		}
-
-		if (actor.pose) {
-			ctx.save();
-			if (actor.clipX !== undefined) {
-				ctx.beginPath();
-				ctx.rect(actor.clipX, 0, l.w - actor.clipX, l.h);
-				ctx.clip();
-			}
-			drawCharacter(ctx, actor.pose);
-			const lit = screenPower(t, BOOT.C);
-			if (lit > 0 && actor.pose.view === "back" && !actor.pose.headTurn) {
-				drawRim(ctx, actor.pose, t >= LIVE_AT && t < T.screensOn[1] ? P.ok : P.coolLight, 0.75 * lit);
-			}
-			ctx.restore();
-			if (actor.pose.mugIn && actor.pose.view === "side") {
-				const dir = actor.pose.facingLeft ? -1 : 1;
-				drawSteam(ctx, actor.pose.x + 5 * dir - 1, actor.pose.y - 10, t);
-			}
-			if (actor.pose.mugIn === "R" && actor.pose.view === "back" && t >= T.sip[0] && t < T.sip[1]) {
-				drawSteam(ctx, actor.pose.x + 5, actor.pose.y - 24, t, true);
-			}
-		}
-		if (actor.seated && !actor.turned) drawChairBack(ctx, chairX, l.seatHip);
-
-		if (!modalFirst) {
-			drawModal(ctx, m1, t);
-			drawModal(ctx, m2, t);
-		}
-
-		// the agents: flights, work effects, PR card and tool-call bubbles
-		drawAgents(ctx, l, t);
-		drawHearts(ctx, l, t);
-		// finger snap that dispatches them
-		drawBurst(ctx, t, T.dispatch[0] + 0.1, l.chairX - 19, l.seatHip - 15, 10, 5, [P.modal, P.codeFn, P.warn], 0.6);
-
-		// approval feedback
-		const b1 = buttonTop(m1);
-		drawBurst(ctx, t, T.press1[0], b1.x, b1.y, 26, 3, [P.ok, P.codeFn, P.modal, P.warn]);
-		drawCheckStamp(ctx, t, T.modal1Close[1] - 0.05, l.modal1.x + Math.floor(l.modal1.w / 2), l.modal1.y + 12);
-		const b2 = buttonTop(m2);
-		drawBurst(ctx, t, T.press2[0], b2.x, b2.y, 40, 9, [P.accent, P.warn, P.accentHi, P.modal], 1.3);
-		drawConfetti(ctx, t, LIVE_AT + 0.05, l.cx, l.modal2.y + 10, 70, l.w);
-		drawRocket(ctx, t, LIVE_AT + 0.35, l.monR.x + Math.floor(l.monR.w / 2) - 2, l.monR.y - 9);
-
-		ctx.setTransform(1, 0, 0, 1, 0, 0);
-	};
-
-	return { render, setTheme, width: layout.w, height: layout.h };
+	return { render, setTheme, width: l.w, height: l.h };
 };

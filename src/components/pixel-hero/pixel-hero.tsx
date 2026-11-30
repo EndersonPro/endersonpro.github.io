@@ -4,10 +4,11 @@ import { readFrozenTime, readSheetParams } from "./dev-params";
 import { PixelHeroSheet } from "./dev-sheet";
 import { SCENE_H, SCENE_W } from "./layout";
 import type { SceneTheme } from "./palette";
+import { loadAppIcons } from "./items";
 import { type Scene, createScene } from "./scene";
 
-/** Moment shown when motion is reduced: shipped, users reacting, agents celebrating. */
-const STILL_FRAME = 15.75;
+/** Moment shown when motion is reduced: Clari just shipped, users reacting, agents celebrating. */
+const STILL_FRAME = 5.4;
 /** Pixel-art cadence: 24 rendered frames per second is plenty and saves battery. */
 const FPS = 24;
 
@@ -82,6 +83,10 @@ const PixelHeroLive = () => {
 			scene.render(frozen ?? (reduced ? STILL_FRAME : timeRef.current));
 		};
 		layout();
+		// app icons arrive asynchronously; redraw once so a still frame shows them too
+		loadAppIcons().then(() => {
+			if (sceneRef.current === scene) scene.render(frozen ?? (reduced ? STILL_FRAME : timeRef.current));
+		});
 		const observer = new ResizeObserver(layout);
 		observer.observe(wrap);
 		window.addEventListener("resize", layout);

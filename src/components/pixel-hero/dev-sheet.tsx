@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { SceneTheme } from "./palette";
+import { loadAppIcons } from "./items";
 import { createScene } from "./scene";
 
 /**
@@ -12,6 +13,7 @@ const Frame = ({ t, w, zoom, theme }: { t: number; w: number; zoom: number; them
 		if (!ref.current) return;
 		const scene = createScene(ref.current, theme);
 		scene.render(t);
+		loadAppIcons().then(() => scene.render(t));
 	}, [t, w, theme]);
 	return (
 		<div style={{ display: "grid", gap: 4 }}>
