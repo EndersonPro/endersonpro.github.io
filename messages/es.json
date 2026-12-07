@@ -1,6 +1,10 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 
+	"not_found_title": "Página no encontrada",
+	"not_found_body": "La página que buscas no existe o cambió de dirección.",
+	"not_found_home": "Volver al inicio",
+
 	"skip_to_content": "Saltar al contenido",
 	"meta_title": "Enderson Vizcaino | Ingeniero de software",
 	"meta_description": "Ingeniero de software que diseña, construye y publica productos propios trabajando con agentes de IA. Flutter, Rust y Go. Basado en Colombia.",

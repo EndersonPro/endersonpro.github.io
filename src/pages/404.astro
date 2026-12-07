@@ -1,0 +1,30 @@
+---
+import { createT } from "../i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// GitHub Pages serves this single file with status 404 for every unknown path, in either
+// locale, so it carries both languages. Never indexed.
+const es = createT("es");
+const en = createT("en");
+---
+
+<BaseLayout
+  locale="es"
+  path="/404/"
+  title={`${es("not_found_title")} | Enderson Vizcaino`}
+  description={es("not_found_body")}
+  noindex
+>
+  <div class="page-wrap">
+    <header class="page-head">
+      <span class="eyebrow">404</span>
+      <h1 class="sec-title">{es("not_found_title")}</h1>
+      <p class="sec-lede">{es("not_found_body")}</p>
+      <p class="sec-lede" lang="en">{en("not_found_body")}</p>
+    </header>
+    <div class="hero__actions">
+      <a class="btn btn--ink" href="/">{es("not_found_home")}</a>
+      <a class="btn btn--line" href="/en/" lang="en">{en("not_found_home")}</a>
+    </div>
+  </div>
+</BaseLayout>

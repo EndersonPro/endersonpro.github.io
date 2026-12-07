@@ -1,6 +1,10 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 
+	"not_found_title": "Page not found",
+	"not_found_body": "The page you are looking for doesn't exist or has moved.",
+	"not_found_home": "Back to home",
+
 	"skip_to_content": "Skip to content",
 	"meta_title": "Enderson Vizcaino | Software Engineer",
 	"meta_description": "Software engineer who designs, builds and ships his own products working with AI agents. Flutter, Rust and Go. Based in Colombia.",

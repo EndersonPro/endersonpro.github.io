@@ -15,6 +15,27 @@ import { defineConfig, envField, fontProviders } from "astro/config";
  */
 export const SITE_URL = "https://endersonvizc.dev";
 
+/**
+ * Hand-written legal/support pages in `public/` (store listings link to them). They are
+ * not Astro pages, so they are added to the sitemap explicitly, at their exact URLs.
+ */
+const LEGACY_PAGES = [
+  "/privacy/infinity.html",
+  "/privacy/pear-music.html",
+  "/privacy/cuenta-facil.html",
+  "/privacy/pooprivals.html",
+  "/privacy/reins.html",
+  "/support/infinity.html",
+  "/support/pear-music.html",
+  "/support/cuenta-facil.html",
+  "/support/pooprivals.html",
+  "/terms/cuenta-facil.html",
+  "/terms/pooprivals.html",
+  "/child-safety/pooprivals.html",
+  "/apps/cf/privacy-policy.html",
+  "/apps/cf/delete-account.html",
+];
+
 /** Pages that must never be indexed nor listed in the sitemap (unprefixed and per locale). */
 const EXCLUDED_PATHS = ["/404/", "/og/", "/en/404/", "/en/og/"];
 
@@ -23,6 +44,8 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   build: { format: "directory" },
+  // Prism, not Shiki: Shiki emits inline styles that the hash-based CSP cannot cover.
+  markdown: { syntaxHighlight: "prism" },
   i18n: {
     defaultLocale: "es",
     locales: ["es", "en"],
@@ -71,6 +94,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: "es", locales: { es: "es", en: "en" } },
+      customPages: LEGACY_PAGES.map((path) => `${SITE_URL}${path}`),
       filter: (page) => !EXCLUDED_PATHS.includes(new URL(page).pathname),
     }),
   ],
