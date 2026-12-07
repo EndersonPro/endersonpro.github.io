@@ -1,0 +1,9 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { createT } from "../i18n";
+const t = createT("es");
+---
+
+<BaseLayout locale="es" path="/" title={t("meta_title")} description={t("meta_description")}>
+  <h1>{t("meta_title")}</h1>
+</BaseLayout>

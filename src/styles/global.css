@@ -1,3 +1,27 @@
+/*
+ * Global styles: the hand-written design system ported verbatim from the Vite site.
+ * Tailwind v4 contributes only its theme variables and utilities (no preflight, which
+ * would fight the reset below). Utilities live in a cascade layer, so these unlayered
+ * component styles win; use utilities for new code, not to override components.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Brand tokens exposed to Tailwind: `bg-ground`, `text-ink`, `text-accent`, `font-sans`… */
+@theme inline {
+	--color-*: initial;
+	--color-ground: var(--ground);
+	--color-ink: var(--ink);
+	--color-ink-2: var(--ink-2);
+	--color-ink-3: var(--ink-3);
+	--color-line: var(--line);
+	--color-accent: var(--accent);
+	--color-night: var(--night);
+	--color-night-ink: var(--night-ink);
+	--font-sans: var(--font-geist);
+	--font-mono: var(--font-geist-mono);
+}
+
 /* ─── Reset ─── */
 
 *,
@@ -42,8 +66,9 @@ a {
 	--night-line: #2a2a27;
 
 	--margin: clamp(20px, 4.5vw, 72px);
-	--font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
-	--font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+	/* Self-hosted through the Astro Fonts API (astro.config.ts), with metric fallbacks. */
+	--font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 	--radius-sm: 8px;
 	--radius-pill: 9999px;
 	--ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -96,7 +121,7 @@ body {
 		color 0.35s;
 }
 
-#root {
+.app-root {
 	width: 100%;
 	min-height: 100vh;
 	min-height: 100dvh;
@@ -2435,5 +2460,33 @@ a.product:hover .product__icon {
 
 	* {
 		transition: none !important;
+	}
+}
+
+/* Cross-document page fade, replacing the framer-motion route transition. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-old(root) {
+		animation: 0.18s var(--ease) both page-out;
+	}
+
+	::view-transition-new(root) {
+		animation: 0.25s var(--ease) both page-in;
+	}
+}
+
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
 	}
 }
