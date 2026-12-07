@@ -1,0 +1,28 @@
+---
+import ReinsGuide from "../../components/reins/ReinsGuide.astro";
+import { createT } from "../../i18n";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { breadcrumbJsonLd } from "../../lib/seo/jsonld";
+
+const locale = "es";
+const t = createT(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  path="/reins/"
+  title={`Reins — ${t("reins_hero_eyebrow")} | Enderson Vizcaino`}
+  description={t("reins_hero_lead")}
+  frame="container"
+  jsonLd={[
+    breadcrumbJsonLd(
+      [
+        { name: t("nav_home"), path: "/" },
+        { name: "Reins", path: "/reins/" },
+      ],
+      locale,
+    ),
+  ]}
+>
+  <ReinsGuide locale={locale} />
+</BaseLayout>
