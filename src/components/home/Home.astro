@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { createT, type Locale, type MessageKey, localizedPath } from "../../i18n";
+import { createT, type Locale, localizedPath, type MessageKey } from "../../i18n";
 import { GITHUB_URL, LINKEDIN_URL, products, tools } from "../../lib/portfolio-data";
 import FlowDiagram from "../flow-diagram/FlowDiagram.astro";
 import LoopSection from "../loop-section/LoopSection.astro";
@@ -31,34 +31,39 @@ const steps: Array<{ title: MessageKey; desc: MessageKey }> = [
   { title: "method_step4_title", desc: "method_step4_desc" },
 ];
 
-const jobs: Array<{ years: string; now?: boolean; company: string; role: string; desc: MessageKey }> =
-  [
-    {
-      years: "2025",
-      now: true,
-      company: "Siigo",
-      role: "Flutter Developer Senior",
-      desc: "experience_siigo_desc",
-    },
-    {
-      years: "2024 — 2025",
-      company: "Melonn",
-      role: "Mobile Dev Lead",
-      desc: "experience_melonn_lead_desc",
-    },
-    {
-      years: "2021 — 2024",
-      company: "Melonn",
-      role: "Cloud Engineer",
-      desc: "experience_melonn_cloud_desc",
-    },
-    {
-      years: "2020 — 2021",
-      company: "Condor Labs",
-      role: "Software Engineer",
-      desc: "experience_condor_desc",
-    },
-  ];
+const jobs: Array<{
+  years: string;
+  now?: boolean;
+  company: string;
+  role: string;
+  desc: MessageKey;
+}> = [
+  {
+    years: "2025",
+    now: true,
+    company: "Siigo",
+    role: "Flutter Developer Senior",
+    desc: "experience_siigo_desc",
+  },
+  {
+    years: "2024 — 2025",
+    company: "Melonn",
+    role: "Mobile Dev Lead",
+    desc: "experience_melonn_lead_desc",
+  },
+  {
+    years: "2021 — 2024",
+    company: "Melonn",
+    role: "Cloud Engineer",
+    desc: "experience_melonn_cloud_desc",
+  },
+  {
+    years: "2020 — 2021",
+    company: "Condor Labs",
+    role: "Software Engineer",
+    desc: "experience_condor_desc",
+  },
+];
 
 const marquees = [
   { items: languages, reverse: false },
@@ -82,11 +87,19 @@ const marquees = [
         <div class="hero__actions">
           <a class="btn btn--ink" href="#productos">
             {t("home_cta_products")}
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
               <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5"></path>
             </svg>
           </a>
-          <a class="btn btn--line" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="btn btn--line" href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
+            >GitHub</a
+          >
         </div>
       </div>
     </div>
@@ -101,84 +114,82 @@ const marquees = [
       <p class="sec-lede">{t("products_lede")}</p>
     </div>
     <ol class="products">
-      {
-        products.map((product, index) => {
-          const { name, icon, desc, status, live, stack, href, to, linkLabel, altLink, shots } =
-            product;
-          // A row with two store links can't be one big anchor: nested links are invalid HTML.
-          const multiLink = Boolean(altLink && href && linkLabel);
-          const Wrapper = to || (href && !multiLink) ? "a" : "div";
-          const wrapperProps = to
-            ? { href: localizedPath(to, locale) }
-            : href && !multiLink
-              ? { href, target: "_blank", rel: "noopener noreferrer" }
-              : {};
-          return (
-            <li>
-              <Wrapper class="product" {...wrapperProps}>
-                <span class="product__no">{String(index + 1).padStart(2, "0")}</span>
-                <div class="product__body">
-                  <h3 class="product__name" translate="no">
-                    {name}
-                  </h3>
-                  <p class="product__desc">{t(desc)}</p>
+      {products.map((product, index) => {
+        const { name, icon, desc, status, live, stack, href, to, linkLabel, altLink, shots } =
+          product;
+        // A row with two store links can't be one big anchor: nested links are invalid HTML.
+        const multiLink = Boolean(altLink && href && linkLabel);
+        const Wrapper = to || (href && !multiLink) ? "a" : "div";
+        const wrapperProps = to
+          ? { href: localizedPath(to, locale) }
+          : href && !multiLink
+            ? { href, target: "_blank", rel: "noopener noreferrer" }
+            : {};
+        return (
+          <li>
+            <Wrapper class="product" {...wrapperProps}>
+              <span class="product__no">{String(index + 1).padStart(2, "0")}</span>
+              <div class="product__body">
+                <h3 class="product__name" translate="no">
+                  {name}
+                </h3>
+                <p class="product__desc">{t(desc)}</p>
+              </div>
+              <div class="product__side">
+                <span class:list={["status", { "status--live": live }]}>{t(status)}</span>
+                <div class="product__meta">
+                  {stack.map((item) => (
+                    <span>{item}</span>
+                  ))}
                 </div>
-                <div class="product__side">
-                  <span class:list={["status", { "status--live": live }]}>{t(status)}</span>
-                  <div class="product__meta">
-                    {stack.map((item) => (
-                      <span>{item}</span>
-                    ))}
+                {multiLink && altLink && linkLabel ? (
+                  <div class="product__links">
+                    <a class="product__link" href={href} target="_blank" rel="noopener noreferrer">
+                      {t(linkLabel)} ↗
+                    </a>
+                    <a
+                      class="product__link"
+                      href={altLink.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t(altLink.label)} ↗
+                    </a>
                   </div>
-                  {multiLink && altLink && linkLabel ? (
-                    <div class="product__links">
-                      <a class="product__link" href={href} target="_blank" rel="noopener noreferrer">
-                        {t(linkLabel)} ↗
-                      </a>
-                      <a
-                        class="product__link"
-                        href={altLink.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t(altLink.label)} ↗
-                      </a>
-                    </div>
-                  ) : (
-                    linkLabel && (
-                      <span class="product__link">
-                        {t(linkLabel)} {to ? "→" : "↗"}
-                      </span>
-                    )
-                  )}
-                </div>
-                <div class="product__icon">
-                  <Image
-                    src={icon}
-                    alt={t("product_icon_alt", { name })}
-                    width={168}
-                    height={168}
-                    loading="lazy"
-                  />
-                </div>
-                {shots && (
-                  <div class="product__shots">
-                    {shots.images.map(({ src, alt }) => (
-                      <Image
-                        src={"src" in src ? src : src[locale]}
-                        alt={t(alt)}
-                        width={shots.width}
-                        height={shots.height}
-                        loading="lazy"
-                      />
-                    ))}
-                  </div>
+                ) : (
+                  linkLabel && (
+                    <span class="product__link">
+                      {t(linkLabel)} {to ? "→" : "↗"}
+                    </span>
+                  )
                 )}
-              </Wrapper>
-            </li>
-          );
-        })
-      }
+              </div>
+              <div class="product__icon">
+                <Image
+                  src={icon}
+                  alt={t("product_icon_alt", { name })}
+                  width={168}
+                  height={168}
+                  loading="lazy"
+                />
+              </div>
+              {shots && (
+                <div class="product__shots">
+                  {shots.images.map(({ src, alt }) => (
+                    <Image
+                      src={"src" in src ? src : src[locale]}
+                      alt={t(alt)}
+                      width={shots.width}
+                      height={shots.height}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              )}
+            </Wrapper>
+          </li>
+        );
+      })}
     </ol>
   </section>
 
@@ -188,20 +199,24 @@ const marquees = [
       <p class="sec-lede">{t("tools_lede")}</p>
     </div>
     <div class="tools">
-      {
-        tools.map(({ name, desc, stack, href }) => (
-          <a class="tool" href={href} target="_blank" rel="noopener noreferrer">
-            <div class="tool__name">
-              {name}{" "}
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                <path d="M6 14 14 6M7 6h7v7" />
-              </svg>
-            </div>
-            <p>{t(desc)}</p>
-            <small>{stack}</small>
-          </a>
-        ))
-      }
+      {tools.map(({ name, desc, stack, href }) => (
+        <a class="tool" href={href} target="_blank" rel="noopener noreferrer">
+          <div class="tool__name">
+            {name}{" "}
+            <svg
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <path d="M6 14 14 6M7 6h7v7" />
+            </svg>
+          </div>
+          <p>{t(desc)}</p>
+          <small>{stack}</small>
+        </a>
+      ))}
     </div>
   </section>
 
@@ -211,26 +226,22 @@ const marquees = [
       <p class="sec-lede">{t("method_lede")}</p>
     </div>
     <ol class="steps">
-      {
-        steps.map(({ title, desc }) => (
-          <li class="step">
-            <h3>{t(title)}</h3>
-            <p>{t(desc)}</p>
-          </li>
-        ))
-      }
+      {steps.map(({ title, desc }) => (
+        <li class="step">
+          <h3>{t(title)}</h3>
+          <p>{t(desc)}</p>
+        </li>
+      ))}
     </ol>
-    {
-      marquees.map(({ items, reverse }) => (
-        <div class:list={["marquee", { "marquee--rev": reverse }]} aria-hidden="true">
-          <div class="marquee__track">
-            {[...items, ...items].map((item) => (
-              <span>{item}</span>
-            ))}
-          </div>
+    {marquees.map(({ items, reverse }) => (
+      <div class:list={["marquee", { "marquee--rev": reverse }]} aria-hidden="true">
+        <div class="marquee__track">
+          {[...items, ...items].map((item) => (
+            <span>{item}</span>
+          ))}
         </div>
-      ))
-    }
+      </div>
+    ))}
   </section>
 
   <section id="experiencia">
@@ -239,18 +250,16 @@ const marquees = [
       <p class="sec-lede">{t("experience_lede")}</p>
     </div>
     <ol class="jobs">
-      {
-        jobs.map(({ years, now, company, role, desc }) => (
-          <li class:list={["job", { "job--now": now }]}>
-            <span class="job__when">{now ? `${years} — ${t("experience_now")}` : years}</span>
-            <div class="job__who">
-              {company}
-              <small>{role}</small>
-            </div>
-            <p>{t(desc)}</p>
-          </li>
-        ))
-      }
+      {jobs.map(({ years, now, company, role, desc }) => (
+        <li class:list={["job", { "job--now": now }]}>
+          <span class="job__when">{now ? `${years} — ${t("experience_now")}` : years}</span>
+          <div class="job__who">
+            {company}
+            <small>{role}</small>
+          </div>
+          <p>{t(desc)}</p>
+        </li>
+      ))}
     </ol>
   </section>
 

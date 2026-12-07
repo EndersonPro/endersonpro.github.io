@@ -193,8 +193,8 @@ const TEXT_EXT = /\.(html|xml|txt|json|webmanifest|js|mjs|css|svg|map)$/i;
 const LOOPBACK = String.raw`https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)\b`;
 const FORBIDDEN = new RegExp(
   [
-    String.raw`\.workers\.dev|\.pages\.dev|\.github\.io`,
-    String.raw`(?:href|src|content|action)=["']?${LOOPBACK}`,
+    "\\.workers\\.dev|\\.pages\\.dev|\\.github\\.io",
+    `(?:href|src|content|action)=["']?${LOOPBACK}`,
     String.raw`<loc>\s*${LOOPBACK}`,
     String.raw`"(?:url|@id|item|sameAs)"\s*:\s*"${LOOPBACK}`,
   ].join("|"),

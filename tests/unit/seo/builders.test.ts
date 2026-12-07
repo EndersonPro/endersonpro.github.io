@@ -54,16 +54,17 @@ describe("urls", () => {
 describe("jsonld builders", () => {
   test("person has a stable @id, sameAs and the locale's jobTitle", () => {
     assert.equal(personId(config), "https://endersonvizc.dev/#person");
-    const es = personJsonLd(config, "es");
+    const es = personJsonLd(config, "es") as unknown as Record<string, unknown>;
     assert.equal(es["@context"], "https://schema.org");
     assert.equal(es["@type"], "Person");
     assert.equal(es["@id"], "https://endersonvizc.dev/#person");
     assert.equal(es.name, "Enderson Vizcaino");
     assert.deepEqual(es.sameAs, config.publisher.sameAs);
     assert.equal(es.jobTitle, "Ingeniero de software");
-    assert.equal(personJsonLd(config, "en").jobTitle, "Software Engineer");
+    const en = personJsonLd(config, "en") as unknown as Record<string, unknown>;
+    assert.equal(en.jobTitle, "Software Engineer");
     assert.equal(es.url, "https://endersonvizc.dev/");
-    assert.equal(personJsonLd(config, "en").url, "https://endersonvizc.dev/en/");
+    assert.equal(en.url, "https://endersonvizc.dev/en/");
   });
 
   test("website has a stable @id, inLanguage per locale and the person as publisher/author", () => {
@@ -97,8 +98,9 @@ describe("jsonld builders", () => {
       ],
       "en",
     );
-    assert.equal(crumbs["@type"], "BreadcrumbList");
-    const items = crumbs.itemListElement as Array<{ position: number; item: string }>;
+    const list = crumbs as unknown as Record<string, unknown>;
+    assert.equal(list["@type"], "BreadcrumbList");
+    const items = list.itemListElement as Array<{ position: number; item: string }>;
     assert.deepEqual(
       items.map((i) => [i.position, i.item]),
       [

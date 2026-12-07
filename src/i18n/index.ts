@@ -68,7 +68,8 @@ export const richHtml = (text: string) =>
   text
     .split(/(\*\*.+?\*\*|_.+?_|`.+?`)/g)
     .map((part) => {
-      if (part.startsWith("**") && part.endsWith("**")) return `<b>${escapeHtml(part.slice(2, -2))}</b>`;
+      if (part.startsWith("**") && part.endsWith("**"))
+        return `<b>${escapeHtml(part.slice(2, -2))}</b>`;
       if (part.startsWith("_") && part.endsWith("_") && part.length > 1)
         return `<i>${escapeHtml(part.slice(1, -1))}</i>`;
       if (part.startsWith("`") && part.endsWith("`") && part.length > 1)

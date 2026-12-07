@@ -58,14 +58,12 @@ const verticalWires: Wire[] = [
       </clipPath>
     </defs>
     <g>
-      {
-        horizontalWires.map(({ d, group, index }) => (
-          <>
-            <path d={d} class="wire" />
-            <path d={d} class="pulse" data-group={group} data-i={index} />
-          </>
-        ))
-      }
+      {horizontalWires.map(({ d, group, index }) => (
+        <>
+          <path d={d} class="wire" />
+          <path d={d} class="pulse" data-group={group} data-i={index} />
+        </>
+      ))}
     </g>
     <rect
       x="20"
@@ -75,23 +73,22 @@ const verticalWires: Wire[] = [
       rx="12"
       fill="var(--ground)"
       stroke="var(--ink)"
-      stroke-width="1.5"></rect>
+      stroke-width="1.5"
+    ></rect>
     <text x="38" y="162" class="node-meta node-meta--ink">spec.md</text>
     <rect x="38" y="180" width="110" height="5" rx="2.5" fill="var(--line)"></rect>
     <rect x="38" y="196" width="86" height="5" rx="2.5" fill="var(--line)"></rect>
     <rect x="38" y="212" width="100" height="5" rx="2.5" fill="var(--line)"></rect>
     <rect x="38" y="228" width="60" height="5" rx="2.5" fill="var(--accent)"></rect>
     <g>
-      {
-        AGENTS_Y.map((y, i) => (
-          <g>
-            <rect x="380" y={y - 22} width="180" height="44" rx="22" fill="var(--ink)" />
-            <text x="470" y={y + 5} text-anchor="middle" class="node-text">
-              {AGENT_NAMES[i]}
-            </text>
-          </g>
-        ))
-      }
+      {AGENTS_Y.map((y, i) => (
+        <g>
+          <rect x="380" y={y - 22} width="180" height="44" rx="22" fill="var(--ink)" />
+          <text x="470" y={y + 5} text-anchor="middle" class="node-text">
+            {AGENT_NAMES[i]}
+          </text>
+        </g>
+      ))}
     </g>
     <g>
       <rect
@@ -102,35 +99,36 @@ const verticalWires: Wire[] = [
         rx="12"
         fill="var(--ground)"
         stroke="var(--ink)"
-        stroke-width="1.5"></rect>
+        stroke-width="1.5"
+      ></rect>
       <text x="780" y="186" text-anchor="middle" class="node-label">{t("home_flow_review")}</text>
-      <text x="780" y="206" text-anchor="middle" class="node-meta">{t("home_flow_review_meta")}</text>
+      <text x="780" y="206" text-anchor="middle" class="node-meta">
+        {t("home_flow_review_meta")}
+      </text>
     </g>
     <g>
-      {
-        products.map((p, i) => (
-          <g
-            class="product-node"
-            tabindex="0"
-            data-product={i}
-            transform={`translate(1000 ${(PRODUCT_Y[i] ?? 0) - 36})`}
-          >
-            <image
-              href={p.icon.src}
-              width="72"
-              height="72"
-              clip-path="url(#flow-sq)"
-              preserveAspectRatio="xMidYMid slice"
-            />
-            <text x="90" y="32" class="node-label">
-              {p.name}
-            </text>
-            <text x="90" y="52" class:list={["node-meta", { "node-meta--live": p.live }]}>
-              {p.nodeStatus}
-            </text>
-          </g>
-        ))
-      }
+      {products.map((p, i) => (
+        <g
+          class="product-node"
+          tabindex="0"
+          data-product={i}
+          transform={`translate(1000 ${(PRODUCT_Y[i] ?? 0) - 36})`}
+        >
+          <image
+            href={p.icon.src}
+            width="72"
+            height="72"
+            clip-path="url(#flow-sq)"
+            preserveAspectRatio="xMidYMid slice"
+          />
+          <text x="90" y="32" class="node-label">
+            {p.name}
+          </text>
+          <text x="90" y="52" class:list={["node-meta", { "node-meta--live": p.live }]}>
+            {p.nodeStatus}
+          </text>
+        </g>
+      ))}
     </g>
   </svg>
 </div>
@@ -146,14 +144,12 @@ const verticalWires: Wire[] = [
       </clipPath>
     </defs>
     <g>
-      {
-        verticalWires.map(({ d, group, index }) => (
-          <>
-            <path d={d} class="wire" />
-            <path d={d} class="pulse" data-group={group} data-i={index} />
-          </>
-        ))
-      }
+      {verticalWires.map(({ d, group, index }) => (
+        <>
+          <path d={d} class="wire" />
+          <path d={d} class="pulse" data-group={group} data-i={index} />
+        </>
+      ))}
     </g>
     <rect
       x="120"
@@ -163,21 +159,20 @@ const verticalWires: Wire[] = [
       rx="10"
       fill="var(--ground)"
       stroke="var(--ink)"
-      stroke-width="1.5"></rect>
+      stroke-width="1.5"
+    ></rect>
     <text x="134" y="36" class="node-meta node-meta--ink">spec.md</text>
     <rect x="134" y="50" width="88" height="4" rx="2" fill="var(--line)"></rect>
     <rect x="134" y="62" width="64" height="4" rx="2" fill="var(--line)"></rect>
     <rect x="134" y="74" width="40" height="4" rx="2" fill="var(--accent)"></rect>
-    {
-      AGENTS_X.map((x, i) => (
-        <g>
-          <rect x={x - 56} y="168" width="112" height="36" rx="18" fill="var(--ink)" />
-          <text x={x} y="191" text-anchor="middle" class="node-text fs-12">
-            {AGENT_NAMES[i]}
-          </text>
-        </g>
-      ))
-    }
+    {AGENTS_X.map((x, i) => (
+      <g>
+        <rect x={x - 56} y="168" width="112" height="36" rx="18" fill="var(--ink)" />
+        <text x={x} y="191" text-anchor="middle" class="node-text fs-12">
+          {AGENT_NAMES[i]}
+        </text>
+      </g>
+    ))}
     <rect
       x="110"
       y="290"
@@ -186,105 +181,106 @@ const verticalWires: Wire[] = [
       rx="10"
       fill="var(--ground)"
       stroke="var(--ink)"
-      stroke-width="1.5"></rect>
-    <text x="180" y="314" text-anchor="middle" class="node-label fs-14">{t("home_flow_review")}</text>
-    <text x="180" y="332" text-anchor="middle" class="node-meta fs-11"
-      >{t("home_flow_review_meta")}</text
-    >
+      stroke-width="1.5"
+    ></rect>
+    <text x="180" y="314" text-anchor="middle" class="node-label fs-14">
+      {t("home_flow_review")}
+    </text>
+    <text x="180" y="332" text-anchor="middle" class="node-meta fs-11">
+      {t("home_flow_review_meta")}
+    </text>
     <g>
-      {
-        products.map((p, i) => (
-          <g transform={`translate(${(PRODUCT_X[i] ?? 0) - 30} 430)`}>
-            <image
-              href={p.icon.src}
-              width="60"
-              height="60"
-              clip-path="url(#flow-sq-v)"
-              preserveAspectRatio="xMidYMid slice"
-            />
-            <text x="30" y="82" text-anchor="middle" class="node-label fs-12-5">
-              {p.name}
-            </text>
-            <text
-              x="30"
-              y="100"
-              text-anchor="middle"
-              class:list={["node-meta", "fs-11", { "node-meta--live": p.live }]}
-            >
-              {p.nodeStatus}
-            </text>
-          </g>
-        ))
-      }
+      {products.map((p, i) => (
+        <g transform={`translate(${(PRODUCT_X[i] ?? 0) - 30} 430)`}>
+          <image
+            href={p.icon.src}
+            width="60"
+            height="60"
+            clip-path="url(#flow-sq-v)"
+            preserveAspectRatio="xMidYMid slice"
+          />
+          <text x="30" y="82" text-anchor="middle" class="node-label fs-12-5">
+            {p.name}
+          </text>
+          <text
+            x="30"
+            y="100"
+            text-anchor="middle"
+            class:list={["node-meta", "fs-11", { "node-meta--live": p.live }]}
+          >
+            {p.nodeStatus}
+          </text>
+        </g>
+      ))}
     </g>
   </svg>
 </div>
 
 <style is:global>
-  /* Former inline styles of the React version, as classes (the hash CSP blocks style attributes). */
-  .flow .node-meta.node-meta--ink {
-    fill: var(--ink);
-  }
-  .flow--v .fs-11 {
-    font-size: 11px;
-  }
-  .flow--v .fs-12 {
-    font-size: 12px;
-  }
-  .flow--v .fs-12-5 {
-    font-size: 12.5px;
-  }
-  .flow--v .fs-14 {
-    font-size: 14px;
-  }
-  /* Pulse stagger: delay = -((i × 0.37) mod 1.6) s, as in the React version. */
-  .pulse[data-i="1"] {
-    animation-delay: -0.37s;
-  }
-  .pulse[data-i="2"] {
-    animation-delay: -0.74s;
-  }
-  .pulse[data-i="3"] {
-    animation-delay: -1.11s;
-  }
-  .pulse[data-i="4"] {
-    animation-delay: -1.48s;
-  }
-  .pulse[data-i="5"] {
-    animation-delay: -0.25s;
-  }
-  .pulse[data-i="6"] {
-    animation-delay: -0.62s;
-  }
-  .pulse[data-i="7"] {
-    animation-delay: -0.99s;
-  }
-  .pulse[data-i="8"] {
-    animation-delay: -1.36s;
-  }
-  .pulse[data-i="9"] {
-    animation-delay: -0.13s;
-  }
+/* Former inline styles of the React version, as classes (the hash CSP blocks style attributes). */
+.flow .node-meta.node-meta--ink {
+  fill: var(--ink);
+}
+.flow--v .fs-11 {
+  font-size: 11px;
+}
+.flow--v .fs-12 {
+  font-size: 12px;
+}
+.flow--v .fs-12-5 {
+  font-size: 12.5px;
+}
+.flow--v .fs-14 {
+  font-size: 14px;
+}
+/* Pulse stagger: delay = -((i × 0.37) mod 1.6) s, as in the React version. */
+.pulse[data-i="1"] {
+  animation-delay: -0.37s;
+}
+.pulse[data-i="2"] {
+  animation-delay: -0.74s;
+}
+.pulse[data-i="3"] {
+  animation-delay: -1.11s;
+}
+.pulse[data-i="4"] {
+  animation-delay: -1.48s;
+}
+.pulse[data-i="5"] {
+  animation-delay: -0.25s;
+}
+.pulse[data-i="6"] {
+  animation-delay: -0.62s;
+}
+.pulse[data-i="7"] {
+  animation-delay: -0.99s;
+}
+.pulse[data-i="8"] {
+  animation-delay: -1.36s;
+}
+.pulse[data-i="9"] {
+  animation-delay: -0.13s;
+}
 </style>
 
 <script>
-  // Hover or focus on a product highlights the wires that lead to it.
-  for (const flow of document.querySelectorAll<HTMLElement>("[data-flow]")) {
-    const pulses = flow.querySelectorAll<SVGPathElement>(".pulse");
-    const setFocus = (index: string | null) => {
-      if (index === null) delete flow.dataset.focus;
-      else flow.dataset.focus = index;
-      for (const pulse of pulses) {
-        const group = pulse.dataset.group;
-        pulse.classList.toggle("on", index !== null && (group === "in" || group === `p${index}`));
-      }
-    };
-    for (const node of flow.querySelectorAll<SVGGElement>("[data-product]")) {
-      const index = node.dataset.product ?? null;
-      node.addEventListener("mouseenter", () => setFocus(index));
-      node.addEventListener("focus", () => setFocus(index));
-      node.addEventListener("mouseleave", () => setFocus(null));
-      node.addEventListener("blur", () => setFocus(null));
+// Hover or focus on a product highlights the wires that lead to it.
+for (const flow of document.querySelectorAll<HTMLElement>("[data-flow]")) {
+  const pulses = flow.querySelectorAll<SVGPathElement>(".pulse");
+  const setFocus = (index: string | null) => {
+    if (index === null) delete flow.dataset.focus;
+    else flow.dataset.focus = index;
+    for (const pulse of pulses) {
+      const group = pulse.dataset.group;
+      pulse.classList.toggle("on", index !== null && (group === "in" || group === `p${index}`));
     }
+  };
+  for (const node of flow.querySelectorAll<SVGGElement>("[data-product]")) {
+    const index = node.dataset.product ?? null;
+    node.addEventListener("mouseenter", () => setFocus(index));
+    node.addEventListener("focus", () => setFocus(index));
+    node.addEventListener("mouseleave", () => setFocus(null));
+    node.addEventListener("blur", () => setFocus(null));
   }
+}
 </script>

@@ -1,5 +1,5 @@
 ---
-import { createT, type Locale, type MessageKey, localizedPath } from "../../i18n";
+import { createT, type Locale, localizedPath, type MessageKey } from "../../i18n";
 import { products, tools } from "../../lib/portfolio-data";
 
 interface Props {
@@ -72,36 +72,34 @@ const groups: Array<{ label: MessageKey; rows: Row[] }> = [
     <p class="sec-lede">{t("projects_lead")}</p>
   </header>
 
-  {
-    groups.map(({ label, rows }) => (
-      <section class="pgroup">
-        <h2 class="pgroup__label">{t(label)}</h2>
-        <ol class="prows">
-          {rows.map(({ title, description, meta, links }, index) => (
-            <li class="prow">
-              <span class="prow__no">{String(index + 1).padStart(2, "0")}</span>
-              <h3 class="prow__title" translate="no">
-                {title}
-              </h3>
-              <div class="prow__body">
-                <p>{description}</p>
-                <span class="prow__meta">{meta}</span>
-              </div>
-              <div class="prow__link">
-                {links.map((link) =>
-                  link.to ? (
-                    <a href={localizedPath(link.to, locale)}>{link.label} →</a>
-                  ) : (
-                    <a href={link.href} target="_blank" rel="noopener noreferrer">
-                      {link.label} ↗
-                    </a>
-                  ),
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ))
-  }
+  {groups.map(({ label, rows }) => (
+    <section class="pgroup">
+      <h2 class="pgroup__label">{t(label)}</h2>
+      <ol class="prows">
+        {rows.map(({ title, description, meta, links }, index) => (
+          <li class="prow">
+            <span class="prow__no">{String(index + 1).padStart(2, "0")}</span>
+            <h3 class="prow__title" translate="no">
+              {title}
+            </h3>
+            <div class="prow__body">
+              <p>{description}</p>
+              <span class="prow__meta">{meta}</span>
+            </div>
+            <div class="prow__link">
+              {links.map((link) =>
+                link.to ? (
+                  <a href={localizedPath(link.to, locale)}>{link.label} →</a>
+                ) : (
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label} ↗
+                  </a>
+                ),
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
 </div>

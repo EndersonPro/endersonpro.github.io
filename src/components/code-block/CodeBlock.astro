@@ -60,7 +60,7 @@ const html = lines
     </svg>
     <svg
       data-icon-check
-      hidden
+      class="code-block__icon-hidden"
       viewBox="0 0 20 20"
       fill="currentColor"
       height="1em"
@@ -96,8 +96,8 @@ for (const block of document.querySelectorAll<HTMLElement>("[data-code-block]"))
   const setCopied = (copied: boolean) => {
     button.setAttribute("aria-label", copied ? copiedLabel : copyLabel);
     status.textContent = copied ? copiedLabel : "";
-    iconCopy.toggleAttribute("hidden", copied);
-    iconCheck.toggleAttribute("hidden", !copied);
+    iconCopy.classList.toggle("code-block__icon-hidden", copied);
+    iconCheck.classList.toggle("code-block__icon-hidden", !copied);
   };
 
   button.addEventListener("click", async () => {
@@ -112,3 +112,10 @@ for (const block of document.querySelectorAll<HTMLElement>("[data-code-block]"))
   });
 }
 </script>
+
+<style is:global>
+/* SVG has no `hidden` property: the copy/check swap toggles this class instead. */
+.code-block__icon-hidden {
+  display: none;
+}
+</style>
