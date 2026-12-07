@@ -53,7 +53,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/styles/global.css"],
+      "includes": ["src/styles/global.css", "src/styles/legacy.css"],
       "linter": {
         "rules": {
           "style": {

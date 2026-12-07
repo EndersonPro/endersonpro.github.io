@@ -9,12 +9,15 @@ interface Props {
 const t = createT(Astro.props.locale);
 ---
 
-<footer class="site-footer">
-  <div class="site-footer__inner">
-    <nav class="site-footer__links" aria-label="Social">
-      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    </nav>
-    <p class="site-footer__copy">{t("footer_copy", { year: new Date().getFullYear() })}</p>
+<footer class="end">
+  <div class="end__inner">
+    <div class="end__sign">
+      <span class="roundel" aria-hidden="true">EV.</span>
+      <nav class="end__links" aria-label="Social">
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+    </div>
+    <p class="end__copy">{t("footer_copy", { year: new Date().getFullYear() })}</p>
   </div>
 </footer>

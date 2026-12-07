@@ -71,24 +71,26 @@ export default defineConfig({
   },
   fonts: [
     {
+      // Display face of «La línea»: transit-signage grotesque for station names, years and signs.
       provider: fontProviders.fontsource(),
-      name: "Geist",
-      cssVariable: "--font-geist",
-      weights: ["300 900"],
+      name: "Barlow Condensed",
+      cssVariable: "--font-barlow-condensed",
+      weights: ["700"],
+      styles: ["normal"],
+      subsets: ["latin"],
+      display: "swap",
+      fallbacks: ["Arial Narrow", "sans-serif"],
+    },
+    {
+      // Matching text face (Barlow was drawn from the same signage tradition).
+      provider: fontProviders.fontsource(),
+      name: "Barlow",
+      cssVariable: "--font-barlow",
+      weights: ["400"],
       styles: ["normal"],
       subsets: ["latin"],
       display: "swap",
       fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
-    },
-    {
-      provider: fontProviders.fontsource(),
-      name: "Geist Mono",
-      cssVariable: "--font-geist-mono",
-      weights: ["400 500"],
-      styles: ["normal"],
-      subsets: ["latin"],
-      display: "swap",
-      fallbacks: ["ui-monospace", "monospace"],
     },
   ],
   integrations: [

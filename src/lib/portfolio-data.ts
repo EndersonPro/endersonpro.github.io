@@ -42,8 +42,6 @@ export type Product = {
   icon: ImageMetadata;
   desc: MessageKey;
   status: MessageKey;
-  /** Short label used inside the flow diagram (not translated). */
-  nodeStatus: string;
   live: boolean;
   stack: Array<string>;
   /** External store URL. */
@@ -51,6 +49,12 @@ export type Product = {
   /** Internal route; used instead of `href` when set. */
   to?: string;
   linkLabel?: MessageKey;
+  /** The product's own landing page, when it has one (Clari today). */
+  landing?: string;
+  /** In-site guide route (unlocalized), used until the product has its own landing. */
+  guide?: string;
+  /** In-site anchor (unlocalized path + hash) where the closed Android beta is explained. */
+  androidBeta?: string;
   /** Second store listing, shown next to the primary link. */
   altLink?: { href: string; label: MessageKey };
   shots?: {
@@ -66,10 +70,10 @@ export const products: Array<Product> = [
     icon: clariIcon,
     desc: "product_clari_desc",
     status: "product_clari_status",
-    nodeStatus: "App Store",
     live: true,
     stack: ["Flutter", "Firebase"],
     href: "https://apps.apple.com/app/id6826743525",
+    landing: "https://clari.endersonvizc.dev",
     linkLabel: "product_app_store_link",
     shots: {
       width: 640,
@@ -90,10 +94,11 @@ export const products: Array<Product> = [
     icon: reinsIcon,
     desc: "product_reins_desc",
     status: "product_reins_status",
-    nodeStatus: "App Store",
     live: true,
     stack: ["Flutter", "Go"],
     href: REINS_APP_STORE_URL,
+    guide: "/reins/",
+    androidBeta: "/reins/#installation-app",
     linkLabel: "product_app_store_link",
     shots: {
       width: 640,
@@ -111,7 +116,6 @@ export const products: Array<Product> = [
     icon: infinityIcon,
     desc: "product_infinity_desc",
     status: "product_infinity_status",
-    nodeStatus: "iOS · Play",
     live: true,
     stack: ["Flutter", "Rust", "Firebase"],
     href: "https://apps.apple.com/app/id6802155816",
@@ -145,7 +149,6 @@ export const products: Array<Product> = [
     icon: pearMusicIcon,
     desc: "product_pear_desc",
     status: "product_pear_status",
-    nodeStatus: "Google Play",
     live: true,
     stack: ["Flutter", "Rust", "Shorebird"],
     href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.pearmusic",
@@ -186,5 +189,48 @@ export const tools: Array<Tool> = [
     desc: "tool_imagegen_desc",
     stack: "Python",
     href: GITHUB_URL,
+  },
+];
+
+export type Station = {
+  company: string;
+  role: string;
+  /** Year the role started (shown in a tabular-figures column). */
+  year: string;
+  /** One-line proof of what was done there (existing facts, shortened). */
+  proof: MessageKey;
+  /** The line's current terminus ("Estás aquí"). */
+  current?: boolean;
+};
+
+/** The career line, oldest first. The DOM keeps this order; mobile reverses it visually. */
+export const stations: Array<Station> = [
+  {
+    company: "Freelance",
+    role: "Fullstack Developer",
+    year: "2017",
+    proof: "line_proof_freelance",
+  },
+  {
+    company: "JQAgencia",
+    role: "Fullstack Developer",
+    year: "2019",
+    proof: "line_proof_jqagencia",
+  },
+  {
+    company: "SuperPesos",
+    role: "Backend Developer Jr",
+    year: "2019",
+    proof: "line_proof_superpesos",
+  },
+  { company: "Condor Labs", role: "Software Engineer", year: "2020", proof: "line_proof_condor" },
+  { company: "Melonn", role: "Cloud Engineer", year: "2021", proof: "line_proof_melonn_cloud" },
+  { company: "Melonn", role: "Mobile Dev Lead", year: "2024", proof: "line_proof_melonn_lead" },
+  {
+    company: "Siigo",
+    role: "Flutter Developer Senior",
+    year: "2025",
+    proof: "line_proof_siigo",
+    current: true,
   },
 ];

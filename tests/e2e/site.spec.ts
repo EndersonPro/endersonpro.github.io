@@ -284,6 +284,117 @@ test.describe("site", () => {
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   });
 
+  const LINKEDIN = "https://www.linkedin.com/in/endersonvizcaino/";
+
+  for (const [name, home, viewport] of [
+    ["desktop 1440x900", "/", { width: 1440, height: 900 }],
+    ["mobile 390x844", "/", { width: 390, height: 844 }],
+    ["desktop 1440x900 (en)", "/en/", { width: 1440, height: 900 }],
+    ["mobile 390x844 (en)", "/en/", { width: 390, height: 844 }],
+  ] as const) {
+    test(`the LinkedIn action is in the first viewport (${name})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(home);
+      const cta = page.locator(`.sign a.cta[href="${LINKEDIN}"]`);
+      await expect(cta).toBeVisible();
+      await expect(cta).toHaveAttribute("target", "_blank");
+      await expect(cta).toHaveAttribute("rel", /noopener/);
+      const box = await cta.boundingBox();
+      expect(box, "CTA box").not.toBeNull();
+      expect(
+        (box?.y ?? 0) + (box?.height ?? 0),
+        "CTA bottom inside the first viewport",
+      ).toBeLessThanOrEqual(viewport.height);
+      expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport.width);
+    });
+  }
+
+  test("the line has seven stations with tabular years in fixed columns (desktop)", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const years = page.locator(".stations > li .st-year");
+    await expect(years).toHaveCount(7);
+    expect(await years.locator("time").allTextContents()).toEqual([
+      "2017",
+      "2019",
+      "2019",
+      "2020",
+      "2021",
+      "2024",
+      "2025",
+    ]);
+    const tabular = await years.evaluateAll((els) =>
+      els.map((e) => getComputedStyle(e).fontVariantNumeric),
+    );
+    for (const value of tabular) expect(value).toContain("tabular-nums");
+    const xs = await years.evaluateAll((els) =>
+      els.map((e) => Math.round(e.getBoundingClientRect().x)),
+    );
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+    const steps = xs.slice(1).map((x, i) => x - (xs[i] ?? 0));
+    for (const step of steps) expect(step).toBe(190);
+  });
+
+  test("the line is vertical and reversed on mobile (Siigo first)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const names = await page.locator(".stations > li .st-name").evaluateAll((els) =>
+      els
+        .map((e) => ({ text: e.textContent?.trim() ?? "", y: e.getBoundingClientRect().y }))
+        .sort((a, b) => a.y - b.y)
+        .map((e) => e.text),
+    );
+    expect(names[0]).toBe("Siigo");
+    expect(names.at(-1)).toBe("Freelance");
+  });
+
+  test("nav and footer targets are at least 44x44 on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.locator("[data-menu-toggle]").click();
+    const targets = page.locator("header a:visible, header button:visible, footer a:visible");
+    const boxes = await targets.evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return {
+          label: (e.textContent || e.getAttribute("aria-label") || "").trim(),
+          w: r.width,
+          h: r.height,
+        };
+      }),
+    );
+    expect(boxes.length).toBeGreaterThan(6);
+    for (const { label, w, h } of boxes) {
+      expect(w, `${label} width`).toBeGreaterThanOrEqual(43.5);
+      expect(h, `${label} height`).toBeGreaterThanOrEqual(43.5);
+    }
+  });
+
+  test("with motion allowed nothing animates forever and the pixel hero can be paused", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: "no-preference" });
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    const infinite = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY)
+        .map((a) => (a as CSSAnimation).animationName ?? a.id),
+    );
+    expect(infinite, "infinite CSS animations").toEqual([]);
+    const toggle = page.locator(".pixel-hero__toggle");
+    await expect(toggle).toBeVisible();
+    const box = await toggle.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+    expect(box?.width ?? 0).toBeGreaterThanOrEqual(43.5);
+    await context.close();
+  });
+
   test("every internal link resolves to a 200 without redirects (linkinator crawl)", async ({
     baseURL,
   }) => {
