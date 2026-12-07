@@ -118,7 +118,6 @@
   "about_stack_heading": "Stack tecnológico",
   "about_skill_mobile": "Móvil",
   "about_skill_data": "Datos",
-  "about_eyebrow": "Trayectoria",
   "about_experience_heading": "Experiencia profesional",
 
   "timeline_present": "Actualidad",
@@ -130,7 +129,7 @@
   "timeline_freelance_desc": "Desarrollo de aplicaciones móviles y web para clientes diversos. Stack variado: **Flutter**, **React**, **Angular**, **Vue**, **Node.js**, **PHP**, **Go**, **Laravel**. Proyectos que van desde eCommerce hasta sistemas empresariales.",
   "timeline_jqagencia_desc": "Desarrollo completo de un módulo de gestión de recursos industriales. Frontend con **Angular** + **Ionic**, backend con **PHP** / **Laravel** y base de datos **MySQL**.",
 
-  "projects_eyebrow": "Portafolio",
+  "projects_nav_aria": "Líneas del índice de proyectos",
   "projects_title": "Proyectos",
   "projects_lead": "Lo que he construido: productos propios, herramientas abiertas y trabajo para clientes.",
   "projects_link_repo": "Ver repositorio",

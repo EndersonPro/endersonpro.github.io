@@ -1,0 +1,644 @@
+/*
+ * Projects (`.pj-*`) and about (`.ab-*`) in «La línea». They reuse the tokens, `.cta`, `.chip`,
+ * `.sign` and `.tag` of global.css; everything here is page layout. Class names are unique to
+ * these pages so the cascade order between this file and global.css never matters.
+ *
+ * Contrast (WCAG, computed with .astro/t1/contrast.py; text needs 4.5:1, graphics 3:1):
+ *   line badges, day    white on green #0b6e4f 6.25 · white on blue #1d4e89 8.39
+ *                       ink #121212 on orange #ff4a1c 5.57 · ink on grey track #8f8c84 5.58
+ *   line badges, night  ink #121212 on green #3fbf8c 8.07 · on blue #6fa3e8 7.21
+ *                       ink #f1efe8 on grey track #6b6962 4.78 (ink on it was 3.41, so flipped)
+ *   terminus signs      white on ink 18.7 (day) · #121212 on #f1efe8 16.28 (night)
+ *   body copy           ink-2 on bone 8.23 · ink-3 on bone 5.94 (night 6.41)
+ *   platform and depot  plate-mute #4a4842 on white 9.14 (night #b4b1a7 on #1c1c1a 7.9)
+ * The coloured tracks and station rings are decorative graphics (>= 3:1 against the ground):
+ * orange 3.03, green 5.6, blue 7.6, grey 3.0 (day); orange 5.6, green 8.1, blue 7.2, grey 3.4 (night).
+ */
+
+.pj,
+.ab {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 2vw, 1.5rem) var(--pad) clamp(4rem, 8vw, 7rem);
+}
+
+/* ─── Tones: one line colour and the text colour that sits on it ─── */
+
+.pj-badge--green,
+.pj-line--green {
+  --c: var(--green);
+  --on-c: #fff;
+}
+
+.pj-badge--orange,
+.pj-line--orange {
+  --c: var(--accent);
+  --on-c: #121212;
+}
+
+.pj-badge--grey,
+.pj-line--grey {
+  --c: var(--track);
+  --on-c: #121212;
+}
+
+html[data-theme="dark"] .pj-badge--green,
+html[data-theme="dark"] .pj-line--green,
+html[data-theme="dark"] .pj-badge--orange,
+html[data-theme="dark"] .pj-line--orange {
+  --on-c: #121212;
+}
+
+html[data-theme="dark"] .pj-badge--grey,
+html[data-theme="dark"] .pj-line--grey {
+  --on-c: #f1efe8;
+}
+
+/* ─── Terminus signs (projects h1 and about h1) ─── */
+
+.pj-sign,
+.ab-terminus {
+  border-radius: 10px;
+  border-left: 1.25rem solid var(--accent);
+  background: var(--sign-bg);
+  color: var(--sign-fg);
+}
+
+.pj-sign {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.75rem 1.5rem 0.875rem 1rem;
+}
+
+.pj-sign h1,
+.ab-terminus h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+/* ─── Projects: the full index ─── */
+
+.pj-lede {
+  max-width: 62ch;
+  margin-top: 1.25rem;
+  color: var(--ink-2);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.pj-map {
+  margin-top: 2rem;
+}
+
+.pj-map ul {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.pj-map__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.375rem 1rem 0.375rem 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3125rem;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.pj-map__link:hover {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.pj-map__count {
+  margin-left: auto;
+  font-size: 1.3125rem;
+}
+
+.pj-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--on-c);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.pj-line {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  scroll-margin-top: 1.5rem;
+}
+
+.pj-line__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 3px solid var(--ink);
+}
+
+.pj-line__head .pj-badge {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.875rem;
+}
+
+.pj-line__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.pj-line ol {
+  margin-top: 0.75rem;
+}
+
+/* A stop: the line's track on the left, a station ring, then the facts in fixed columns. */
+.pj-stop {
+  position: relative;
+  display: grid;
+  gap: 0.75rem 2rem;
+  padding: 1.75rem 0 2rem 3.5rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.pj-stop::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background: var(--c);
+}
+
+.pj-stop:last-child::before {
+  bottom: auto;
+  height: 3.1rem;
+}
+
+.pj-stop::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 1.9rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--station-fill);
+  border: 6px solid var(--station-ring);
+}
+
+.pj-stop__title {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.pj-stop__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #fff;
+  outline: 3px solid var(--c);
+}
+
+.pj-stop__name {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.pj-stop__desc {
+  max-width: 52ch;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.pj-stop__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0687rem;
+  line-height: 1.2;
+}
+
+.pj-stop__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pj-stop__status::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--station-ring);
+}
+
+.pj-stop__stack {
+  color: var(--ink-3);
+}
+
+.pj-stop__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+}
+
+@media (min-width: 60rem) {
+  .pj-map ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pj-stop {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(0, 15rem);
+    align-items: start;
+  }
+
+  .pj-stop__title {
+    padding-top: 0.125rem;
+  }
+
+  .pj-stop__links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ─── About: the line as a detailed route ─── */
+
+.ab-head {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ab-terminus {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+}
+
+.ab-photo {
+  flex: none;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.ab-terminus__text p {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.ab-bio {
+  max-width: 62ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.ab-bio p + p {
+  margin-top: 0.875rem;
+}
+
+.ab-bio b,
+.ab-desc b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* The platform sign: LinkedIn is the primary action, GitHub the secondary one. */
+.ab-head .ab-contact {
+  align-self: start;
+  max-width: 26rem;
+}
+
+.ab-contact__lede {
+  margin-bottom: 0.875rem;
+  color: var(--plate-mute);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.ab-contact__actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ab-contact .chip {
+  justify-content: center;
+}
+
+.ab-section {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+.ab-section__title {
+  padding-top: 1rem;
+  border-top: 3px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* The route is the chronological list; it is drawn newest first (the visitor's "here"). */
+.ab-route {
+  display: flex;
+  flex-direction: column-reverse;
+  max-width: 62rem;
+  margin-top: 1.5rem;
+  --year-col: 4.25rem;
+  --dot-col: 2.5rem;
+  --dot-top: 0.5rem;
+}
+
+.ab-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--year-col) var(--dot-col) minmax(0, 1fr);
+  grid-template-areas:
+    "year dot range"
+    ". . what";
+  padding-bottom: 2.5rem;
+}
+
+.ab-stop::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--year-col) + var(--dot-col) / 2 - 7px);
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: var(--accent);
+}
+
+/* The newest station starts the track at its ring; the oldest ends it there. */
+.ab-stop:last-child::before {
+  top: calc(var(--dot-top) + 15px);
+}
+
+.ab-stop:first-child::before {
+  bottom: auto;
+  height: calc(var(--dot-top) + 15px);
+}
+
+.ab-when {
+  display: contents;
+}
+
+.ab-year {
+  grid-area: year;
+  padding-top: 0.375rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+.ab-range {
+  grid-area: range;
+  align-self: center;
+  padding-top: 0.5rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.ab-dot {
+  grid-area: dot;
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 30px;
+  height: 30px;
+  margin-top: var(--dot-top);
+  border-radius: 50%;
+  background: var(--station-fill);
+  border: 6px solid var(--station-ring);
+}
+
+.ab-stop--here .ab-dot {
+  background: var(--accent);
+}
+
+.ab-what {
+  grid-area: what;
+  min-width: 0;
+  padding-top: 0.5rem;
+}
+
+.ab-what.sign {
+  margin-top: 0.5rem;
+  padding-top: 12px;
+}
+
+.ab-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.ab-role {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.ab-desc {
+  max-width: 62ch;
+  margin-top: 0.5rem;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.ab-what.sign .ab-desc {
+  color: var(--plate-mute);
+}
+
+.ab-what.sign .ab-desc b {
+  color: var(--plate-fg);
+}
+
+/* Depot signs: education and the certification, grey like a spur. */
+.ab-depot {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+
+.ab-plate {
+  padding: 1rem 1.25rem 1.125rem;
+  border: 3px solid var(--plate-fg);
+  border-left: 1.25rem solid var(--track);
+  border-radius: 10px;
+  background: var(--plate-bg);
+  color: var(--plate-fg);
+}
+
+.ab-plate__label {
+  color: var(--plate-mute);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0687rem;
+  line-height: 1.2;
+}
+
+.ab-plate__name {
+  margin-top: 0.375rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.ab-plate__sub {
+  margin-top: 0.375rem;
+  color: var(--plate-mute);
+  font-size: 1.0625rem;
+}
+
+/* The stack as a legend: one row per group. */
+.ab-stack {
+  max-width: 62rem;
+  margin-top: 1rem;
+}
+
+.ab-stack__row {
+  display: grid;
+  gap: 0.125rem 2rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.ab-stack dt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.1;
+}
+
+.ab-stack dd {
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 40rem) {
+  .ab-depot {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ab-stack__row {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .ab-photo {
+    width: 11rem;
+    height: 11rem;
+  }
+
+  .ab-route {
+    --year-col: 9rem;
+    --dot-col: 3rem;
+  }
+
+  .ab-stop {
+    grid-template-areas:
+      "year dot what"
+      "range . what";
+    grid-template-rows: auto 1fr;
+  }
+
+  .ab-year {
+    font-size: 2.5rem;
+    padding-top: 0;
+  }
+
+  .ab-range {
+    align-self: start;
+    padding-top: 0.375rem;
+    padding-right: 1rem;
+  }
+
+  .ab-what,
+  .ab-what.sign {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .ab-what.sign {
+    padding-top: 12px;
+  }
+}
+
+@media (min-width: 60rem) {
+  .ab-head {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .ab-terminus {
+    grid-column: 1;
+  }
+
+  .ab-bio {
+    grid-column: 1;
+  }
+
+  .ab-head .ab-contact {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    width: 100%;
+  }
+}

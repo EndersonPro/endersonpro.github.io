@@ -1,6 +1,9 @@
 ---
+import { Image } from "astro:assets";
 import { createT, type Locale, localizedPath, type MessageKey } from "../../i18n";
 import { products, tools } from "../../lib/portfolio-data";
+import "../../styles/pages/projects-about.css";
+import ArrowIcon from "../line/ArrowIcon.astro";
 
 interface Props {
   locale: Locale;
@@ -8,6 +11,44 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = createT(locale);
+
+type Action = { href: string; label: string; external: boolean };
+
+type Stop = {
+  name: string;
+  icon?: (typeof products)[number]["icon"];
+  status?: string;
+  stack: string;
+  description: string;
+  actions: Array<Action>;
+};
+
+const external = (href: string, label: string): Action => ({ href, label, external: true });
+
+/** Links of one product: its own landing or guide first, then the stores (as on the home). */
+const actionsOf = (product: (typeof products)[number]): Array<Action> => {
+  const out: Array<Action> = [];
+  if (product.landing) {
+    out.push(external(product.landing, t("product_landing_link", { name: product.name })));
+  }
+  if (product.guide) {
+    out.push({
+      href: localizedPath(product.guide, locale),
+      label: t("product_guide_link"),
+      external: false,
+    });
+  }
+  if (product.href && product.linkLabel) out.push(external(product.href, t(product.linkLabel)));
+  if (product.altLink) out.push(external(product.altLink.href, t(product.altLink.label)));
+  if (product.androidBeta) {
+    out.push({
+      href: localizedPath(product.androidBeta, locale),
+      label: t("product_android_beta_link"),
+      external: false,
+    });
+  }
+  return out;
+};
 
 const clientWork: Array<{ title: string; description: MessageKey; url: string }> = [
   {
@@ -24,79 +65,132 @@ const clientWork: Array<{ title: string; description: MessageKey; url: string }>
   { title: "Solutoday", description: "projects_solutoday_desc", url: "https://solutoday.com/" },
 ];
 
-type Row = {
-  title: string;
-  description: string;
-  meta: string;
-  links: Array<{ label: string; href?: string; to?: string }>;
-};
-
-const groups: Array<{ label: MessageKey; rows: Row[] }> = [
+/** The three lines of the index. The orange one is the career: work done for employers. */
+const lines: Array<{
+  id: string;
+  tone: "green" | "orange" | "grey";
+  label: MessageKey;
+  listClass: string;
+  stops: Array<Stop>;
+}> = [
   {
+    id: "productos",
+    tone: "green",
     label: "projects_group_products",
-    rows: products.map(({ name, desc, stack, status, href, to, linkLabel, altLink }) => ({
-      title: name,
-      description: t(desc),
-      meta: `${t(status)} · ${stack.join(" · ")}`,
-      links: [
-        ...(linkLabel ? [{ label: t(linkLabel), href, to }] : []),
-        ...(altLink ? [{ label: t(altLink.label), href: altLink.href }] : []),
-      ],
+    listClass: "prows",
+    stops: products.map((product) => ({
+      name: product.name,
+      icon: product.icon,
+      status: t(product.status),
+      stack: product.stack.join(" · "),
+      description: t(product.desc),
+      actions: actionsOf(product),
     })),
   },
   {
+    id: "herramientas",
+    tone: "grey",
     label: "projects_group_tools",
-    rows: tools.map(({ name, desc, stack, href }) => ({
-      title: name,
+    listClass: "pj-tools",
+    stops: tools.map(({ name, desc, stack, href }) => ({
+      name,
+      stack,
       description: t(desc),
-      meta: stack,
-      links: [{ label: t("projects_link_repo"), href }],
+      actions: [external(href, t("projects_link_repo"))],
     })),
   },
   {
+    id: "clientes",
+    tone: "orange",
     label: "projects_group_client",
-    rows: clientWork.map(({ title, description, url }) => ({
-      title,
+    listClass: "pj-client",
+    stops: clientWork.map(({ title, description, url }) => ({
+      name: title,
+      stack: "Flutter",
       description: t(description),
-      meta: "Flutter",
-      links: [{ label: t("projects_link_project"), href: url }],
+      actions: [external(url, t("projects_link_project"))],
     })),
   },
 ];
+
+const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
 ---
 
-<div class="page-wrap projects">
-  <header class="page-head">
-    <span class="eyebrow">{t("projects_eyebrow")}</span>
-    <h1 class="sec-title">{t("projects_title")}</h1>
-    <p class="sec-lede">{t("projects_lead")}</p>
+<div class="pj">
+  <header class="pj-head">
+    <div class="pj-sign">
+      <h1>{t("projects_title")}</h1>
+    </div>
+    <p class="pj-lede">{t("projects_lead")}</p>
+    <nav class="pj-map" aria-label={t("projects_nav_aria")}>
+      <ul>
+        {lines.map(({ id, tone, label, stops }, index) => (
+          <li>
+            <a class="pj-map__link" href={`#${id}`}>
+              <span class={`pj-badge pj-badge--${tone}`} aria-hidden="true">
+                {index + 1}
+              </span>
+              <span class="pj-map__label">{t(label)}</span>
+              <span class="pj-map__count tnum">{stops.length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </header>
 
-  {groups.map(({ label, rows }) => (
-    <section class="pgroup">
-      <h2 class="pgroup__label">{t(label)}</h2>
-      <ol class="prows">
-        {rows.map(({ title, description, meta, links }, index) => (
-          <li class="prow">
-            <span class="prow__no">{String(index + 1).padStart(2, "0")}</span>
-            <h3 class="prow__title" translate="no">
-              {title}
-            </h3>
-            <div class="prow__body">
-              <p>{description}</p>
-              <span class="prow__meta">{meta}</span>
-            </div>
-            <div class="prow__link">
-              {links.map((link) =>
-                link.to ? (
-                  <a href={localizedPath(link.to, locale)}>{link.label} →</a>
-                ) : (
-                  <a href={link.href} target="_blank" rel="noopener noreferrer">
-                    {link.label} ↗
-                  </a>
-                ),
+  {lines.map(({ id, tone, label, listClass, stops }, index) => (
+    <section class={`pj-line pj-line--${tone}`} id={id} aria-labelledby={`${id}-title`}>
+      <div class="pj-line__head">
+        <span class={`pj-badge pj-badge--${tone}`} aria-hidden="true">
+          {index + 1}
+        </span>
+        <h2 class="pj-line__title" id={`${id}-title`}>
+          {t(label)}
+        </h2>
+      </div>
+      <ol class={listClass}>
+        {stops.map(({ name, icon, status, stack, description, actions }) => (
+          <li class="pj-stop" id={`project-${slug(name)}`}>
+            <div class="pj-stop__title">
+              {icon && (
+                <Image
+                  class="pj-stop__icon"
+                  src={icon}
+                  alt={t("product_icon_alt", { name })}
+                  width={96}
+                  height={96}
+                  widths={[48, 96, 144]}
+                  sizes="48px"
+                  loading="lazy"
+                />
               )}
+              <h3 class="pj-stop__name" translate="no">
+                {name}
+              </h3>
             </div>
+            <div class="pj-stop__body">
+              <p class="pj-stop__desc">{description}</p>
+              <p class="pj-stop__meta">
+                {status && <span class="pj-stop__status">{status}</span>}
+                <span class="pj-stop__stack">{stack}</span>
+              </p>
+            </div>
+            <ul class="pj-stop__links">
+              {actions.map(({ href, label: actionLabel, external: isExternal }, i) => (
+                <li>
+                  <a
+                    class:list={["chip", { "chip--solid": i === 0 }]}
+                    href={href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                  >
+                    {actionLabel}
+                    <ArrowIcon kind={isExternal ? "out" : "right"} />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ol>

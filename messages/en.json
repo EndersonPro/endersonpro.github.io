@@ -118,7 +118,6 @@
   "about_stack_heading": "Tech stack",
   "about_skill_mobile": "Mobile",
   "about_skill_data": "Data",
-  "about_eyebrow": "Career",
   "about_experience_heading": "Professional experience",
 
   "timeline_present": "Present",
@@ -130,7 +129,7 @@
   "timeline_freelance_desc": "Built mobile and web applications for a range of clients. Varied stack: **Flutter**, **React**, **Angular**, **Vue**, **Node.js**, **PHP**, **Go**, **Laravel**. Projects spanning eCommerce to enterprise systems.",
   "timeline_jqagencia_desc": "Full development of an industrial resource management module. Frontend with **Angular** + **Ionic**, backend with **PHP** / **Laravel**, and a **MySQL** database.",
 
-  "projects_eyebrow": "Portfolio",
+  "projects_nav_aria": "Project lines",
   "projects_title": "Projects",
   "projects_lead": "What I have built: my own products, open tools and client work.",
   "projects_link_repo": "View Repository",
