@@ -25,7 +25,9 @@ try {
   const server = startServer(outDir, 0);
   await new Promise((done) => server.once("listening", done));
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.PW_CHANNEL === undefined ? "chrome" : process.env.PW_CHANNEL || undefined,
+  });
   const page = await browser.newPage({
     viewport: { width: 1200, height: 630 },
     reducedMotion: "reduce",

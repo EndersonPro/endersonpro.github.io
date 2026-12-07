@@ -18,7 +18,7 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     // System Chrome by default (no browser download); PW_CHANNEL="" uses bundled Chromium.
-    channel: process.env.PW_CHANNEL ?? "chrome",
+    channel: process.env.PW_CHANNEL === undefined ? "chrome" : process.env.PW_CHANNEL || undefined,
     reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
