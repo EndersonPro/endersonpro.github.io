@@ -57,9 +57,14 @@ a {
   --ground: #f2f1ec;
   --ink: #0e0e0c;
   --ink-2: #57564f;
-  --ink-3: #8a8880;
+  /* Tertiary text: darkened from #8a8880 (3.1:1) to meet WCAG AA 4.5:1 on ground and cards. */
+  --ink-3: #65645d;
   --line: #d6d4cc;
   --accent: #ff4a1c;
+  /* Accent for small text: the brand orange is 2.7–3:1 on the light ground; this is ≥ 4.8:1. */
+  --accent-text: #b8320e;
+  /* Accent for large text (≥ 24px): a hair deeper than the brand orange to reach 3:1. */
+  --accent-large: #f84519;
   --night: #0e0e0c;
   --night-ink: #f2f1ec;
   --night-2: #9b998f;
@@ -85,7 +90,7 @@ a {
   --primary: var(--ink);
   --on-primary: var(--ground);
   --accent-sunset: var(--accent);
-  --accent-sunset-soft: var(--accent);
+  --accent-sunset-soft: var(--accent-text);
   --border-btn: color-mix(in srgb, var(--ink) 25%, transparent);
   --border-btn-hover: color-mix(in srgb, var(--ink) 60%, transparent);
 
@@ -96,9 +101,12 @@ html[data-theme="dark"] {
   --ground: #0f0f0d;
   --ink: #f1efe8;
   --ink-2: #a6a49b;
-  --ink-3: #78766e;
+  /* Tertiary text: lightened from #78766e (4.2:1) to meet WCAG AA 4.5:1. */
+  --ink-3: #8a887f;
   --line: #2c2b27;
   --accent: #ff5a2e;
+  --accent-text: var(--accent);
+  --accent-large: var(--accent);
   --night: #f1efe8;
   --night-ink: #0f0f0d;
   --night-2: #57564f;
@@ -294,6 +302,12 @@ p {
 }
 
 .nav__lang-btn {
+  /* 24×24 minimum target (WCAG 2.5.8) around the same two-letter label. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
   background: none;
   border: 0;
   padding: 2px 0;
@@ -518,7 +532,7 @@ html[data-theme="dark"] .theme .moon {
 
 .hero__statement em {
   font-style: normal;
-  color: var(--accent);
+  color: var(--accent-large);
 }
 
 .hero__aside {
@@ -1071,7 +1085,7 @@ a.product:hover .product__icon {
 }
 
 .job--now .job__when {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ─── Contact ─── */
@@ -1536,7 +1550,7 @@ a.product:hover .product__icon {
 }
 
 .timeline__item:first-child .timeline__date {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .timeline__content h3 {
@@ -2150,6 +2164,7 @@ a.product:hover .product__icon {
 }
 
 .docs-link {
+  overflow-wrap: anywhere;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--hairline);

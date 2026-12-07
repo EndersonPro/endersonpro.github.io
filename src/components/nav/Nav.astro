@@ -22,8 +22,8 @@ const links = [
 
 <header class="nav">
   <div class="nav__inner">
-    <a href={localizedPath("/", locale)} class="nav__logo" aria-label={t("nav_home")}>
-      EV<span class="logo-accent">.</span>
+    <a href={localizedPath("/", locale)} class="nav__logo">
+      EV<span class="logo-accent">.</span><span class="sr-only"> {t("nav_home")}</span>
     </a>
     <nav aria-label={t("nav_primary_aria")} class="nav__primary">
       <ul id="nav-menu" class="nav__menu">
