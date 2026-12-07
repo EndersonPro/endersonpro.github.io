@@ -296,7 +296,8 @@ p {
 
 .nav__lang {
   display: flex;
-  gap: 6px;
+  /* The 24px-wide targets already space the labels as the former 6px gap did. */
+  gap: 0;
   font-family: var(--font-mono);
   font-size: 12px;
 }
@@ -313,6 +314,7 @@ p {
   padding: 2px 0;
   font: inherit;
   color: var(--ink-3);
+  text-decoration: none;
   cursor: pointer;
   transition: color 0.2s;
 }
