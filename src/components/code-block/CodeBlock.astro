@@ -23,28 +23,28 @@ const html = lines
     const starts = startsCommand(lines, index, plain);
     const prompt =
       !plain && line.trim().length > 0
-        ? `<span class="code-block__prompt" aria-hidden="${!starts}" data-ghost="${!starts}">$</span>`
+        ? `<span class="cb__prompt" aria-hidden="${!starts}" data-ghost="${!starts}">$</span>`
         : "";
     const segments = splitComment(line)
       .map((segment) =>
         segment.kind === "comment"
-          ? `<span class="code-block__comment">${escapeHtml(segment.text)}</span>`
+          ? `<span class="cb__comment">${escapeHtml(segment.text)}</span>`
           : `<span>${escapeHtml(segment.text)}</span>`,
       )
       .join("");
-    return `<span class="code-block__line">${prompt}${segments}</span>`;
+    return `<span class="cb__line">${prompt}${segments}</span>`;
   })
   .join("");
 ---
 
 <div
-  class="code-block"
+  class="cb"
   data-code-block
   data-copied-label={t("code_block_copied")}
   data-copy-label={t("code_block_copy")}
 >
-  {label && <span class="code-block__label">{label}</span>}
-  <button type="button" class="code-block__copy" aria-label={t("code_block_copy")} data-copy={text}>
+  {label && <span class="cb__label">{label}</span>}
+  <button type="button" class="cb__copy" aria-label={t("code_block_copy")} data-copy={text}>
     <svg
       data-icon-copy
       viewBox="0 0 20 20"
@@ -61,7 +61,7 @@ const html = lines
     </svg>
     <svg
       data-icon-check
-      class="code-block__icon-hidden"
+      class="cb__icon-hidden"
       viewBox="0 0 20 20"
       fill="currentColor"
       height="1em"
@@ -78,7 +78,7 @@ const html = lines
   </button>
   <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
   {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a horizontally scrollable region must be keyboard reachable (WCAG 2.1.1, axe scrollable-region-focusable). */}
-  <pre class="code-block__pre" tabindex="0"><code set:html={html}></code></pre>
+  <pre class="cb__pre" tabindex="0"><code set:html={html}></code></pre>
 </div>
 
 <script>
@@ -98,8 +98,8 @@ for (const block of document.querySelectorAll<HTMLElement>("[data-code-block]"))
   const setCopied = (copied: boolean) => {
     button.setAttribute("aria-label", copied ? copiedLabel : copyLabel);
     status.textContent = copied ? copiedLabel : "";
-    iconCopy.classList.toggle("code-block__icon-hidden", copied);
-    iconCheck.classList.toggle("code-block__icon-hidden", !copied);
+    iconCopy.classList.toggle("cb__icon-hidden", copied);
+    iconCheck.classList.toggle("cb__icon-hidden", !copied);
   };
 
   button.addEventListener("click", async () => {
@@ -117,7 +117,7 @@ for (const block of document.querySelectorAll<HTMLElement>("[data-code-block]"))
 
 <style is:global>
 /* SVG has no `hidden` property: the copy/check swap toggles this class instead. */
-.code-block__icon-hidden {
+.cb__icon-hidden {
   display: none;
 }
 </style>

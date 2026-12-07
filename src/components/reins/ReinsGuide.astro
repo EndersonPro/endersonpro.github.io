@@ -5,6 +5,7 @@ import {
   ANDROID_BETA_OPT_IN_URL,
   REINS_APP_STORE_URL,
 } from "../../lib/reins-links";
+import "../../styles/pages/reins.css";
 import CodeBlock from "../code-block/CodeBlock.astro";
 import Toc from "../toc/Toc.astro";
 import DocLink from "./DocLink.astro";
@@ -40,47 +41,47 @@ const pieces = [
 ];
 ---
 
-<div class="docs-layout">
-  <div class="docs">
-    <header class="docs__hero">
-      <span class="docs__eyebrow">{t("reins_hero_eyebrow")}</span>
-      <h1 class="docs__title">Reins</h1>
-      <p class="docs__lead">{t("reins_hero_lead")}</p>
-      <div class="docs__hero-actions">
+<div class="guide">
+  <div class="guide__body">
+    <header class="guide__head">
+      <div class="guide__sign">
+        <span class="roundel" aria-hidden="true">R</span>
+        <h1 class="guide__title">Reins</h1>
+      </div>
+      <p class="guide__role">{t("reins_hero_eyebrow")}</p>
+      <p class="guide__lead">{t("reins_hero_lead")}</p>
+      <div class="guide__actions">
+        <a class="guide__jump" href="#quick-start">{t("reins_toc_quick_start")}</a>
         <a
-          class="btn btn_primary"
+          class="chip chip--solid"
           href="https://github.com/EndersonPro/homebrew-reins"
           target="_blank"
           rel="noopener noreferrer"
           >{t("reins_hero_cta")} <ExternalIcon /></a
         >
-        <a
-          class="btn btn_secondary"
-          href={REINS_APP_STORE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
+        <a class="chip" href={REINS_APP_STORE_URL} target="_blank" rel="noopener noreferrer"
           >{t("reins_hero_ios_cta")} <ExternalIcon /></a
         >
-        <a class="btn btn_secondary" href="#installation-app">{t("reins_hero_android_cta")}</a>
-        <span class="docs__badge">{t("reins_hero_badge")}</span>
+        <a class="chip" href="#installation-app">{t("reins_hero_android_cta")}</a>
+        <span class="tag guide__badge">{t("reins_hero_badge")}</span>
       </div>
     </header>
 
-    <details class="docs__toc-mobile">
-      <summary>{t("toc_heading")}</summary>
+    <details class="guide__toc-mobile">
+      <summary class="guide__toc-summary">{t("toc_heading")}</summary>
       <Toc entries={sections} locale={locale} landmark={false} />
     </details>
 
     <Section id="components">
-      <div class="docs-table">
-        <div class="docs-table__row docs-table__row--head">
+      <div class="guide-table">
+        <div class="guide-table__row guide-table__row--head">
           <span>{t("reins_table_head_piece")}</span>
           <span>{t("reins_table_head_runs")}</span>
           <span>{t("reins_table_head_does")}</span>
         </div>
         {pieces.map(({ piece, runs, does }) => (
-          <div class="docs-table__row">
-            <span class="docs-table__key">{piece}</span>
+          <div class="guide-table__row">
+            <span class="guide-table__key">{piece}</span>
             <span>{runs}</span>
             <span>{does}</span>
           </div>
@@ -90,39 +91,39 @@ const pieces = [
     </Section>
 
     <Section id="quick-start">
-      <p class="docs__section-lead">{t("reins_quick_lead")}</p>
-      <ol class="docs-steps">
+      <p class="guide__lead-in">{t("reins_quick_lead")}</p>
+      <ol class="guide-steps">
         <li>
-          <Fragment set:html={r(t("reins_quick_step0"))} />
+          <Fragment set:html={r(t("reins_quick_step0"))} />{" "}
           <DocLink to="installation-app">→ {t("reins_install_app_heading")}</DocLink>
         </li>
         <li>
-          <Fragment set:html={r(t("reins_quick_step1"))} />
+          <Fragment set:html={r(t("reins_quick_step1"))} />{" "}
           <DocLink to="installation-ssh">→ {t("reins_install_ssh_heading")}</DocLink>
         </li>
         <li>
-          <Fragment set:html={r(t("reins_quick_step2"))} />
+          <Fragment set:html={r(t("reins_quick_step2"))} />{" "}
           <DocLink to="installation">→ {t("reins_toc_instalacion")}</DocLink>
         </li>
         <li>
-          <Fragment set:html={r(t("reins_quick_step3"))} />
+          <Fragment set:html={r(t("reins_quick_step3"))} />{" "}
           <DocLink to="connectivity">→ {t("reins_toc_conectividad")}</DocLink>
         </li>
         <li>
-          <Fragment set:html={r(t("reins_quick_step4"))} />
+          <Fragment set:html={r(t("reins_quick_step4"))} />{" "}
           <DocLink to="pairing">→ {t("reins_toc_emparejar")}</DocLink>
         </li>
         <li>
-          <Fragment set:html={r(t("reins_quick_step5"))} />
+          <Fragment set:html={r(t("reins_quick_step5"))} />{" "}
           <DocLink to="gateway">→ {t("reins_toc_gateway")}</DocLink>
         </li>
         <li>
-          <Fragment set:html={r(t("reins_quick_step6"))} />
+          <Fragment set:html={r(t("reins_quick_step6"))} />{" "}
           <DocLink to="daily-use">→ {t("reins_toc_uso_diario")}</DocLink>
         </li>
       </ol>
       <p>
-        {t("reins_quick_optional")} <DocLink to="notifications" />, <DocLink to="devices" />,
+        {t("reins_quick_optional")} <DocLink to="notifications" />, <DocLink to="devices" />,{" "}
         <DocLink to="extras" />.
       </p>
     </Section>
@@ -134,19 +135,19 @@ const pieces = [
       <Subtitle id="installation-app">{t("reins_install_app_heading")}</Subtitle>
       <p><Fragment set:html={r(t("reins_install_app_p1"))} /></p>
       <p>
-        <b>iOS.</b> {t("reins_install_app_ios")}
+        <b>iOS.</b> {t("reins_install_app_ios")}{" "}
         <ExternalLink href={REINS_APP_STORE_URL}>App Store</ExternalLink>.
       </p>
       <p><b>Android.</b> {t("reins_install_app_android")}</p>
-      <ol class="docs-steps">
+      <ol class="guide-steps">
         <li>
-          {t("reins_install_app_android_step1")}
+          {t("reins_install_app_android_step1")}{" "}
           <ExternalLink href={ANDROID_BETA_GROUP_URL}
             >groups.google.com/g/reins-beta-testers</ExternalLink
           >
         </li>
         <li>
-          <Fragment set:html={r(t("reins_install_app_android_step2"))} />
+          <Fragment set:html={r(t("reins_install_app_android_step2"))} />{" "}
           <ExternalLink href={ANDROID_BETA_OPT_IN_URL}
             >play.google.com/apps/testing/dev.endersonvizc.reins</ExternalLink
           >
@@ -207,7 +208,7 @@ herdr integration install opencode
 herdr integration status   # ${t("reins_herdr_status_comment")}`}
       />
       <Note
-        >{t("reins_install_herdr_note_1")} <code>20</code> {t("reins_install_herdr_note_2")}
+        >{t("reins_install_herdr_note_1")} <code>20</code> {t("reins_install_herdr_note_2")}{" "}
         <code>22</code> {t("reins_install_herdr_note_3")} {t("reins_install_herdr_note_4")}</Note
       >
 
@@ -258,10 +259,10 @@ scoop install reins-hook`}
     </Section>
 
     <Section id="connectivity">
-      <p class="docs__section-lead">{t("reins_connectivity_lead")}</p>
+      <p class="guide__lead-in">{t("reins_connectivity_lead")}</p>
 
       <div
-        class="docs-tabs"
+        class="guide-tabs"
         role="tablist"
         aria-label={t("reins_connectivity_tabs_aria")}
         data-network-tabs
@@ -273,7 +274,7 @@ scoop install reins-hook`}
           aria-selected="false"
           aria-controls="network-panel-wifi"
           tabindex="-1"
-          class="docs-tabs__tab"
+          class="guide-tabs__tab"
           data-network-tab="wifi"
         >
           {t("reins_tab_wifi")}
@@ -285,7 +286,7 @@ scoop install reins-hook`}
           aria-selected="true"
           aria-controls="network-panel-tailscale"
           tabindex="0"
-          class="docs-tabs__tab is-active"
+          class="guide-tabs__tab is-active"
           data-network-tab="tailscale"
         >
           <span translate="no">Tailscale</span>
@@ -293,7 +294,7 @@ scoop install reins-hook`}
       </div>
 
       <div
-        class="docs-tabs__panel"
+        class="guide-tabs__panel"
         role="tabpanel"
         id="network-panel-wifi"
         aria-labelledby="network-tab-wifi"
@@ -312,7 +313,7 @@ ipconfig getifaddr en1    # ${t("reins_wifi_fallback_comment")}`}
         <p><Fragment set:html={r(t("reins_wifi_p2"))} /></p>
       </div>
       <div
-        class="docs-tabs__panel"
+        class="guide-tabs__panel"
         role="tabpanel"
         id="network-panel-tailscale"
         aria-labelledby="network-tab-tailscale"
@@ -327,7 +328,7 @@ tailscale up
 tailscale ip -4                                    # ${t("reins_tailscale_ip_comment")}`}
         />
         <p>
-          <Fragment set:html={r(t("reins_tailscale_p2_a"))} /> <code>reins-hook setup</code>
+          <Fragment set:html={r(t("reins_tailscale_p2_a"))} /> <code>reins-hook setup</code>{" "}
           {t("reins_tailscale_p2_b")}
         </p>
       </div>
@@ -336,7 +337,7 @@ tailscale ip -4                                    # ${t("reins_tailscale_ip_com
     <Section id="pairing">
       <CodeBlock code="reins-hook setup" />
       <p>
-        {t("reins_pair_p1_a")} <code>~/.ssh/authorized_keys</code>
+        {t("reins_pair_p1_a")} <code>~/.ssh/authorized_keys</code>{" "}
         <Fragment set:html={r(t("reins_pair_p1_b"))} />
       </p>
       <Note tone="warning"><Fragment set:html={r(t("reins_pair_warning"))} /></Note>
@@ -353,18 +354,18 @@ Restart-Service sshd`}
     </Section>
 
     <Section id="gateway">
-      <p class="docs__section-lead">{t("reins_gateway_lead")}</p>
+      <p class="guide__lead-in">{t("reins_gateway_lead")}</p>
 
       <Subtitle id="gateway-service">{t("reins_gateway_supervised_heading")}</Subtitle>
       <CodeBlock code="brew services start reins-hook" />
       <p>
-        {t("reins_gateway_supervised_p1_a")} <code>keep_alive</code>
+        {t("reins_gateway_supervised_p1_a")} <code>keep_alive</code>{" "}
         {t("reins_gateway_supervised_p1_b")} <code>/opt/homebrew/var/log/reins-hook.log</code>{t(
           "reins_gateway_supervised_p1_c",
         )}
       </p>
       <Note
-        ><Fragment set:html={r(t("reins_gateway_supervised_note"))} />
+        ><Fragment set:html={r(t("reins_gateway_supervised_note"))} />{" "}
         <DocLink to="gateway-config">{t("reins_gateway_config_heading")}</DocLink>.</Note
       >
       <p><Fragment set:html={r(t("reins_gateway_supervised_linux_p"))} /></p>
@@ -399,7 +400,7 @@ nohup reins-hook serve > ~/.local/state/reins-hook.log 2>&1 &`}
       <p><Fragment set:html={r(t("reins_gateway_manual_windows_p"))} /></p>
 
       <p>
-        {t("reins_gateway_manual_note_a")} <code>127.0.0.1:24543</code>
+        {t("reins_gateway_manual_note_a")} <code>127.0.0.1:24543</code>{" "}
         {t("reins_gateway_manual_note_b")} <code>{t("reins_gateway_addr_flag")}</code>.
       </p>
 
@@ -436,15 +437,16 @@ ios:
       <Note tone="warning"><Fragment set:html={r(t("reins_gateway_config_ignored"))} /></Note>
       <p><Fragment set:html={r(t("reins_gateway_config_precedence"))} /></p>
       <p>
-        {t("reins_gateway_config_restart_pointer")}
+        {t("reins_gateway_config_restart_pointer")}{" "}
         <DocLink to="gateway-restart">{t("reins_gateway_restart_heading")}</DocLink>.
       </p>
 
       <Subtitle id="gateway-flags">{t("reins_gateway_optional_heading")}</Subtitle>
       <p>{t("reins_gateway_optional_p1")}</p>
       <Note tone="warning"
-        ><Fragment set:html={r(t("reins_gateway_flags_warning_a"))} /> <code>keep_alive</code>
-        {t("reins_gateway_flags_warning_b")} <code>serve</code> {t("reins_gateway_flags_warning_c")}
+        ><Fragment set:html={r(t("reins_gateway_flags_warning_a"))} /> <code>keep_alive</code>{" "}
+        {t("reins_gateway_flags_warning_b")} <code>serve</code>{" "}
+        {t("reins_gateway_flags_warning_c")}{" "}
         <code>bind: address already in use</code>{t("reins_gateway_flags_warning_d")}</Note
       >
       <CodeBlock
@@ -456,11 +458,11 @@ nohup reins-hook serve \\
   > ~/.local/state/reins-hook.log 2>&1 &`}
       />
       <p>
-        <code>read</code> {t("reins_gateway_detail_1")} <code>control</code>
-        {t("reins_gateway_detail_2")} <code>android</code> {t("reins_gateway_detail_3")}
+        <code>read</code> {t("reins_gateway_detail_1")} <code>control</code>{" "}
+        {t("reins_gateway_detail_2")} <code>android</code> {t("reins_gateway_detail_3")}{" "}
         <code>adb</code> {t("reins_gateway_detail_4")} <code>PATH</code> (<code
           >brew install --cask android-platform-tools</code
-        >) {t("reins_gateway_detail_5")} <code>ios</code> {t("reins_gateway_detail_6")}
+        >) {t("reins_gateway_detail_5")} <code>ios</code> {t("reins_gateway_detail_6")}{" "}
         <code>xcrun</code>/<code>simctl</code>.
       </p>
       <p>{t("reins_gateway_devices_pointer")} <DocLink to="devices" />.</p>
@@ -495,7 +497,8 @@ nohup reins-hook restart > ~/.local/state/reins-hook.log 2>&1 &   # ${t("reins_g
         label="error"
       />
       <p>
-        {t("reins_update_hung_a")} <code>/kill</code>{t("reins_update_hung_b")} <code>serve</code>
+        {t("reins_update_hung_a")} <code>/kill</code>{t("reins_update_hung_b")}
+        <code>serve</code>{" "}
         {t("reins_update_hung_c")} <code>SIGTERM</code>{t("reins_update_hung_d")}
       </p>
       <CodeBlock
@@ -539,7 +542,7 @@ herdr`}
     </Section>
 
     <Section id="notifications">
-      <p class="docs__section-lead">{t("reins_notif_lead")}</p>
+      <p class="guide__lead-in">{t("reins_notif_lead")}</p>
       <p><Fragment set:html={r(t("reins_notif_p1"))} /></p>
       <p>{t("reins_notif_p2")}</p>
       <Note>{t("reins_notif_note")}</Note>
@@ -573,7 +576,7 @@ herdr`}
 curl -s http://127.0.0.1:24543/v1/devices`}
       />
       <p>
-        <Fragment set:html={r(t("reins_devices_bridge_p2"))} />
+        <Fragment set:html={r(t("reins_devices_bridge_p2"))} />{" "}
         <DocLink to="gateway-restart">{t("reins_gateway_restart_heading")}</DocLink>.
       </p>
 
@@ -609,7 +612,7 @@ which baguette   # ${t("reins_devices_ios_which_comment")}`}
 open -a Simulator`}
       />
       <p>
-        <Fragment set:html={r(t("reins_devices_ios_step4"))} />
+        <Fragment set:html={r(t("reins_devices_ios_step4"))} />{" "}
         <DocLink to="gateway-restart">{t("reins_gateway_restart_heading")}</DocLink>.
       </p>
       <Note><Fragment set:html={r(t("reins_devices_ios_lifecycle_note"))} /></Note>
@@ -618,7 +621,7 @@ open -a Simulator`}
 
       <Subtitle id="devices-troubleshooting">{t("reins_devices_trouble_heading")}</Subtitle>
       <p><Fragment set:html={r(t("reins_devices_trouble_logs"))} /></p>
-      <ul class="docs-list">
+      <ul class="guide-list">
         <li><Fragment set:html={r(t("reins_devices_trouble_404"))} /></li>
         <li><Fragment set:html={r(t("reins_devices_trouble_adb"))} /></li>
         <li><Fragment set:html={r(t("reins_devices_trouble_emulator"))} /></li>
@@ -629,7 +632,7 @@ open -a Simulator`}
     </Section>
 
     <Section id="extras">
-      <p class="docs__section-lead">{t("reins_extras_lead")}</p>
+      <p class="guide__lead-in">{t("reins_extras_lead")}</p>
 
       <Subtitle id="native-mode">{t("reins_install_fork_heading")}</Subtitle>
       <p><Fragment set:html={r(t("reins_install_fork_p1"))} /></p>
@@ -691,7 +694,7 @@ sudo pacman -S mosh      # ${t("reins_install_mosh_pacman_comment")}`}
     </Section>
 
     <Section id="keep-running">
-      <p class="docs__section-lead">{t("reins_alive_lead")}</p>
+      <p class="guide__lead-in">{t("reins_alive_lead")}</p>
 
       <Subtitle id="keep-running-sleep">{t("reins_alive_sleep_heading")}</Subtitle>
       <p>{t("reins_alive_sleep_p1")}</p>
@@ -711,7 +714,7 @@ powercfg /change hibernate-timeout-ac 0   # ${t("reins_alive_optional_comment")}
 
       <Subtitle id="keep-running-ssh">{t("reins_alive_tailscale_heading")}</Subtitle>
       <p>
-        {t("reins_alive_tailscale_p1_a")} <code>tailscale up</code>.
+        {t("reins_alive_tailscale_p1_a")} <code>tailscale up</code>.{" "}
         {t("reins_alive_tailscale_p1_b")}
       </p>
       <p>{t("reins_alive_tailscale_p2")}</p>
@@ -733,13 +736,13 @@ Get-Service sshd`}
 
       <Subtitle id="keep-running-restart">{t("reins_alive_restart_heading")}</Subtitle>
       <p>
-        {t("reins_alive_restart_p1")}
+        {t("reins_alive_restart_p1")}{" "}
         <DocLink to="gateway-restart">{t("reins_gateway_restart_heading")}</DocLink>.
       </p>
     </Section>
 
     <Section id="updating">
-      <p class="docs__section-lead">{t("reins_update_lead")}</p>
+      <p class="guide__lead-in">{t("reins_update_lead")}</p>
       <CodeBlock
         code={`reins-hook upgrade --dry-run   # ${t("reins_update_dryrun_comment")}
 reins-hook upgrade`}
@@ -761,7 +764,7 @@ reins-hook install         # ${t("reins_update_install_comment")}`}
         label="Windows (Scoop)"
       />
       <p>
-        {t("reins_update_manual_restart_p")}
+        {t("reins_update_manual_restart_p")}{" "}
         <DocLink to="gateway-restart">{t("reins_gateway_restart_heading")}</DocLink>.
       </p>
 
@@ -777,16 +780,16 @@ herdr integration install opencode`}
     </Section>
 
     <Section id="troubleshooting">
-      <div class="docs-faq">
-        <details class="docs-faq__item">
-          <summary>{t("reins_faq1_q")}</summary>
+      <div class="guide-faq">
+        <details class="guide-faq__item">
+          <summary><span>{t("reins_faq1_q")}</span></summary>
           <p>{t("reins_faq1_a1")}</p>
           <CodeBlock code="curl -s http://127.0.0.1:24543/agents | grep -c opencode" />
           <p>{t("reins_faq1_a2")}</p>
         </details>
 
-        <details class="docs-faq__item">
-          <summary>{t("reins_faq2_q")}</summary>
+        <details class="guide-faq__item">
+          <summary><span>{t("reins_faq2_q")}</span></summary>
           <CodeBlock
             code={`tailscale status          # ${t("reins_faq2_comment1")}
 tailscale ip -4           # ${t("reins_faq2_comment2")}`}
@@ -794,15 +797,15 @@ tailscale ip -4           # ${t("reins_faq2_comment2")}`}
           <p><Fragment set:html={r(t("reins_faq2_a1"))} /></p>
         </details>
 
-        <details class="docs-faq__item">
-          <summary>{t("reins_faq3_q")}</summary>
+        <details class="guide-faq__item">
+          <summary><span>{t("reins_faq3_q")}</span></summary>
           <p>{t("reins_faq3_a1_a")} <code>reins-hook install</code>{t("reins_faq3_a1_b")}</p>
           <CodeBlock code="reins-hook install" />
           <p>{t("reins_faq3_a2")}</p>
         </details>
 
-        <details class="docs-faq__item">
-          <summary>{t("reins_faq4_q")}</summary>
+        <details class="guide-faq__item">
+          <summary><span>{t("reins_faq4_q")}</span></summary>
           <p>{t("reins_faq4_a1")} <code>authorized_keys</code>:</p>
           <CodeBlock
             code={`reins-hook keys           # ${t("reins_faq4_keys_comment")}
@@ -811,18 +814,20 @@ reins-hook revoke <id>    # ${t("reins_faq4_revoke_comment")}`}
           <p>{t("reins_faq4_a2")}</p>
         </details>
 
-        <details class="docs-faq__item">
-          <summary>{t("reins_faq5_q")}</summary>
+        <details class="guide-faq__item">
+          <summary><span>{t("reins_faq5_q")}</span></summary>
           <p>
-            {t("reins_faq5_a")}
+            {t("reins_faq5_a")}{" "}
             <DocLink to="devices-troubleshooting">{t("reins_devices_trouble_heading")}</DocLink>.
           </p>
         </details>
 
-        <details class="docs-faq__item">
-          <summary><Fragment set:html={r(t("reins_faq6_q"))} /></summary>
+        <details class="guide-faq__item">
+          <summary>
+            <span><Fragment set:html={r(t("reins_faq6_q"))} /></span>
+          </summary>
           <p>
-            {t("reins_faq6_a")}
+            {t("reins_faq6_a")}{" "}
             <DocLink to="gateway-restart">{t("reins_gateway_restart_heading")}</DocLink>.
           </p>
         </details>
@@ -830,7 +835,7 @@ reins-hook revoke <id>    # ${t("reins_faq4_revoke_comment")}`}
     </Section>
 
     <Section id="security">
-      <ul class="docs-list">
+      <ul class="guide-list">
         <li><Fragment set:html={r(t("reins_security_item1"))} /></li>
         <li><Fragment set:html={r(t("reins_security_item2"))} /></li>
         <li><Fragment set:html={r(t("reins_security_item3"))} /></li>
@@ -840,7 +845,7 @@ reins-hook revoke <id>    # ${t("reins_faq4_revoke_comment")}`}
     </Section>
   </div>
 
-  <aside class="docs__aside">
+  <aside class="guide__aside">
     <Toc entries={sections} locale={locale} />
   </aside>
 </div>
