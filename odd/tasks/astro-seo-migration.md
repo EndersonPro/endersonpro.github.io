@@ -1,7 +1,7 @@
 # Feature: astro-seo-migration
 
 Objective: migrate endersonvizc.dev (Vite + React 19 SPA on GitHub Pages) to static, SEO-first Astro using the product-sites techniques, preserving the current design/identity and every public URL.
-Branch: `feat/astro-seo-migration` · Delivery: `ask-on-risk` (forecast > 400 lines → feature-branch chain proposed, see Delivery) · Runner: `node --test` (Node 26 type stripping) + Playwright · Status: **Phase 2 implemented on the branch (not pushed). Pending: AFTER Lighthouse results, independent verifier (risk items 3 and 5), owner review of flagged decisions.**
+Branch: `feat/astro-seo-migration` · Delivery: `ask-on-risk` (forecast > 400 lines → feature-branch chain proposed, see Delivery) · Runner: `node --test` (Node 26 type stripping) + Playwright · Status: **Phase 2 implemented and verified on the branch (not pushed). Pending: owner review of flagged decisions (L9) and the publish decision (push/PR/deploy).**
 
 ## Diagnosis (verified 2026-12-06 against production and `main` @ 692b643)
 
@@ -83,10 +83,10 @@ Forecast was ~5–6k authored lines; actual 152 files, +12.8k/−8.4k excluding 
 - T6 — S2, S11: pages. Home/Projects/About inline (4f018ab); Reins guide delegated writer (Sonnet; trigger (a)) (1524f1c). Release assertions ported to dist (7ea12fa). Status: done.
 - T7 — S5: OG cards (4b544d5), JSON-LD wiring, 404, sitemap/robots. Route: inline. Status: done.
 - T8 — S7: fonts self-hosted, framer-motion → view transitions, unused images removed (7009e50). Status: done.
-- T9 — S9: Playwright + axe suite (be48264, 84 tests green), html-validate, LHCI configs (e68a588). a11y fixes for pre-existing violations (1726750, 72b5483). Route: inline. Status: done; LHCI AFTER run delegated (Haiku) — pending result.
+- T9 — S9: Playwright + axe suite (be48264, 84 tests green), html-validate, LHCI configs (e68a588). a11y fixes for pre-existing violations (1726750, 72b5483). Route: inline. Status: done; LHCI AFTER (Haiku): mobile and desktop exit 0, every page 100/100/100/100 — `odd/evidence/after/lhci-summary.md`.
 - T10 — S9, S12: CI workflow (aaf19cc). Route: inline. Risk: item 5. Status: done, not pushed.
 - T11 — S10: AGENTS.md, CLAUDE.md, skills, README, DESIGN.md (6e018b0). Route: delegated writer (Sonnet; trigger (a), parallel with parent's T9/T12 work). Status: done.
-- T12 — S9, S13: AFTER screenshots `odd/evidence/after/` (iPhone 14 ES/EN light/dark, desktop, inner pages) reviewed; independent verifier (Sonnet) for Risk items 3 and 5. Status: in progress.
+- T12 — S9, S13: AFTER screenshots `odd/evidence/after/` (iPhone 14 ES/EN light/dark, desktop, inner pages) reviewed; independent verifier (Sonnet) for Risk items 3 and 5: no blockers; one risk fixed (Node engine floor, d6acdd1). Status: done.
 
 ## Delivery
 
@@ -114,4 +114,6 @@ Branch `feat/astro-seo-migration`; one Conventional Commit per work unit (~400 l
 - L7: Subagents per L2: Haiku for T0 and the LHCI run; Sonnet for T4, T5, T6-Reins, T11 and the verifier.
 - L8: Findings during Phase 2: (a) GitHub Pages serves `/reins` etc. as 404 today; now real pages with 301 to the slash form. (b) The old release test already failed on main (expected 2 Infinity screenshots, data has 4); ported test follows the published data. (c) axe found pre-existing WCAG AA issues (tertiary text and small orange text contrast, 14×22 px language targets, logo name mismatch, non-focusable scrollable code blocks, long URLs overflowing at 360 px); fixed with minimal token additions (`--ink-3` values, `--accent-text`, `--accent-large`), brand orange unchanged elsewhere. (d) `apps/cf/delete-account.html` contains `endersonpro.github.io`; left byte-identical (seo-check warning only). (e) Legacy pages fail html-validate; excluded via `.htmlvalidateignore` because they must stay byte-identical. (f) New UI strings added only for the 404 page (`not_found_*`).
 - L9: Decisions flagged for owner review (per L5): hosting stays GitHub Pages with the same gh-pages deploy mechanism; `/sitemap.xml` kept as a sitemap index (robots now points to `/sitemap-index.xml`); ES `/` + EN `/en/`; `/reins`, `/about`, `/projects` 301 to trailing-slash URLs; cross-link to `reins.endersonvizc.dev` deferred until it resolves (S6); CI now blocks deploys on failing gates.
+- L10: BEFORE → AFTER (home, Lighthouse mobile): perf 94 → 100, a11y 92 → 100, BP 100 → 100, SEO 100 → 100; LCP 2898 ms (prod) / 3320 ms (local) → 752–903 ms (all pages); JS 175 kB gz → 14.6 kB (home only, 0 elsewhere); third-party requests 4 → 0. Desktop all pages 100 ×4, LCP ≤ 243 ms. Caveat: AFTER is lab data on a local static server (uncompressed); production must be re-measured after deploy.
+- L11: Verifier (Sonnet) verdicts: S3, S4, S5, S6, S8, S12 PASS; S9 PASS (Playwright and LHCI then run locally green); residual RISK: GitHub Pages directory 301 for `/reins` inferred from another Pages site, not observed live until deploy; Node engine floor raised to 22.23.4. Post-deploy smoke: rerun the curl matrix in `odd/evidence/before/urls.tsv` against production.
 

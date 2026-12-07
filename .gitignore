@@ -29,3 +29,8 @@ playwright-report/
 *.njsproj
 *.sln
 *.sw?
+
+# Measurement evidence: keep summaries and iPhone screenshots, not raw reports
+odd/evidence/**/*.json
+odd/evidence/**/*.png
+!odd/evidence/**/iphone14-*.png

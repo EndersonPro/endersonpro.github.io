@@ -1,0 +1,30 @@
+path	http_code	content_type
+/	200	text/html; charset=utf-8
+/reins	404	text/html; charset=utf-8
+/about	404	text/html; charset=utf-8
+/projects	404	text/html; charset=utf-8
+/en/	404	text/html; charset=utf-8
+/privacy/infinity.html	200	text/html; charset=utf-8
+/privacy/infinity	200	text/html; charset=utf-8
+/privacy/pear-music.html	200	text/html; charset=utf-8
+/privacy/pear-music	200	text/html; charset=utf-8
+/privacy/cuenta-facil.html	200	text/html; charset=utf-8
+/privacy/cuenta-facil	200	text/html; charset=utf-8
+/privacy/pooprivals.html	200	text/html; charset=utf-8
+/privacy/reins.html	200	text/html; charset=utf-8
+/support/infinity.html	200	text/html; charset=utf-8
+/support/pear-music.html	200	text/html; charset=utf-8
+/support/cuenta-facil.html	200	text/html; charset=utf-8
+/support/pooprivals.html	200	text/html; charset=utf-8
+/terms/cuenta-facil.html	200	text/html; charset=utf-8
+/terms/pooprivals.html	200	text/html; charset=utf-8
+/child-safety/pooprivals.html	200	text/html; charset=utf-8
+/apps/cf/privacy-policy.html	200	text/html; charset=utf-8
+/apps/cf/delete-account.html	200	text/html; charset=utf-8
+/apps/cf/delete-account	200	text/html; charset=utf-8
+/app-ads.txt	200	text/plain; charset=utf-8
+/robots.txt	200	text/plain; charset=utf-8
+/sitemap.xml	200	application/xml
+/favicon.ico	200	image/vnd.microsoft.icon
+/fonts/cuenta-facil/OFL-Newsreader.txt	200	text/plain; charset=utf-8
+/nope	404	text/html; charset=utf-8
