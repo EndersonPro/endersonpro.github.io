@@ -1129,6 +1129,8 @@ html[data-theme="dark"] .theme .moon {
 
   .sign .cta {
     min-height: 50px;
+    /* The label wraps to two lines on the narrow sign: keep ≥ 0.6em above and below. */
+    padding-block: 0.75rem;
   }
 
   .legend {
