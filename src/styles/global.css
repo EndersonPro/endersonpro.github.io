@@ -6,8 +6,7 @@
  *
  * Tailwind v4 contributes only its theme variables and utilities (no preflight, which
  * would fight the reset below). Utilities live in a cascade layer, so these unlayered
- * component styles win. `legacy.css` (imported by the layout, before this file) still
- * carries the pages that have not been rebuilt in the new world.
+ * component styles win. Page-specific styles live in src/styles/pages/.
  */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -73,7 +72,6 @@
   --night-line: #2a2a27;
 
   --pad: clamp(1rem, 3.9vw, 3.5rem);
-  --margin: var(--pad); /* legacy pages */
   /* Self-hosted through the Astro Fonts API (astro.config.ts), with metric fallbacks. */
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-text: var(--font-barlow), ui-sans-serif, system-ui, -apple-system, sans-serif;
