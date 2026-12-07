@@ -17,9 +17,9 @@ Branch: `feat/impeccable-redesign` · Delivery: ask-on-risk · Runner: `pnpm tes
 
 ## Tasks
 
-- T1 — S2, S3, S4, S6, S8: world foundation (tokens, fonts, signage components, nav/footer) + home. Route: delegated writer (Sonnet) — long-session context backstop on the parent. Status: pending.
-- T2 — S5, S6: projects + about in the world. Route: delegated writer (Sonnet), parallel with T3 after T1. Status: pending.
-- T3 — S5, S6: Reins guide + 404 in the world. Route: delegated writer (Sonnet), parallel with T2 after T1. Status: pending.
+- T1 — S2, S3, S4, S6, S8: world foundation (tokens, fonts, signage components, nav/footer) + home. Route: delegated writer (Sonnet) — long-session context backstop on the parent. Status: done (53b3fce). Parent fixes after review: station names were anchored off-screen (bottom: 420u on a shorter stage) → top anchor; scaled horizontal line broke at 1100 px → horizontal line from 80rem (1280 px), vertical below.
+- T2 — S5, S6: projects + about in the world. Route: delegated writer (Sonnet), parallel with T3 after T1 (Writer trigger (a): disjoint surfaces; T2 owns messages). Status: in progress.
+- T3 — S5, S6: Reins guide + 404 in the world. Route: delegated writer (Sonnet), parallel with T2 after T1 (no messages edits). Status: in progress.
 - T4 — S6, S7: tests/OG images/lint/perf pass across the site. Route: inline or delegated per size. Status: pending.
 - T5 — S9: finish review (impeccable-finish-reviewer) + documenter (DESIGN.md). Route: delegated reviewer/documenter. Status: pending.
 
@@ -29,3 +29,4 @@ Branch: `feat/impeccable-redesign` · Delivery: ask-on-risk · Runner: `pnpm tes
 - L2: impeccable vendored with engine (owner: "Vendorizar con binario", 5e8ed9e). Critique 22/32, audit 15/20 (`.impeccable/critique/2026-12-07T01-52-43Z__src-pages.md`). Indexing done: sitemap submitted to GSC and Bing; indexing requested for /, /en/, /reins/, /en/reins/, /about/, /projects/.
 - L3: PRODUCT.md written from owner answers (c7122e6): primary audience companies that hire; positioning senior experience first; products as a hub; contact LinkedIn only.
 - L4: Direction roll (seed:aea0f18497d6997c) assigned candidate 6 «La línea»; owner asked for mockups ("Pero muéstrame maquetas de las propuestas"), four HTML mockups built, owner chose "La línea". Code-led (no image generation).
+- L5: T1 verified: check 0 errors, unit 67, dist 93, e2e 92 (axe WCAG 2.2 AA light/dark), seo-check and validate pass; fonts Barlow Condensed 700 + Barlow 400 = 44.6 KB; CSS 48.7 KB over the 20 KB warn budget until legacy.css is removed (T4); JS 34.3 KB over the 30 KB warn budget (to check in T4).
