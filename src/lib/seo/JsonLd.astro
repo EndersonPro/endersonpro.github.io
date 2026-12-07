@@ -1,10 +1,12 @@
 ---
-// STUB — replaced by the SEO unit (T4).
+// Adapted from product-sites packages/seo/src/components/JsonLd.astro @ be352828
+// Changed: import path only.
+import { serializeJsonLd } from "./serialize.ts";
+
 interface Props {
-  data: object | object[];
+  data: object | readonly object[];
 }
 const { data } = Astro.props;
-const json = JSON.stringify(data).replace(/</g, "\\u003c");
 ---
 
-<script type="application/ld+json" set:html={json} />
+<script type="application/ld+json" set:html={serializeJsonLd(data)} />

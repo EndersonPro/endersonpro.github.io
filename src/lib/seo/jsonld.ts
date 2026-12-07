@@ -1,9 +1,17 @@
-// STUB — replaced by the SEO unit (T4). Signatures are the contract.
+// Not adapted from product-sites. Binds the pure builders (builders.ts) to this site's config.
+// Signatures are the contract used by the pages.
 import type { Locale } from "../../i18n";
+import { site } from "../../site.config.ts";
+import {
+  breadcrumbJsonLd as breadcrumb,
+  personJsonLd as person,
+  profilePageJsonLd as profilePage,
+  websiteJsonLd as website,
+} from "./builders.ts";
 
-export const personJsonLd = (_locale: Locale): object => ({ "@type": "Person" });
-export const websiteJsonLd = (_locale: Locale): object => ({ "@type": "WebSite" });
-export const profilePageJsonLd = (_locale: Locale): object => ({ "@type": "ProfilePage" });
-export const breadcrumbJsonLd = (_items: Array<{ name: string; path: string }>, _locale: Locale): object => ({
-  "@type": "BreadcrumbList",
-});
+export const personJsonLd = (locale: Locale) => person(site, locale);
+export const websiteJsonLd = (locale: Locale) => website(site, locale);
+/** `path` is the unlocalized About path; defaults to `/about/`. */
+export const profilePageJsonLd = (locale: Locale, path?: string) => profilePage(site, locale, path);
+export const breadcrumbJsonLd = (items: Array<{ name: string; path: string }>, locale: Locale) =>
+  breadcrumb(site, items, locale);
