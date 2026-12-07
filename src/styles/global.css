@@ -1685,8 +1685,56 @@ html[data-theme="dark"] .theme .moon {
 
 /* Workshop (depot): the pixel factory stands on the line's siding. */
 
+/* The depot is a station of the line: a spur of the career line arrives from the page
+   edge to a ringed station beside the title, and the siding under the scene runs edge to
+   edge like the main line and ends at a buffer. The scene itself is untouched. */
+.depot .section__head {
+  position: relative;
+  padding-left: 3.25rem;
+  border-top: 0;
+}
+
+.depot .section__head::before {
+  content: "";
+  position: absolute;
+  top: calc(1rem + 0.5em);
+  left: calc(50% - 50vw);
+  width: calc(50vw - 50% + 1.5rem);
+  height: 14px;
+  margin-top: -7px;
+  background: var(--accent);
+  font-size: clamp(2.5rem, 5.2vw, 4rem);
+}
+
+.depot .section__head::after {
+  content: "";
+  position: absolute;
+  top: calc(1rem + 0.5 * clamp(2.5rem, 5.2vw, 4rem));
+  left: 0.25rem;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  border-radius: 50%;
+  border: 6px solid var(--station-ring);
+  background: var(--accent);
+}
+
 .depot .pixel-hero {
+  position: relative;
+  isolation: isolate;
   margin-top: 1.5rem;
+}
+
+/* Siding: bleeds in from the left page edge, runs under the scene (which stands on it,
+   over its own contact shadow) and ends at a buffer stop drawn in the same stroke. */
+.depot .pixel-hero::before {
+  position: relative;
+  z-index: -1;
+  height: 34px;
+  margin: -27px 0 0 calc(50% - 50vw);
+  background:
+    linear-gradient(var(--station-ring), var(--station-ring)) right / 14px 100% no-repeat,
+    linear-gradient(transparent 10px, var(--accent) 10px 24px, transparent 24px);
 }
 
 /* Contact: the last platform sign. */
