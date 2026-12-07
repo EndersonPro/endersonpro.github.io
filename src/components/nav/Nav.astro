@@ -9,6 +9,8 @@ interface Props {
 
 const { locale, path } = Astro.props;
 const t = createT(locale);
+// The 404 page has no per-locale counterpart: its switcher points to each locale's home.
+const switcherPath = path === "/404/" ? "/" : path;
 
 const links = [
   { to: "/", label: t("nav_home") },
@@ -43,7 +45,7 @@ const links = [
     <div class="nav__tools">
       <div class="nav__lang" role="group" aria-label={t("nav_lang_aria")}>
         {
-          alternates(path).map((alt) => (
+          alternates(switcherPath).map((alt) => (
             <a
               href={alt.path}
               hreflang={alt.locale}

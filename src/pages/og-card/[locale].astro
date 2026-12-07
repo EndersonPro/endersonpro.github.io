@@ -1,0 +1,81 @@
+---
+/**
+ * Source of the 1200×630 social card (public/og/<locale>.png). Only built when
+ * OG_CARD=1 (see scripts/og-image.ts), so it never ships to production.
+ */
+import PixelHero from "../../components/pixel-hero/PixelHero.astro";
+import { createT, type Locale, locales } from "../../i18n";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const getStaticPaths = () =>
+  process.env.OG_CARD === "1" ? locales.map((locale) => ({ params: { locale } })) : [];
+
+const locale = Astro.params.locale as Locale;
+const t = createT(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  path="/og-card/"
+  title={t("meta_title")}
+  description={t("meta_og_description")}
+  noindex
+  bare
+>
+  <div class="og-card">
+    <div class="og-card__text">
+      <p class="og-card__name">Enderson Vizcaino<span class="dot">.</span></p>
+      <p class="og-card__statement">
+        {t("home_hero_statement")} <em>{t("home_hero_statement_accent")}</em>
+      </p>
+      <p class="og-card__host">endersonvizc.dev</p>
+    </div>
+    <div class="og-card__art">
+      <PixelHero locale={locale} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .og-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 1200px;
+    height: 630px;
+    padding: 56px 64px 40px;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--ink);
+  }
+  .og-card__name {
+    font-size: 76px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .og-card__name .dot,
+  .og-card__statement em {
+    color: var(--accent);
+    font-style: normal;
+  }
+  .og-card__statement {
+    margin-top: 18px;
+    font-size: 32px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+  .og-card__host {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: var(--ink-2);
+  }
+  .og-card__art :global(.pixel-hero__bar) {
+    display: none;
+  }
+  .og-card__art :global(.pixel-hero__canvas) {
+    width: 640px;
+    margin-left: auto;
+  }
+</style>
