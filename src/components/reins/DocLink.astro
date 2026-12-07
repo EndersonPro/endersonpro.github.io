@@ -13,4 +13,4 @@ const title = getSections(localeOfPath(Astro.url.pathname)).find(
 )?.title;
 ---
 
-<a class="docs-link" href={`#${to}`}><slot>{title}</slot></a>
+<a class="guide-link" href={`#${to}`}><slot>{title}</slot></a>

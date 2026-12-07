@@ -1,0 +1,126 @@
+---
+import { Image } from "astro:assets";
+import { createT, type Locale, localizedPath, type MessageKey } from "../../i18n";
+import { products } from "../../lib/portfolio-data";
+import ArrowIcon from "./ArrowIcon.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createT(locale);
+
+const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
+
+type Action = { href: string; label: string; external: boolean };
+
+/** Links of one product: its own landing or guide first, then the stores. Nothing invented. */
+const actionsOf = (product: (typeof products)[number]): Array<Action> => {
+  const out: Array<Action> = [];
+  if (product.landing) {
+    out.push({
+      href: product.landing,
+      label: t("product_landing_link", { name: product.name }),
+      external: true,
+    });
+  }
+  if (product.guide) {
+    out.push({
+      href: localizedPath(product.guide, locale),
+      label: t("product_guide_link"),
+      external: false,
+    });
+  }
+  if (product.href && product.linkLabel) {
+    out.push({ href: product.href, label: t(product.linkLabel), external: true });
+  }
+  if (product.altLink) {
+    out.push({
+      href: product.altLink.href,
+      label: t(product.altLink.label as MessageKey),
+      external: true,
+    });
+  }
+  if (product.androidBeta) {
+    out.push({
+      href: localizedPath(product.androidBeta, locale),
+      label: t("product_android_beta_link"),
+      external: false,
+    });
+  }
+  return out;
+};
+---
+
+<section class="section" id="productos" aria-labelledby="productos-title">
+  <div class="section__head">
+    <h2 class="section__title" id="productos-title">{t("products_title")}</h2>
+    <p class="section__lede">{t("products_lede")}</p>
+  </div>
+  <ol class="branch-list">
+    {products.map((product, index) => {
+      const { name, icon, desc, status, stack, shots } = product;
+      const actions = actionsOf(product);
+      return (
+        <li
+          class:list={["branch", index % 2 === 0 ? "branch--green" : "branch--blue"]}
+          id={`product-${slug(name)}`}
+        >
+          <div class="branch__info">
+            <div class="branch__title">
+              <Image
+                class="branch__icon"
+                src={icon}
+                alt={t("product_icon_alt", { name })}
+                width={128}
+                height={128}
+                widths={[64, 128, 192]}
+                sizes="64px"
+                loading="lazy"
+              />
+              <h3 class="branch__name" translate="no">
+                {name}
+              </h3>
+            </div>
+            <p class="branch__status">{t(status)}</p>
+            <p class="branch__desc">{t(desc)}</p>
+            <p class="branch__stack">{stack.join(" · ")}</p>
+            <ul class="branch__links">
+              {actions.map(({ href, label, external }, i) => (
+                <li>
+                  <a
+                    class:list={["chip", { "chip--solid": i === 0 }]}
+                    href={href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                  >
+                    {label}
+                    <ArrowIcon kind={external ? "out" : "right"} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {shots && (
+            <ul class:list={["branch__shots", { "branch__shots--2": shots.images.length === 2 }]}>
+              {shots.images.map(({ src, alt }) => (
+                <li>
+                  <Image
+                    src={"src" in src ? src : src[locale]}
+                    alt={t(alt)}
+                    width={shots.width}
+                    height={shots.height}
+                    widths={[180, 360, 540]}
+                    sizes="(min-width: 68.75rem) 11rem, (min-width: 40rem) 11rem, 44vw"
+                    loading="lazy"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</section>

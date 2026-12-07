@@ -1,4 +1,5 @@
 ---
+import "../../styles/pages/reins.css";
 import { createT, type Locale } from "../../i18n";
 
 interface Props {
@@ -13,12 +14,16 @@ const Tag = landmark ? "nav" : "div";
 const t = createT(locale);
 ---
 
-<Tag class="toc" aria-label={landmark ? t("toc_aria") : undefined} data-toc>
-  <span class="toc__heading">{t("toc_heading")}</span>
-  <ol class="toc__list">
+<Tag class="route" aria-label={landmark ? t("toc_aria") : undefined} data-toc>
+  <span class="route__heading">{t("toc_heading")}</span>
+  <ol class="route__list">
     {entries.map(({ id, title }, index) => (
       <li>
-        <a class={index === 0 ? "toc__link is-active" : "toc__link"} href={`#${id}`}>
+        <a
+          class={index === 0 ? "route__link is-active" : "route__link"}
+          href={`#${id}`}
+          aria-current={index === 0 ? "location" : undefined}
+        >
           {title}
         </a>
       </li>
@@ -28,7 +33,7 @@ const t = createT(locale);
 
 <script>
 const toc = document.querySelector<HTMLElement>("[data-toc]");
-const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] .toc__link")];
+const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc] .route__link")];
 const ids = [...new Set(links.map((link) => link.hash.slice(1)))];
 const headings = ids
   .map((id) => document.getElementById(id))
@@ -36,7 +41,10 @@ const headings = ids
 
 const setActive = (activeId: string) => {
   for (const link of links) {
-    link.classList.toggle("is-active", link.hash.slice(1) === activeId);
+    const active = link.hash.slice(1) === activeId;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   }
 };
 

@@ -43,12 +43,17 @@ const t = createT(locale);
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
     <script is:inline>
     // Apply the stored or system theme before first paint (light is the default).
     try {
-      document.documentElement.dataset.theme =
+      const theme =
         localStorage.getItem("theme") ||
         (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+      for (const m of document.querySelectorAll('meta[name="theme-color"]'))
+        m.content = theme === "dark" ? "#121211" : "#f4f3ef";
     } catch {
       document.documentElement.dataset.theme = "light";
     }
@@ -64,11 +69,9 @@ const t = createT(locale);
       ogType={ogType}
     />
     {jsonLd && <JsonLd data={jsonLd} />}
-    <Font cssVariable="--font-geist" preload />
-    <Font cssVariable="--font-geist-mono" />
+    <Font cssVariable="--font-barlow-condensed" preload />
+    <Font cssVariable="--font-barlow" preload />
     <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f0f0d" media="(prefers-color-scheme: dark)">
     <meta name="color-scheme" content="light dark">
   </head>
   <body>

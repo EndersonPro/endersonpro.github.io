@@ -105,7 +105,7 @@ function lighthouseConfig(options) {
           // Landing budgets (see docs): warnings until the first month of data tunes them.
           "resource-summary:script:size": ["warn", { maxNumericValue: 30 * 1024 }],
           "resource-summary:stylesheet:size": ["warn", { maxNumericValue: 20 * 1024 }],
-          // Fonts: research budget is 60 KB (Geist variable + Geist Mono, latin woff2).
+          // Fonts: research budget is 60 KB (Barlow Condensed 700 + Barlow 400, latin woff2).
           "resource-summary:font:size": ["warn", { maxNumericValue: 60 * 1024 }],
         },
       },

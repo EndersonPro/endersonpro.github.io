@@ -1,0 +1,134 @@
+---
+import { Image } from "astro:assets";
+import { createT, type Locale } from "../../i18n";
+import { LINKEDIN_URL, products, stations } from "../../lib/portfolio-data";
+import ArrowIcon from "./ArrowIcon.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createT(locale);
+
+/**
+ * Branch tracks on the 1440 × 712 design grid of the desktop first viewport: each leaves the
+ * orange line (y 348) at x 1290/1320/1350/1380, runs left under the proof lines and drops to
+ * its terminal. Colours come from the `b-green` / `b-blue` classes, so both themes work.
+ */
+const branchPaths = [
+  { tone: "green", x: 1290, y: 524, tx: 500 },
+  { tone: "blue", x: 1320, y: 548, tx: 716 },
+  { tone: "green", x: 1350, y: 572, tx: 932 },
+  { tone: "blue", x: 1380, y: 596, tx: 1148 },
+].map(({ tone, x, y, tx }) => ({
+  tone,
+  x,
+  d: `M${x} 348V${y - 14}Q${x} ${y} ${x - 14} ${y}H${tx + 14}Q${tx} ${y} ${tx} ${y + 14}V636`,
+}));
+
+const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
+---
+
+<div class="line">
+  <div class="line__rail" aria-hidden="true"></div>
+  <div class="line__stage">
+    <div class="terminus">
+      <span class="roundel" aria-hidden="true">EV.</span>
+      <h1>Enderson Vizcaino</h1>
+    </div>
+    <div class="lede">
+      <p class="lede__role">{t("home_role")}</p>
+      <p>{t("home_hero_intro")}</p>
+    </div>
+
+    <svg
+      class="line__branches"
+      viewBox="0 0 1440 712"
+      fill="none"
+      stroke-width="10"
+      aria-hidden="true"
+    >
+      {branchPaths.map(({ tone, d }) => (
+        <path class:list={["b-path", `b-${tone}`]} d={d} pathLength="1" />
+      ))}
+      {branchPaths.map(({ tone, x }) => (
+        <circle class:list={["b-dot", `b-${tone}`]} cx={x} cy="348" r="9" stroke-width="5" />
+      ))}
+    </svg>
+
+    <h2 class="sr-only">{t("line_aria")}</h2>
+    <ol class="stations">
+      {stations.map(({ company, role, year, proof, current }) => (
+        <li>
+          {current ? (
+            <div class="st-head sign">
+              <span class="tag">{t("home_here_tag")}</span>
+              <h3 class="st-name" translate="no">
+                {company}
+              </h3>
+              <p class="st-role">{role}</p>
+              <p class="st-proof">{t(proof)}</p>
+              <a class="cta" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                {t("home_cta_linkedin")}
+                <ArrowIcon />
+              </a>
+            </div>
+          ) : (
+            <div class="st-head">
+              <h3 class="st-name" translate="no">
+                {company}
+              </h3>
+              <p class="st-role">{role}</p>
+            </div>
+          )}
+          <span class="dot" aria-hidden="true"></span>
+          <p class="st-year">
+            <time datetime={year}>{year}</time>
+          </p>
+          {!current && <p class="st-proof">{t(proof)}</p>}
+          {current && (
+            <>
+              <div class="legend">
+                <h2>{t("branches_title")}</h2>
+                <p>{t("branches_lede")}</p>
+                <ul class="keys" aria-hidden="true">
+                  <li>
+                    <i class="k-career"></i>
+                    {t("legend_career")}
+                  </li>
+                  <li>
+                    <i class="k-green"></i>
+                    <i class="k-blue"></i>
+                    {t("legend_product")}
+                  </li>
+                </ul>
+              </div>
+              <ul class="branches" aria-label={t("branches_aria")}>
+                {products.map(({ name, icon, status }) => (
+                  <li>
+                    <a class="term" href={`#product-${slug(name)}`}>
+                      <Image
+                        src={icon}
+                        alt=""
+                        width={104}
+                        height={104}
+                        widths={[52, 104, 156]}
+                        sizes="52px"
+                        loading="eager"
+                      />
+                      <span>
+                        <b translate="no">{name}</b>
+                        <small>{t(status)}</small>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>

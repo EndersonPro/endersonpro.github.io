@@ -34,3 +34,6 @@ playwright-report/
 odd/evidence/**/*.json
 odd/evidence/**/*.png
 !odd/evidence/**/iphone14-*.png
+
+# impeccable engine binary (cached in ~/.impeccable; never commit a sibling copy)
+.agents/skills/impeccable/scripts/bin/

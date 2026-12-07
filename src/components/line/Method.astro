@@ -1,0 +1,48 @@
+---
+import { createT, type Locale, type MessageKey } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = createT(Astro.props.locale);
+
+const steps: Array<{ title: MessageKey; desc: MessageKey; tools?: string }> = [
+  { title: "method_step1_title", desc: "method_step1_desc" },
+  {
+    title: "method_step2_title",
+    desc: "method_step2_desc",
+    tools: "Claude Code · Codex · OpenCode",
+  },
+  { title: "method_step3_title", desc: "method_step3_desc" },
+  {
+    title: "method_step4_title",
+    desc: "method_step4_desc",
+    tools: "Maestro · Fastlane · Shorebird",
+  },
+];
+---
+
+<section class="section" id="metodo" aria-labelledby="method-title">
+  <div class="section__head">
+    <h2 class="section__title" id="method-title">{t("method_title")}</h2>
+    <p class="section__lede">{t("method_lede")}</p>
+  </div>
+  <p class="method__statement">
+    {t("home_hero_statement")} <em>{t("home_hero_statement_accent")}</em>
+  </p>
+  <ol class="steps" aria-label={t("method_aria")}>
+    {steps.map(({ title, desc, tools }) => (
+      <li class="step">
+        <h3>{t(title)}</h3>
+        <p>{t(desc)}</p>
+        {tools && (
+          <p class="step__tools" translate="no">
+            {tools}
+          </p>
+        )}
+      </li>
+    ))}
+  </ol>
+  <p class="method__note">{t("loop_lede")}</p>
+</section>

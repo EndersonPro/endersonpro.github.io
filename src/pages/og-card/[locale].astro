@@ -2,10 +2,11 @@
 /**
  * Source of the 1200×630 social card (public/og/<locale>.png). Only built when
  * OG_CARD=1 (see scripts/og-image.ts), so it never ships to production.
+ * Drawn in «La línea»: the terminus sign, the role, and the career line with its stations.
  */
-import PixelHero from "../../components/pixel-hero/PixelHero.astro";
 import { createT, type Locale, locales } from "../../i18n";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { stations } from "../../lib/portfolio-data";
 
 export const getStaticPaths = () =>
   process.env.OG_CARD === "1" ? locales.map((locale) => ({ params: { locale } })) : [];
@@ -22,60 +23,126 @@ const t = createT(locale);
   noindex
   bare
 >
-  <div class="og-card">
-    <div class="og-card__text">
-      <p class="og-card__name">Enderson Vizcaino<span class="dot">.</span></p>
-      <p class="og-card__statement">
-        {t("home_hero_statement")} <em>{t("home_hero_statement_accent")}</em>
-      </p>
-      <p class="og-card__host">endersonvizc.dev</p>
-    </div>
-    <div class="og-card__art">
-      <PixelHero locale={locale} />
-    </div>
+  <div class="og">
+    <p class="og__sign">
+      <span class="og__mark">EV.</span>
+      <span class="og__name">Enderson Vizcaino</span>
+    </p>
+    <p class="og__role">{t("home_role")}</p>
+    <ol class="og__line">
+      {stations.map(({ company, year, current }) => (
+        <li class:list={{ "is-current": current }}>
+          <span class="og__company">{company}</span>
+          <span class="og__dot" />
+          <span class="og__year">{year}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="og__host">endersonvizc.dev</p>
   </div>
 </BaseLayout>
 
 <style>
-.og-card {
+.og {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   width: 1200px;
   height: 630px;
-  padding: 56px 64px 40px;
+  padding: 56px 64px 44px;
   overflow: hidden;
   background: var(--ground);
   color: var(--ink);
 }
-.og-card__name {
-  font-size: 76px;
-  font-weight: 800;
+.og__sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  align-self: flex-start;
+  padding: 18px 36px 18px 20px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--ground);
+}
+.og__mark {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 44px;
+}
+.og__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 104px;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
-.og-card__name .dot,
-.og-card__statement em {
-  color: var(--accent);
-  font-style: normal;
+.og__role {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 38px;
 }
-.og-card__statement {
-  margin-top: 18px;
-  font-size: 32px;
-  font-weight: 550;
-  letter-spacing: -0.02em;
+.og__line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: auto -64px 0;
+  padding: 0 64px;
+  list-style: none;
 }
-.og-card__host {
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 20px;
+.og__line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46px;
+  height: 14px;
+  background: var(--accent);
+}
+.og__line li {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+.og__company {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  white-space: nowrap;
+}
+.og__dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--station-fill);
+  border: 6px solid var(--station-ring);
+}
+.is-current .og__dot {
+  width: 38px;
+  height: 38px;
+  margin-top: -4px;
+  background: var(--accent);
+}
+.og__year {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.og__host {
+  position: absolute;
+  top: 64px;
+  right: 64px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
   color: var(--ink-2);
-}
-.og-card__art :global(.pixel-hero__bar) {
-  display: none;
-}
-.og-card__art :global(.pixel-hero__canvas) {
-  width: 640px;
-  margin-left: auto;
 }
 </style>

@@ -1,11 +1,17 @@
 ---
-import { createT } from "../i18n";
+import "../styles/pages/not-found.css";
+import { createT, type Locale, localizedPath } from "../i18n";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 // GitHub Pages serves this single file with status 404 for every unknown path, in either
-// locale, so it carries both languages. Never indexed.
+// locale, so it carries both languages as one designed pair. Never indexed.
 const es = createT("es");
 const en = createT("en");
+
+const columns: Array<{ locale: Locale; t: typeof es }> = [
+  { locale: "es", t: es },
+  { locale: "en", t: en },
+];
 ---
 
 <BaseLayout
@@ -15,16 +21,41 @@ const en = createT("en");
   description={es("not_found_body")}
   noindex
 >
-  <div class="page-wrap">
-    <header class="page-head">
-      <span class="eyebrow">404</span>
-      <h1 class="sec-title">{es("not_found_title")}</h1>
-      <p class="sec-lede">{es("not_found_body")}</p>
-      <p class="sec-lede" lang="en">{en("not_found_body")}</p>
-    </header>
-    <div class="hero__actions">
-      <a class="btn btn--ink" href="/">{es("not_found_home")}</a>
-      <a class="btn btn--line" href="/en/" lang="en">{en("not_found_home")}</a>
+  <div class="oos">
+    <div class="oos__sign">
+      <span class="roundel" aria-hidden="true">404</span>
+      <h1 class="oos__title">
+        <span lang="es">{es("not_found_title")}</span>
+        <span class="oos__sep" aria-hidden="true">/</span>
+        <span lang="en">{en("not_found_title")}</span>
+      </h1>
     </div>
+
+    <div class="oos__pair">
+      {columns.map(({ locale, t }) => (
+        <section class="oos__col" lang={locale} aria-label={locale.toUpperCase()}>
+          <p class="oos__body">{t("not_found_body")}</p>
+          <ul class="oos__exits">
+            <li>
+              <a class="chip chip--solid" href={localizedPath("/", locale)}>
+                {t("not_found_home")}
+              </a>
+            </li>
+            <li>
+              <a class="chip" href={localizedPath("/projects/", locale)}>
+                {t("nav_projects")}
+              </a>
+            </li>
+            <li>
+              <a class="chip" href={localizedPath("/about/", locale)}>
+                {t("nav_about")}
+              </a>
+            </li>
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="oos__track" aria-hidden="true"></div>
   </div>
 </BaseLayout>

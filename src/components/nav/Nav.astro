@@ -29,11 +29,7 @@ const links = [
       <ul id="nav-menu" class="nav__menu">
         {links.map(({ to, label }) => (
           <li>
-            <a
-              href={localizedPath(to, locale)}
-              class:list={{ active: path === to }}
-              aria-current={path === to ? "page" : undefined}
-            >
+            <a href={localizedPath(to, locale)} aria-current={path === to ? "page" : undefined}>
               {label}
             </a>
           </li>
@@ -105,6 +101,10 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-t
     const root = document.documentElement;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
+    // Keep the browser UI colour in step with the manual choice (both media variants).
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = next === "dark" ? "#121211" : "#f4f3ef";
+    }
     try {
       localStorage.setItem("theme", next);
     } catch {

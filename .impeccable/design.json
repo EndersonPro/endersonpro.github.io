@@ -1,0 +1,431 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: endersonvizc.dev, «La línea»",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#f4f3ef",
+        "tonalRamp": [
+          "#2b2922",
+          "#4c4734",
+          "#6a6349",
+          "#887f5d",
+          "#aca486",
+          "#c5c0aa",
+          "#dedbcf",
+          "#f4f3f1"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Signage Ink",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#4a4842",
+        "tonalRamp": [
+          "#282725",
+          "#43423c",
+          "#5e5c54",
+          "#79766c",
+          "#9f9c93",
+          "#bcbab4",
+          "#d9d7d4",
+          "#f3f2f2"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#5f5d56",
+        "tonalRamp": [
+          "#272725",
+          "#43423d",
+          "#5e5c55",
+          "#78766d",
+          "#9e9c94",
+          "#bbbab4",
+          "#d8d7d4",
+          "#f3f2f2"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d6d4cc",
+        "tonalRamp": [
+          "#292824",
+          "#474439",
+          "#635f50",
+          "#7f7a66",
+          "#a4a08e",
+          "#bfbcb0",
+          "#dbd9d2",
+          "#f3f3f1"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Grey Track",
+        "canonical": "#8f8c84",
+        "tonalRamp": [
+          "#272725",
+          "#43413d",
+          "#5d5b55",
+          "#78756d",
+          "#9e9b94",
+          "#bbb9b4",
+          "#d8d7d4",
+          "#f3f2f2"
+        ]
+      },
+      "career-orange": {
+        "role": "primary",
+        "displayName": "Line Orange",
+        "canonical": "#ff4a1c",
+        "tonalRamp": [
+          "#3d190f",
+          "#801a00",
+          "#b22400",
+          "#e62f00",
+          "#ff5c33",
+          "#ff8d70",
+          "#ffbead",
+          "#faeeeb"
+        ]
+      },
+      "career-orange-text": {
+        "role": "primary",
+        "displayName": "Signal Orange Text",
+        "canonical": "#b8320e",
+        "tonalRamp": [
+          "#3a1b13",
+          "#762009",
+          "#a62d0d",
+          "#d53a10",
+          "#f16741",
+          "#f5947a",
+          "#f9c2b3",
+          "#f9eeec"
+        ]
+      },
+      "branch-green": {
+        "role": "secondary",
+        "displayName": "Branch Green",
+        "canonical": "#0b6e4f",
+        "tonalRamp": [
+          "#13392d",
+          "#0c7453",
+          "#10a275",
+          "#15d196",
+          "#46ecb8",
+          "#7df2cd",
+          "#b5f8e3",
+          "#ecf9f5"
+        ]
+      },
+      "branch-blue": {
+        "role": "secondary",
+        "displayName": "Branch Blue",
+        "canonical": "#1d4e89",
+        "tonalRamp": [
+          "#172535",
+          "#163c69",
+          "#1f5493",
+          "#286cbd",
+          "#5793db",
+          "#89b3e6",
+          "#bcd4f1",
+          "#edf2f7"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#121211",
+        "tonalRamp": [
+          "#272726",
+          "#42423e",
+          "#5c5c57",
+          "#76766f",
+          "#9c9c96",
+          "#babab6",
+          "#d7d7d5",
+          "#f2f2f2"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#f1efe8",
+        "tonalRamp": [
+          "#2c2921",
+          "#4f4830",
+          "#6f6544",
+          "#8f8257",
+          "#b2a780",
+          "#c9c1a6",
+          "#e0dccc",
+          "#f4f3f0"
+        ]
+      },
+      "night-green": {
+        "role": "secondary",
+        "displayName": "Night Green",
+        "canonical": "#3fbf8c",
+        "tonalRamp": [
+          "#1b3229",
+          "#206046",
+          "#2c8662",
+          "#39ad7e",
+          "#66cca3",
+          "#94dcbf",
+          "#c2ebda",
+          "#eef6f3"
+        ]
+      },
+      "night-blue": {
+        "role": "secondary",
+        "displayName": "Night Blue",
+        "canonical": "#6fa3e8",
+        "tonalRamp": [
+          "#162437",
+          "#12396e",
+          "#19509a",
+          "#2067c6",
+          "#4f8fe3",
+          "#84b0eb",
+          "#b9d2f4",
+          "#edf1f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-terminus": {
+        "displayName": "Terminus h1",
+        "purpose": "Page name on the dark sign."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "Section heads under a 3px ink rule."
+      },
+      "station-name": {
+        "displayName": "Station name",
+        "purpose": "Roles and product names."
+      },
+      "year": {
+        "displayName": "Year",
+        "purpose": "Tabular years in fixed columns."
+      },
+      "role": {
+        "displayName": "Role",
+        "purpose": "Role lines and lede."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, chips, statuses, stacks."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences, ledes and descriptions."
+      },
+      "proof": {
+        "displayName": "Proof",
+        "purpose": "Station proof lines."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Reins guide code signs only."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "State transitions, rail and branch draw-in."
+      },
+      {
+        "name": "page-ease",
+        "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "purpose": "Cross-document fade (0.18s out, 0.25s in)."
+      },
+      {
+        "name": "rail-in",
+        "value": "0.9s clip-path inset reveal",
+        "purpose": "The orange line draws itself once; branches follow from 0.7s at 0.12s steps. Reduced motion: none."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "nav",
+        "value": "47.5rem"
+      },
+      {
+        "name": "shots",
+        "value": "40rem"
+      },
+      {
+        "name": "method",
+        "value": "56.25rem"
+      },
+      {
+        "name": "projects",
+        "value": "60rem"
+      },
+      {
+        "name": "guide",
+        "value": "64rem"
+      },
+      {
+        "name": "branch",
+        "value": "68.75rem"
+      },
+      {
+        "name": "line-horizontal",
+        "value": "80rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Terminus Sign",
+      "kind": "custom",
+      "refersTo": "terminus-sign",
+      "description": "Dark plate that names a page: orange roundel plus the h1 in display type.",
+      "html": "<div class=\"ds-terminus\"><span class=\"ds-roundel\">EV</span><h1 class=\"ds-h1\">Enderson Vizcaino</h1></div>",
+      "css": ".ds-terminus{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:10px;background:#121212;color:#fff;width:max-content;max-width:100%}.ds-roundel{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:50%;background:#ff4a1c;color:#121212;font:700 1.75rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-0.02em}.ds-h1{font:700 clamp(2.5rem,12.8vw,3.5rem)/0.9 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-0.015em;padding-bottom:3px}"
+    },
+    {
+      "name": "Platform Sign",
+      "kind": "card",
+      "refersTo": "platform-sign",
+      "description": "White plate with a 3px ink border holding the current role, a tag and the primary action.",
+      "html": "<div class=\"ds-sign\"><span class=\"ds-tag\">Estás aquí</span><div class=\"ds-name\">Siigo</div><p class=\"ds-proof\">Flutter Developer Senior</p><a class=\"ds-cta\" href=\"#\">Escríbeme en LinkedIn</a></div>",
+      "css": ".ds-sign{padding:12px 14px 14px;border:3px solid #121212;border-radius:10px;background:#fff;color:#121212;max-width:20rem;font-family:Barlow,system-ui,sans-serif}.ds-tag{display:inline-block;margin-bottom:6px;padding:5px 9px 4px;border-radius:99px;background:#ff4a1c;color:#121212;font:700 0.9262rem/1 'Barlow Condensed','Arial Narrow',sans-serif}.ds-name{font:700 2.75rem/0.92 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:-0.01em}.ds-proof{margin:2px 0 10px;color:#4a4842;font-size:0.9375rem;line-height:1.35}.ds-cta{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 14px;border-radius:8px;background:#121212;color:#f4f3ef;text-decoration:none;font:700 1.2112rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;transition:background-color .25s,color .25s}.ds-cta:hover{background:#ff4a1c;color:#121212}.ds-cta:focus-visible{outline:3px solid #1d4e89;outline-offset:3px}"
+    },
+    {
+      "name": "Station",
+      "kind": "custom",
+      "refersTo": "station",
+      "description": "White dot with a thick ink ring; the current station is the larger filled orange one, on the orange line.",
+      "html": "<div class=\"ds-track\"><span class=\"ds-dot\"></span><span class=\"ds-dot ds-dot--here\"></span></div>",
+      "css": ".ds-track{display:flex;align-items:center;gap:56px;padding:0 24px;background:linear-gradient(#ff4a1c,#ff4a1c) center/100% 14px no-repeat;width:max-content}.ds-dot{width:30px;height:30px;border-radius:50%;background:#fff;border:6px solid #121212;box-sizing:border-box}.ds-dot--here{width:38px;height:38px;background:#ff4a1c}"
+    },
+    {
+      "name": "CTA Button",
+      "kind": "button",
+      "refersTo": "button-cta",
+      "description": "Ink sign button; hover fills orange with ink text.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Ver proyectos</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;min-height:50px;padding:0 14px;border-radius:8px;background:#121212;color:#f4f3ef;text-decoration:none;font:700 1.2112rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;transition:background-color .25s,color .25s}.ds-btn:hover{background:#ff4a1c;color:#121212}.ds-btn:focus-visible{outline:3px solid #1d4e89;outline-offset:3px}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Small outlined sign for store and site links; the solid variant fills ink.",
+      "html": "<a class=\"ds-chip\" href=\"#\">App Store</a> <a class=\"ds-chip ds-chip--solid\" href=\"#\">Google Play</a>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:3px solid #121212;border-radius:8px;color:#121212;text-decoration:none;font:700 1.0687rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;transition:background-color .2s,color .2s}.ds-chip:hover{background:#121212;color:#f4f3ef}.ds-chip--solid{background:#121212;color:#f4f3ef}.ds-chip--solid:hover{background:#ff4a1c;border-color:#ff4a1c;color:#121212}.ds-chip:focus-visible{outline:3px solid #1d4e89;outline-offset:3px}"
+    },
+    {
+      "name": "Route-dot Nav",
+      "kind": "nav",
+      "refersTo": "line-roundel",
+      "description": "Stations joined by grey track; the current page is the filled orange dot; language and theme are 44px roundels.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-a\" aria-current=\"page\">Inicio</a><span class=\"ds-conn\"></span><a href=\"#\" class=\"ds-nav-a\">Proyectos</a><span class=\"ds-conn\"></span><a href=\"#\" class=\"ds-nav-a\">Sobre mí</a><a href=\"#\" class=\"ds-lang\">ES</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;font-family:'Barlow Condensed','Arial Narrow',sans-serif;color:#121212}.ds-nav-a{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 6px;font-weight:700;font-size:1.3125rem;text-decoration:none;color:inherit}.ds-nav-a::before{content:'';width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #121212;box-sizing:content-box;width:8px;height:8px}.ds-nav-a[aria-current=page]::before{background:#ff4a1c}.ds-nav-a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:#ff4a1c}.ds-conn{width:34px;height:4px;margin:0 2px;background:#8f8c84}.ds-lang{display:grid;place-items:center;width:44px;height:44px;margin-left:16px;border:3px solid #ff4a1c;border-radius:50%;background:#ff4a1c;color:#121212;font-weight:700;font-size:1.1875rem;text-decoration:none;box-sizing:border-box}.ds-nav-a:focus-visible,.ds-lang:focus-visible{outline:3px solid #1d4e89;outline-offset:3px}"
+    },
+    {
+      "name": "Code Sign",
+      "kind": "custom",
+      "refersTo": "platform-sign",
+      "description": "Plate with an ink caption bar and a copy gutter.",
+      "html": "<div class=\"ds-cb\"><div class=\"ds-cb-label\">Terminal</div><pre class=\"ds-cb-pre\"><span class=\"ds-prompt\">$</span>brew install reins</pre><button class=\"ds-cb-copy\" type=\"button\" aria-label=\"Copy\">&#9112;</button></div>",
+      "css": ".ds-cb{display:grid;grid-template-columns:minmax(0,1fr) 2.75rem;border:2px solid #121212;border-radius:8px;background:#fff;color:#121212;max-width:26rem}.ds-cb-label{grid-column:1/-1;padding:.25rem .75rem;border-radius:5px 5px 0 0;background:#121212;color:#f4f3ef;font:700 1rem/1.3 'Barlow Condensed','Arial Narrow',sans-serif}.ds-cb-pre{margin:0;padding:.875rem 1rem;font:.875rem/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-prompt{margin-right:.625rem;color:#b8320e}.ds-cb-copy{border:0;border-left:2px solid #121212;border-radius:0 0 6px 0;background:#f4f3ef;color:#121212;font-size:1.25rem;cursor:pointer;min-height:2.75rem;transition:background-color .2s}.ds-cb-copy:hover{background:#ff4a1c}.ds-cb-copy:focus-visible{outline:3px solid #1d4e89;outline-offset:-5px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La línea",
+    "overview": "A senior career read as a transit line. Every role is a station with its proof; every app of his own is a branch that leaves the line toward its store. The ground is bone paper in the day and near-black at night, the ink is a hard near-black (or warm off-white at night), and there is exactly one orange line, the career, that crosses the page. Products are green and blue branch lines; inactive track is grey. Components are signage: a terminus sign names the page, a platform sign holds the one action, stations are white dots with thick ink rings.\n\nThe voice is plain, concrete and municipal: names set large in a condensed signage grotesque, years in fixed tabular columns, proof lines in a quiet text face. Density is generous on the first viewport (desktop is one drawn diagram) and orderly below it (lists, tracks, fixed-slot facts). Nothing is decorative that does not help find, compare or act.\n\nThis world replaced an unseeded incumbent (Geist on cream, pill buttons, hairline rows); the previous system is in git history only.",
+    "keyCharacteristics": [
+      "One orange line (the career) is the only warm mark; green and blue are branches, grey is inactive track.",
+      "Signs, not cards: dark terminus plates, white ink-ringed platform plates, ink buttons.",
+      "Stations (white dot, thick ink ring) mark every list item that belongs to a route; the filled orange station is \"you are here\".",
+      "Display type is condensed bold grotesque at large sizes with tabular figures for years.",
+      "Flat: depth comes from borders, fills and ink rings, never from shadows.",
+      "Horizontal drawn line at 80rem and up, vertical (reversed, newest first) below."
+    ],
+    "rules": [
+      {
+        "name": "The One Line Rule",
+        "body": "Orange is the career line and its \"you are here\" marks. It is not a general highlight: no orange body text, no orange links, no orange section decoration outside the line, a station, a roundel, a tag or a hover fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The AA Shade Rule",
+        "body": "Orange as small text uses `accent-text` (#b8320e in the day). Raw orange (#ff4a1c) is for fills, the rail and large text only (the 34px \"EV.\" period). Ink on orange is 5.6:1 and is the only text pairing allowed on an orange fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Branch Colour Rule",
+        "body": "Green and blue belong to products and categories, never to chrome. Grey track means inactive or not yet a line.",
+        "section": "colors"
+      },
+      {
+        "name": "The Names Are Signs Rule",
+        "body": "Display type is bold condensed, tight (-0.01em to -0.015em), and set large. It is never tracked out and never set in capitals; there are no eyebrow or kicker labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Years Rule",
+        "body": "Years and counts use `tnum` and `lnum` in fixed columns so the line reads as a timetable.",
+        "section": "typography"
+      },
+      {
+        "name": "The Floor Rule",
+        "body": "Text never shrinks below its rem floor when the desktop diagram scales (`max(1rem, 17u)` and the like). Readability wins over fidelity to the drawn grid.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Signage Rule",
+        "body": "Bordered signs (platform signs, notes, code blocks, chips) never carry a shadow. A sign is either a solid fill (terminus) or a 3px ink border on a plate.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use the display face at weight 700 for every name, year, button and label; Barlow 400 for sentences.",
+      "**Do** mark every route-like list with stations: white dot, thick ink ring, the track in a line colour.",
+      "**Do** carry meaning on orange with ink text or an ink ring, and use `accent-text` (#b8320e) for any small orange text in the day.",
+      "**Do** keep the DOM chronological; reverse visually with CSS on the vertical line.",
+      "**Do** keep 44px targets, the 3px focus ring (`--focus`, 3px offset) and the skip link.",
+      "**Do** read every colour through the tokens in `global.css`; the only literals are the fixed inks (#121212 on orange) and white icon tiles.",
+      "**Do** pause the depot when it is off screen, the tab is hidden, the user pauses it, or reduced motion is on."
+    ],
+    "donts": [
+      "**Don't** add side stripes (a coloured border-left/right on a card or callout) to signal state; use a station, a badge or a full border.",
+      "**Don't** use tracked-out capitals, eyebrow or kicker labels; labels are normal case with no wide tracking.",
+      "**Don't** put shadows on bordered signage; the world is flat.",
+      "**Don't** use orange for body text, links or section decoration; the line colour is the career.",
+      "**Don't** use small orange text on bone in the day (3.03:1); it fails. Use the darker AA shade.",
+      "**Don't** set display type under its rem floor on the scaled desktop line.",
+      "**Don't** add infinite decorative motion, gradients, glassmorphism or emoji as icons.",
+      "**Don't** introduce a third typeface or a third weight, or hardcode a colour that bypasses a token."
+    ]
+  }
+}
