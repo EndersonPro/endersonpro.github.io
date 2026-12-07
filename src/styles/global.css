@@ -66,10 +66,6 @@
   --plate-fg: var(--ink);
   --plate-mute: #4a4842;
   --focus: #1d4e89;
-  --night: #121212;
-  --night-ink: #f4f3ef;
-  --night-2: #9b998f;
-  --night-line: #2a2a27;
 
   --pad: clamp(1rem, 3.9vw, 3.5rem);
   /* Self-hosted through the Astro Fonts API (astro.config.ts), with metric fallbacks. */
@@ -82,22 +78,6 @@
   --radius-pill: 9999px;
   --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  --spring: var(--out);
-
-  /* aliases consumed by the Reins guide, code blocks and table of contents */
-  --canvas: var(--ground);
-  --canvas-soft: color-mix(in srgb, var(--ink) 5%, var(--ground));
-  --canvas-card: color-mix(in srgb, var(--ink) 3%, var(--ground));
-  --canvas-mid: var(--line);
-  --hairline: var(--line);
-  --body: color-mix(in srgb, var(--ink) 84%, var(--ground));
-  --body-mid: var(--ink-2);
-  --primary: var(--ink);
-  --on-primary: var(--ground);
-  --accent-sunset: var(--accent);
-  --accent-sunset-soft: var(--accent-text);
-  --border-btn: color-mix(in srgb, var(--ink) 25%, transparent);
-  --border-btn-hover: color-mix(in srgb, var(--ink) 60%, transparent);
 
   font-family: var(--font-text);
 }
@@ -123,10 +103,6 @@ html[data-theme="dark"] {
   --plate-fg: var(--ink);
   --plate-mute: #b4b1a7;
   --focus: #8db8ff;
-  --night: #f1efe8;
-  --night-ink: #121211;
-  --night-2: #57564f;
-  --night-line: #d6d4cc;
 }
 
 /* ─── Reset and base ─── */

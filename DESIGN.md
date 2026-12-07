@@ -1,117 +1,316 @@
 ---
-version: alpha
 name: endersonvizc-dev-design
-description: Design system of endersonvizc.dev as implemented in src/styles/global.css. A warm off-white ground (light) or near-black ground (dark), near-black ink, one orange accent, Geist and Geist Mono self-hosted, oversized heavy display type, hairline rules, pill buttons, and a pixel-art app-factory hero. Every value below is read from the CSS; the CSS is the source of truth.
-
+description: «La línea», the design system of endersonvizc.dev. A senior career read as a transit line - bone ground, ink, one orange line for the career, green and blue branch lines for the products, signs as the component language. Every value is read from src/styles/global.css and src/styles/pages/*.css; the CSS is the source of truth.
 colors:
-  light:
-    ground: "#f2f1ec"
-    ink: "#0e0e0c"
-    ink-2: "#57564f"
-    ink-3: "#65645d"
-    line: "#d6d4cc"
-    accent: "#ff4a1c"
-    accent-text: "#b8320e"
-    accent-large: "#f84519"
-    night: "#0e0e0c"
-    night-ink: "#f2f1ec"
-    night-2: "#9b998f"
-    night-line: "#2a2a27"
-  dark:
-    ground: "#0f0f0d"
-    ink: "#f1efe8"
-    ink-2: "#a6a49b"
-    ink-3: "#8a887f"
-    line: "#2c2b27"
-    accent: "#ff5a2e"
-    accent-text: "#ff5a2e"
-    accent-large: "#ff5a2e"
-    night: "#f1efe8"
-    night-ink: "#0f0f0d"
-    night-2: "#57564f"
-    night-line: "#d6d4cc"
-
+  ground: "#f4f3ef"
+  ink: "#121212"
+  ink-2: "#4a4842"
+  ink-3: "#5f5d56"
+  line: "#d6d4cc"
+  track: "#8f8c84"
+  career-orange: "#ff4a1c"
+  career-orange-text: "#b8320e"
+  branch-green: "#0b6e4f"
+  branch-blue: "#1d4e89"
+  station-fill: "#ffffff"
+  plate: "#ffffff"
+  plate-mute: "#4a4842"
+  sign: "#121212"
+  sign-ink: "#ffffff"
+  focus: "#1d4e89"
+  night-ground: "#121211"
+  night-ink: "#f1efe8"
+  night-ink-2: "#b4b1a7"
+  night-ink-3: "#9a978d"
+  night-line: "#2c2b27"
+  night-track: "#6b6962"
+  night-green: "#3fbf8c"
+  night-blue: "#6fa3e8"
+  night-station-fill: "#121211"
+  night-plate: "#1c1c1a"
+  night-sign: "#f1efe8"
+  night-sign-ink: "#121212"
+  night-focus: "#8db8ff"
 typography:
-  sans: "Geist (variable, 300-900), fallbacks ui-sans-serif, system-ui"
-  mono: "Geist Mono (400-500), fallbacks ui-monospace, monospace"
-
+  display-terminus:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.5rem, 12.8vw, 3.5rem)"
+    fontWeight: 700
+    lineHeight: 0.9
+    letterSpacing: "-0.015em"
+  section-title:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.5rem, 5.2vw, 4rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.01em"
+  station-name:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "2.375rem"
+    fontWeight: 700
+    lineHeight: 0.92
+    letterSpacing: "-0.01em"
+  year:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 700
+    lineHeight: 1
+    fontFeature: "'tnum' 1, 'lnum' 1"
+  role:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "1.4375rem"
+    fontWeight: 700
+    lineHeight: 1.1
+  label:
+    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
+    fontSize: "1.0687rem"
+    fontWeight: 700
+    lineHeight: 1.1
+  body:
+    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  proof:
+    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.35
+  code:
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.65
 rounded:
-  sm: 8px
-  pill: 9999px
-
+  sign: "10px"
+  button: "8px"
+  icon: "12px"
+  pill: "9999px"
+  round: "50%"
 spacing:
-  margin: "clamp(20px, 4.5vw, 72px)"
+  gutter: "clamp(1rem, 3.9vw, 3.5rem)"
+  page-max: "1440px"
+  section-top: "clamp(3.5rem, 8vw, 7rem)"
+  touch: "44px"
+  rail: "14px"
+  branch-rail: "10px"
+  stroke: "3px"
+components:
+  terminus-sign:
+    backgroundColor: "{colors.sign}"
+    textColor: "{colors.sign-ink}"
+    rounded: "{rounded.sign}"
+    padding: "10px 18px 10px 10px"
+  platform-sign:
+    backgroundColor: "{colors.plate}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sign}"
+    padding: "12px 14px 14px"
+  button-cta:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.button}"
+    height: "50px"
+    padding: "0 14px"
+  button-cta-hover:
+    backgroundColor: "{colors.career-orange}"
+    textColor: "{colors.ink}"
+  chip:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.button}"
+    height: "44px"
+    padding: "0 14px"
+  chip-solid:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.ground}"
+    rounded: "{rounded.button}"
+    height: "44px"
+  line-roundel:
+    backgroundColor: "{colors.career-orange}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.round}"
+    size: "44px"
+  roundel:
+    backgroundColor: "{colors.career-orange}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.round}"
+    size: "60px"
+  station:
+    backgroundColor: "{colors.station-fill}"
+    rounded: "{rounded.round}"
+    size: "30px"
+  station-current:
+    backgroundColor: "{colors.career-orange}"
+    rounded: "{rounded.round}"
+    size: "38px"
+  tag:
+    backgroundColor: "{colors.career-orange}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "5px 9px 4px"
 ---
 
-# Design system
+# Design System: endersonvizc.dev, «La línea»
 
-This document describes what `src/styles/global.css` and the components in `src/components/` actually implement. If the CSS and this file disagree, the CSS wins: fix this file. It replaces an earlier document of an unrelated "xAI" palette that never matched the site.
+## Overview
 
-## Tokens
+**Creative North Star: "La línea"**
 
-Light is the default. Dark is applied with `data-theme="dark"` on `<html>`, set before first paint by the inline bootstrap in `BaseLayout.astro` from `localStorage.theme`, else from `prefers-color-scheme`, falling back to light. Dark also sets `color-scheme: dark`.
+A senior career read as a transit line. Every role is a station with its proof; every app of his own is a branch that leaves the line toward its store. The ground is bone paper in the day and near-black at night, the ink is a hard near-black (or warm off-white at night), and there is exactly one orange line, the career, that crosses the page. Products are green and blue branch lines; inactive track is grey. Components are signage: a terminus sign names the page, a platform sign holds the one action, stations are white dots with thick ink rings.
 
-| Token | Light | Dark | Purpose |
-| --- | --- | --- | --- |
-| `--ground` | `#f2f1ec` | `#0f0f0d` | Page background |
-| `--ink` | `#0e0e0c` | `#f1efe8` | Primary text, primary button fill |
-| `--ink-2` | `#57564f` | `#a6a49b` | Secondary text |
-| `--ink-3` | `#65645d` | `#8a887f` | Tertiary text (labels, meta) |
-| `--line` | `#d6d4cc` | `#2c2b27` | Hairline borders and rules |
-| `--accent` | `#ff4a1c` | `#ff5a2e` | Brand orange: focus ring, fills, selection, decorative marks |
-| `--accent-text` | `#b8320e` | `= --accent` | Accent for small text |
-| `--accent-large` | `#f84519` | `= --accent` | Accent for large text (>= 24 px) |
-| `--night` | `#0e0e0c` | `#f1efe8` | Background of the inverted "method" band |
-| `--night-ink` | `#f2f1ec` | `#0f0f0d` | Text on the night band |
-| `--night-2` | `#9b998f` | `#57564f` | Secondary text on the night band |
-| `--night-line` | `#2a2a27` | `#d6d4cc` | Rules on the night band |
+The voice is plain, concrete and municipal: names set large in a condensed signage grotesque, years in fixed tabular columns, proof lines in a quiet text face. Density is generous on the first viewport (desktop is one drawn diagram) and orderly below it (lists, tracks, fixed-slot facts). Nothing is decorative that does not help find, compare or act.
 
-WCAG AA adjustments (documented in the CSS comments):
+This world replaced an unseeded incumbent (Geist on cream, pill buttons, hairline rows); the previous system is in git history only.
 
-- `--ink-3` was darkened from `#8a8880` (3.1:1) to `#65645d` in light, and lightened from `#78766e` (4.2:1) to `#8a887f` in dark, to reach 4.5:1 on the ground and on cards.
-- `--accent-text` exists because the brand orange is only 2.7-3:1 on the light ground; `#b8320e` is >= 4.8:1 for small text. In dark the plain accent already passes, so it aliases `--accent`.
-- `--accent-large` is `#f84519`, a hair deeper than the brand orange, to reach 3:1 for text of 24 px and up.
+**Key Characteristics:**
+- One orange line (the career) is the only warm mark; green and blue are branches, grey is inactive track.
+- Signs, not cards: dark terminus plates, white ink-ringed platform plates, ink buttons.
+- Stations (white dot, thick ink ring) mark every list item that belongs to a route; the filled orange station is "you are here".
+- Display type is condensed bold grotesque at large sizes with tabular figures for years.
+- Flat: depth comes from borders, fills and ink rings, never from shadows.
+- Horizontal drawn line at 80rem and up, vertical (reversed, newest first) below.
 
-Derived aliases (used by the Reins guide, code blocks and table of contents): `--canvas` (= `--ground`), `--canvas-soft` (`--ink` 5% over ground), `--canvas-card` (`--ink` 3% over ground), `--canvas-mid` and `--hairline` (= `--line`), `--body` (`--ink` 84% over ground), `--body-mid` (= `--ink-2`), `--primary` (= `--ink`), `--on-primary` (= `--ground`), `--accent-sunset` (= `--accent`), `--accent-sunset-soft` (= `--accent-text`), `--border-btn` and `--border-btn-hover` (`--ink` 25% / 60% transparent). Do not add new hardcoded colors; add a token with a checked contrast ratio.
+## Colors
+
+A bone/ink base with a single orange line and two branch colours. Light is the day map; `html[data-theme="dark"]` is the same map at night. Hex values are normative in the frontmatter.
+
+### Primary
+- **Line Orange** (#ff4a1c): the career line, the current-station fill, line roundels, tags, hover fill of buttons, text selection. Same value day and night. Decorative or large (3.03:1 on bone, 5.6:1 on the night ground): every meaningful mark on it carries an ink ring or ink text.
+- **Signal Orange Text** (#b8320e, day only): the small-text shade of the accent (5.4:1 on bone, 6.0 on the white plate). At night the accent is already AA (5.6:1) so `accent-text` equals Line Orange.
+
+### Secondary
+- **Branch Green** (#0b6e4f day, #3fbf8c night): Clari and Infinity branches (5.6:1 / 8.1:1), the green category line.
+- **Branch Blue** (#1d4e89 day, #6fa3e8 night): Reins and Pear Music branches (7.6:1 / 7.2:1), the info note badge, the Reins roundel. Also the focus ring in the day (#1d4e89) with #8db8ff at night (9.3:1).
+
+### Neutral
+- **Bone** (#f4f3ef) / **Night Ground** (#121211): page ground. Ink on it 16.9:1 / 16.3:1.
+- **Signage Ink** (#121212) / **Night Ink** (#f1efe8): text, rings, borders, buttons.
+- **Ink 2** (#4a4842, #b4b1a7 at night): secondary text, 8.2:1 / 8.7:1.
+- **Ink 3** (#5f5d56, #9a978d at night): tertiary stack and tool lines, 5.9:1 / 6.4:1.
+- **Hairline** (#d6d4cc, #2c2b27): quiet dividers in the Reins guide.
+- **Grey Track** (#8f8c84, #6b6962 at night): inactive line, nav connectors, spur and the dashed 404 track; 3.0:1 / 3.4:1 as graphics.
+- **Plate** (#ffffff day, #1c1c1a night): platform signs, notes, code blocks, caption signs. Plate mute (#4a4842 / #b4b1a7) is 9.1:1 / 8.0:1 on it.
+- **Sign** (#121212 day, #f1efe8 night): the terminus plate inverts with the theme.
+- **Station Fill** (#ffffff day, #121211 night).
+
+### Named Rules
+**The One Line Rule.** Orange is the career line and its "you are here" marks. It is not a general highlight: no orange body text, no orange links, no orange section decoration outside the line, a station, a roundel, a tag or a hover fill.
+
+**The AA Shade Rule.** Orange as small text uses `accent-text` (#b8320e in the day). Raw orange (#ff4a1c) is for fills, the rail and large text only (the 34px "EV." period). Ink on orange is 5.6:1 and is the only text pairing allowed on an orange fill.
+
+**The Branch Colour Rule.** Green and blue belong to products and categories, never to chrome. Grey track means inactive or not yet a line.
 
 ## Typography
 
-- Geist (sans) and Geist Mono (code, labels) are self-hosted through the Astro Fonts API (`astro.config.ts`: fontsource provider, latin subset, `display: swap`, metric fallbacks). CSS variables `--font-geist` and `--font-geist-mono` feed `--font-sans` and `--font-mono`. No third-party font requests.
-- Weights in use: 400, 500, 550, 600, 650, 700, 750, 800, 850 (Geist is a variable font; Geist Mono 400-500). Headings lean heavy.
-- Display scale is fluid: hero name `clamp(56px, 20.5vw, 360px)`, weight 850, letter-spacing -0.065em; hero statement `clamp(28px, 3.3vw, 52px)`, weight 650, -0.035em; section titles `clamp(44px, 7vw, 112px)`, weight 800, line-height 0.92. Body is 16px / 1.5.
-- Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`.
+**Display Font:** Barlow Condensed 700 (fallback Arial Narrow, sans-serif), self-hosted through the Astro Fonts API.
+**Body Font:** Barlow 400 (fallback ui-sans-serif, system-ui, sans-serif), self-hosted.
+**Mono:** the system monospace stack, only for code in the Reins guide; nothing downloaded.
 
-## Spacing, shape, motion tokens
+**Character:** transit signage. The condensed bold grotesque sets names, years, buttons and labels; the matching text face carries sentences. Barlow was drawn from the same signage tradition so the pair reads as one system. Only two files ship: weight 700 and 400.
 
-- `--margin: clamp(20px, 4.5vw, 72px)` is the horizontal page gutter (nav, sections, footer). Home sections are separated by `clamp(96px, 14vh, 168px)`.
-- Radii: `--radius-sm: 8px` (cards, skip link), `--radius-pill: 9999px` (buttons, language switch, nav logo); a few components use 4px, 26px, 38px or 50%.
-- Easing: `--ease: cubic-bezier(0.25, 0.46, 0.45, 0.94)`, `--spring: cubic-bezier(0.2, 0.8, 0.2, 1)`. Theme changes transition `background` and `color` over 0.35s.
-- Focus: `:focus-visible` is a 2px `--accent` outline with 3px offset. Selection is `--accent` at 35%. Small controls such as the language buttons keep a 24px minimum box (WCAG 2.2 target size).
+### Hierarchy
+- **Terminus h1** (700, clamp(2.5rem, 12.8vw, 3.5rem) mobile, up to 6rem on the desktop line, line-height 0.9, -0.015em): the person or page name on the dark sign. Projects and About h1 use clamp(3rem, 9vw, 5.5rem); the Reins title clamp(2.75rem, 11vw, 4.5rem).
+- **Section title** (700, clamp(2.5rem, 5.2vw, 4rem), 1, -0.01em): max 20ch, under a 3px ink rule. Page sub-sections use clamp(2rem, 4.4vw, 3rem).
+- **Station name** (700, 2.375rem vertical, fit to column on the horizontal line, 0.92): role names, product names (clamp(2.5rem, 4.4vw, 3.5rem) on branches).
+- **Year** (700, 1.625rem, tabular and lining figures): fixed columns.
+- **Role / lede role** (700, 1.4375rem, 1.1) and **label** (700, ~1.07rem, 1.1): buttons, chips, statuses, stacks.
+- **Body** (400, 1rem, 1.45): lede and descriptions use ink-2, max 62ch; Reins prose is capped near 70ch.
+- **Proof** (400, 0.9375rem, 1.35): station proof lines, ink-2, 40ch.
+- **Code** (mono, 0.875rem, 1.65).
+
+### Named Rules
+**The Names Are Signs Rule.** Display type is bold condensed, tight (-0.01em to -0.015em), and set large. It is never tracked out and never set in capitals; there are no eyebrow or kicker labels.
+
+**The Tabular Years Rule.** Years and counts use `tnum` and `lnum` in fixed columns so the line reads as a timetable.
+
+**The Floor Rule.** Text never shrinks below its rem floor when the desktop diagram scales (`max(1rem, 17u)` and the like). Readability wins over fidelity to the drawn grid.
+
+## Layout
+
+A content column of at most 1440px with a fluid gutter `clamp(1rem, 3.9vw, 3.5rem)`. Sections open with `clamp(3.5rem, 8vw, 7rem)` of air and a 3px ink rule over the title.
+
+**Breakpoints** (from the CSS): 47.5rem (nav collapses to the menu button; tools spur turns three-up), 40rem (screenshots four-up), 56.25rem (method steps horizontal), 60rem (projects stop facts in columns), 64rem (Reins guide gets a sticky 16rem table-of-contents column beside a 50rem body), 68.75rem (branch two-column), **80rem (the home line becomes horizontal)**.
+
+- **Horizontal line (>= 80rem):** the first viewport is a 1440 x 712 design grid scaled with the viewport (`--u` = min(100cqw, 1440px) / 1440). The orange rail (14u thick, min 10px) crosses the full width at 341u; seven stations sit in 190u columns starting at 56u; the platform sign anchors to the right gutter above the 2025 station with a 6px connector stub to its dot; four SVG branch paths drop to app icons at 636u.
+- **Vertical line (< 80rem):** one column of stations, reversed (newest, Siigo, first) by `column-reverse`, the orange 14px track at left; the DOM is always the chronological ordered list.
+- Below the first viewport: stacked sections with tracks on the left (3.5rem indent) that turn horizontal on wide screens (spur list, method steps).
+- Targets are 44px minimum (2.75rem) everywhere; layouts work at 320px and 200% zoom.
+
+## Elevation & Depth
+
+Flat. There are no drop shadows. Depth is the sign's border or fill, the ink ring of a station, and the stacking of the line behind the stage. Two non-shadow exceptions use a zero-blur `box-shadow` as a ring: a 4px orange ring around the About photo and a 1px 14% ink hairline around store screenshots. They are rings, not depth.
+
+### Named Rules
+**The Flat Signage Rule.** Bordered signs (platform signs, notes, code blocks, chips) never carry a shadow. A sign is either a solid fill (terminus) or a 3px ink border on a plate.
+
+## Shapes
+
+Signage geometry: 10px corners for signs and plates, 8px for buttons, chips, tabs and code blocks, 12 to 16px for app icons (always on a white tile with a 3 to 4px line-colour outline), 50% for stations, roundels and line buttons, 9999px only for the tag. Strokes are heavy and consistent: **3px** ink borders on chips, roundels, platform signs and notes; **4px** station rings on the nav, **6px** on the main stations, 5px on small ones; the line itself is 14px (career rail), 10px (branch), 8px to 10px (spur, method), 4px (nav connector, TOC track). Tracks are square-ended; the siding ends in a buffer stop (a 14px ink bar).
 
 ## Components
 
-- App shell: `.app` column (nav, `main#main`, footer), skip link first in the tab order, `frame="page"` (portfolio) or `frame="container"` (docs).
-- Nav (`.nav`): sticky, `--ground` at 82% with 14px backdrop blur; pill logo, menu links, language switch (real links to the counterpart page), theme toggle, mobile toggle that opens a menu and closes on Escape.
-- Buttons (`.btn`): pill; primary (`.btn--ink`/`.btn_primary`) is `--ink` on `--ground` and turns `--accent` with white text on hover; secondary (`.btn--line`/`.btn_secondary`) is outlined and fills with `--ink` on hover.
-- Hero (`.hero`): oversized name, a statement with an emphasized word, actions, and an aside. The pixel-art app-factory (`PixelHero.astro` plus a vanilla TS controller in `src/components/pixel-hero/`) draws a canvas scene (agents, items, timeline) with a pause control; with reduced motion it renders one still frame and hides the control. It reserves its box so it causes no layout shift, and the LCP element stays the `h1`.
-- Flow diagram (`.flow`, `.product-node`): an SVG flow with a running ring and a pulse; hover highlights nodes; vertical variant on small screens.
-- Development loop (`.loop__grid`): orbit animation, counters, and a test-suite list whose rows tick one by one when scrolled into view (all rows shown passed with reduced motion).
-- Products (`.products`, `.product`): numbered rows with name, description, meta, icon, store links and screenshots strip.
-- Tools (`.tools`) and Method (night band): `.steps` is a four-column grid on `--night`, with two opposing `.marquee` tracks of words (animation `slide`).
-- Experience, About (`.about`, sidebar card, timeline `.timeline__item`) and Contact (`.contact__big`) sections; `.page-head` and project rows for the Projects page; profile photo from `src/assets/img/profile.webp`.
-- Docs (Reins guide, `.docs__*`): container layout with a table of contents (`.toc`), code blocks (`.code-block` with label, copy button and prompt/line styling, Prism tokens because Shiki would emit inline styles), notes, doc and external links, network-mode tabs driven by `?network=`.
-- Footer.
+### Terminus sign
+Dark plate (#121212 day, inverts to #f1efe8 at night), 10px radius, padding 10px 18px 10px 10px. Holds a 60px orange roundel (92u on the desktop line) carrying "EV" and the h1. Names every page head: home, projects, About (with the photo as the round badge), Reins (blue roundel), 404 ("out of service", both languages as one pair over a bordered plate).
 
-## Motion
+### Platform sign ("Estás aquí")
+White plate (#1c1c1a at night), 3px ink border, 10px radius, padding 12px 14px 14px, with a 6px ink stub down to its station. Holds the current role, a pill tag, and the primary action (LinkedIn). The contact plate at the end of the home page and the About contact are the same sign.
 
-- Everything animated respects `prefers-reduced-motion`: under `reduce`, smooth scrolling is off, the flow ring/pulse, marquee tracks and suite ticker stop, and all transitions are removed (`* { transition: none !important }`).
-- Page transitions use cross-document View Transitions only under `prefers-reduced-motion: no-preference`: `@view-transition { navigation: auto }`, old root fades out in 0.18s (`page-out`), new root fades in over 0.25s while moving up 12px (`page-in`). This replaced the former framer-motion route fade.
-- Decorative motion needs a purpose; no autoplaying motion without a way to stop it (pixel hero pause).
+### Stations
+White (night-ground) dot with a 6px ink ring, 30px; the current one is 38px and filled orange. Nav stations are 16px with a 4px ring, joined by 34 x 4px grey track; `aria-current="page"` fills the dot orange. Hover underlines the label with a 3px orange rule.
 
-## Tailwind v4 mapping
+### Rails and branches
+Career rail: 14px orange. Branch: 10px in the branch colour (`--c`), ending in the product icon with a 4px outline. Spur: 8px grey. Method track: 10px ink. Projects stops: 10px line-colour track left of a station, facts in fixed columns.
 
-`global.css` imports only `tailwindcss/theme.css` (layer `theme`) and `tailwindcss/utilities.css` (layer `utilities`), without Tailwind's preflight, because the hand-written reset and component CSS stay unlayered and win over utilities. `@theme inline` clears the default palette (`--color-*: initial`) and maps: `ground`, `ink`, `ink-2`, `ink-3`, `line`, `accent`, `night`, `night-ink` to the matching CSS variables (so `bg-ground`, `text-ink`, `text-accent`, `border-line` follow the active theme), plus `font-sans` and `font-mono` to the Geist variables. Use utilities for new code; do not use them to override component styles.
+### Route-dot nav
+Display type 1.3125rem, stations joined by track; collapses below 47.5rem to a 44px ring menu button over a full-width list with a 3px ink bottom border (the stations stack with 4 x 10px connectors).
 
-## Responsive
+### Line roundels
+44px circles with a 3px ink border: language (ES/EN, active fills orange with ink text) and theme toggle; hover inverts to ink.
 
-Breakpoints in the CSS: 1000px and 700px for the main layout, 900px and 600px for the docs page. Layouts must work from 320px and at 200% zoom with no horizontal overflow (checked by the e2e suite at 360, 768 and 1280).
+### Buttons: signs
+`.cta`: ink fill, ground text, 8px radius, 50px high (56px on the contact plate), display 1.21rem, arrow icon that nudges 4px on hover; hover fills orange with ink text. `.chip`: 44px, transparent with a 3px ink border; `.chip--solid` ink fill; hover on either inverts or fills orange. Reins tabs and the pixel toggle follow the same recipe.
+
+### Plates, tags and notes
+Plate: 3px border, 10px radius, white fill. Tag: orange pill, ink text, display 0.93rem. Notes: plate with a 1.75rem blue "i" badge or an orange "!" badge.
+
+### Code sign
+2px ink border, 8px radius, plate fill; an ink caption bar (display 1rem, normal case, no tracking) and a 2.75rem copy gutter with a 2px ink divider that fills orange on hover. Prompt glyphs use `accent-text`.
+
+### Route TOC
+Reins sticky list: 4px grey track, 20px stations with 3px rings, the current one filled orange with bold ink text; mobile folds under a sign-style summary.
+
+### Depot ("Taller")
+The pixel-art app factory, kept as the line's depot: a spur of the career rail arrives from the page edge to a 38px orange station beside the section title; the scene stands on a 14px orange siding that ends in a buffer stop. A caption plate with a live station (orange when running) and a 44px pause toggle sits under it. The scene itself is untouched pixel art.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use the display face at weight 700 for every name, year, button and label; Barlow 400 for sentences.
+- **Do** mark every route-like list with stations: white dot, thick ink ring, the track in a line colour.
+- **Do** carry meaning on orange with ink text or an ink ring, and use `accent-text` (#b8320e) for any small orange text in the day.
+- **Do** keep the DOM chronological; reverse visually with CSS on the vertical line.
+- **Do** keep 44px targets, the 3px focus ring (`--focus`, 3px offset) and the skip link.
+- **Do** read every colour through the tokens in `global.css`; the only literals are the fixed inks (#121212 on orange) and white icon tiles.
+- **Do** pause the depot when it is off screen, the tab is hidden, the user pauses it, or reduced motion is on.
+
+### Don't:
+- **Don't** add side stripes (a coloured border-left/right on a card or callout) to signal state; use a station, a badge or a full border.
+- **Don't** use tracked-out capitals, eyebrow or kicker labels; labels are normal case with no wide tracking.
+- **Don't** put shadows on bordered signage; the world is flat.
+- **Don't** use orange for body text, links or section decoration; the line colour is the career.
+- **Don't** use small orange text on bone in the day (3.03:1); it fails. Use the darker AA shade.
+- **Don't** set display type under its rem floor on the scaled desktop line.
+- **Don't** add infinite decorative motion, gradients, glassmorphism or emoji as icons.
+- **Don't** introduce a third typeface or a third weight, or hardcode a colour that bypasses a token.
+
+## Accessibility and Motion
+
+- **Contrast** (WCAG, recorded in the CSS comments): ink on bone 16.9, ink-2 8.2, ink-3 5.9, accent-text 5.4, ink on orange 5.6, white on ink 18.7, blue 7.6, green 5.6, focus 7.6, track 3.0 (graphics). Night: ink 16.3, ink-2 8.7 (7.9 on the sign), ink-3 6.4, orange 5.6, focus 9.3, green 8.1, blue 7.2, track 3.4.
+- **Focus:** 3px solid `--focus` ring, 3px offset, on every interactive element; on the end sign the ring is orange.
+- **Reduced motion:** transitions are disabled globally; the line's draw-in animations and the cross-document fade only run under `prefers-reduced-motion: no-preference`; the pixel depot freezes on a still frame.
+- **Motion that exists:** one orchestrated moment on the home line (the rail draws in 0.9s, the four branches follow staggered from 0.7s at 0.12s steps; vertical track draws down below 80rem), button and chip colour transitions 0.2 to 0.25s, a 4px arrow nudge, menu-bar rotation, a page fade (0.18s out, 0.25s in with a 12px rise), easing `cubic-bezier(0.16, 1, 0.3, 1)` (out) and `cubic-bezier(0.25, 0.46, 0.45, 0.94)` (page fade). No loop runs outside the depot.
+- **Depot pause:** a toggle (`aria-pressed`) pauses the scene; it also stops off screen and in a hidden tab.
+- **Themes:** the light/dark toggle sets `data-theme` before paint; both have documented ratios and the same structure.

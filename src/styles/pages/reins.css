@@ -455,9 +455,11 @@
 }
 
 .guide-tabs__panel {
+  /* The selected tab marks the active network; the panel hangs from the tab bar's rule
+     (no side stripe, per DESIGN.md). */
   margin-top: 0.5rem;
-  padding-left: 1.25rem;
-  border-left: 4px solid var(--accent);
+  padding-top: 1rem;
+  border-top: 3px solid var(--ink);
 }
 
 .guide-tabs__panel[hidden] {
