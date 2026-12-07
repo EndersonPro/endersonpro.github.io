@@ -217,6 +217,32 @@ describe("seo-check: site rules", () => {
     assert.ok(has(check(files), "error:forbidden-urls:index.html"));
   });
 
+  test("forbidden urls: loopback addresses in documentation text are allowed, as URLs they are errors", () => {
+    const docs = goodDist();
+    docs["index.html"] = page({
+      path: "/",
+      alternates: [
+        ["es", `${SITE}/`],
+        ["en", `${SITE}/en/`],
+        ["x-default", `${SITE}/`],
+      ],
+      body: "<p>Run <code>reins-gateway --addr 127.0.0.1:24543</code> then <code>curl -s http://127.0.0.1:24543/health</code> on localhost.</p>",
+    });
+    assert.equal(has(check(docs), "error:forbidden-urls:index.html"), false);
+
+    const linked = goodDist();
+    linked["index.html"] = page({
+      path: "/",
+      alternates: [
+        ["es", `${SITE}/`],
+        ["en", `${SITE}/en/`],
+        ["x-default", `${SITE}/`],
+      ],
+      body: '<a href="http://127.0.0.1:4321/">preview</a>',
+    });
+    assert.ok(has(check(linked), "error:forbidden-urls:index.html"));
+  });
+
   test("forbidden urls: legacy pages are reported as warnings, never errors", () => {
     const files = goodDist();
     files["apps/cf/delete-account.html"] =

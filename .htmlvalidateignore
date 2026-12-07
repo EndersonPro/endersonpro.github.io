@@ -1,0 +1,7 @@
+# Store-linked legacy pages are copied byte-identical from public/ (see
+# tests/fixtures/legacy-files.json) and must not change, so they are not validated.
+dist/privacy/
+dist/support/
+dist/terms/
+dist/child-safety/
+dist/apps/

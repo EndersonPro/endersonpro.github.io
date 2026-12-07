@@ -185,7 +185,21 @@ export const noindex: Check = (ctx) => {
 };
 
 const TEXT_EXT = /\.(html|xml|txt|json|webmanifest|js|mjs|css|svg|map)$/i;
-const FORBIDDEN = /(localhost|127\.0\.0\.1|0\.0\.0\.0|\.workers\.dev|\.pages\.dev|\.github\.io)/i;
+/**
+ * Preview hostnames are forbidden anywhere. Loopback hosts only where they would be followed
+ * or published as a URL (href/src/content/action attributes, sitemap <loc>, JSON-LD url/@id):
+ * the Reins guide legitimately documents commands such as `curl http://127.0.0.1:24543/health`.
+ */
+const LOOPBACK = String.raw`https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)\b`;
+const FORBIDDEN = new RegExp(
+  [
+    String.raw`\.workers\.dev|\.pages\.dev|\.github\.io`,
+    String.raw`(?:href|src|content|action)=["']?${LOOPBACK}`,
+    String.raw`<loc>\s*${LOOPBACK}`,
+    String.raw`"(?:url|@id|item|sameAs)"\s*:\s*"${LOOPBACK}`,
+  ].join("|"),
+  "i",
+);
 
 /** Rule 12: no dev or preview hostnames anywhere in text output. */
 export const forbiddenUrls: Check = (ctx) => {
