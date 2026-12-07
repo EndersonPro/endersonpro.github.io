@@ -1,0 +1,92 @@
+---
+import { Font } from "astro:assets";
+import Footer from "../components/footer/Footer.astro";
+import Nav from "../components/nav/Nav.astro";
+import { createT, type Locale, localeTags } from "../i18n";
+import JsonLd from "../lib/seo/JsonLd.astro";
+import Seo, { type OgImage } from "../lib/seo/Seo.astro";
+import "../styles/global.css";
+
+interface Props {
+  locale: Locale;
+  /** Unlocalized path of this page, e.g. `/reins/`. */
+  path: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImage?: OgImage;
+  ogType?: "website" | "profile" | "article";
+  jsonLd?: object | object[];
+  /** Wrapper class of the main content (`page` for portfolio pages, `container` for docs). */
+  frame?: "page" | "container";
+  /** Hide the site chrome (nav/footer), used by the OG image page. */
+  bare?: boolean;
+}
+
+const {
+  locale,
+  path,
+  title,
+  description,
+  noindex,
+  ogImage,
+  ogType,
+  jsonLd,
+  frame = "page",
+  bare = false,
+} = Astro.props;
+const t = createT(locale);
+---
+
+<!doctype html>
+<html lang={localeTags[locale].lang}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script is:inline>
+    // Apply the stored or system theme before first paint (light is the default).
+    try {
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+    </script>
+    <title>{title}</title>
+    <Seo
+      title={title}
+      description={description}
+      locale={locale}
+      path={path}
+      noindex={noindex}
+      ogImage={ogImage}
+      ogType={ogType}
+    />
+    {jsonLd && <JsonLd data={jsonLd} />}
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <meta name="theme-color" content="#f2f1ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f0f0d" media="(prefers-color-scheme: dark)">
+    <meta name="color-scheme" content="light dark">
+  </head>
+  <body>
+    {bare ? (
+      <slot />
+    ) : (
+      <div class="app">
+        <a class="skip-link" href="#main">
+          {t("skip_to_content")}
+        </a>
+        <Nav locale={locale} path={path} />
+        <main id="main" class="app__main" tabindex="-1">
+          <div class={frame}>
+            <slot />
+          </div>
+        </main>
+        <Footer locale={locale} />
+      </div>
+    )}
+  </body>
+</html>

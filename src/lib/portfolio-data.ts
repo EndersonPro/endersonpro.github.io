@@ -1,3 +1,4 @@
+import type { ImageMetadata } from "astro";
 import clariIcon from "../assets/img/apps/clari.webp";
 import infinityIcon from "../assets/img/apps/infinity.webp";
 import pearMusicIcon from "../assets/img/apps/pear-music.png";
@@ -30,149 +31,160 @@ import reinsChatEs from "../assets/img/reins/es/agent-chat.webp";
 import reinsHostsEs from "../assets/img/reins/es/hosts.webp";
 import reinsInboxEs from "../assets/img/reins/es/inbox.webp";
 import reinsUsageEs from "../assets/img/reins/es/usage.webp";
-import { m } from "../paraglide/messages.js";
-import type { Locale } from "../paraglide/runtime.js";
+import type { Locale, MessageKey } from "../i18n";
 import { REINS_APP_STORE_URL } from "./reins-links";
 
 export const GITHUB_URL = "https://github.com/EndersonPro";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/endersonvizcaino/";
 
 export type Product = {
-	name: string;
-	icon: string;
-	desc: () => string;
-	status: () => string;
-	/** Short label used inside the flow diagram. */
-	nodeStatus: () => string;
-	live: boolean;
-	stack: Array<string>;
-	/** External store URL. */
-	href?: string;
-	/** Internal route; used instead of `href` when set. */
-	to?: string;
-	linkLabel?: () => string;
-	/** Second store listing, shown next to the primary link. */
-	altLink?: { href: string; label: () => string };
-	shots?: {
-		width: number;
-		height: number;
-		images: Array<{ src: string | Record<Locale, string>; alt: () => string }>;
-	};
+  name: string;
+  icon: ImageMetadata;
+  desc: MessageKey;
+  status: MessageKey;
+  /** Short label used inside the flow diagram (not translated). */
+  nodeStatus: string;
+  live: boolean;
+  stack: Array<string>;
+  /** External store URL. */
+  href?: string;
+  /** Internal route; used instead of `href` when set. */
+  to?: string;
+  linkLabel?: MessageKey;
+  /** Second store listing, shown next to the primary link. */
+  altLink?: { href: string; label: MessageKey };
+  shots?: {
+    width: number;
+    height: number;
+    images: Array<{ src: ImageMetadata | Record<Locale, ImageMetadata>; alt: MessageKey }>;
+  };
 };
 
 export const products: Array<Product> = [
-	{
-		name: "Clari",
-		icon: clariIcon,
-		desc: m.product_clari_desc,
-		status: m.product_clari_status,
-		nodeStatus: () => "App Store",
-		live: true,
-		stack: ["Flutter", "Firebase"],
-		href: "https://apps.apple.com/app/id6826743525",
-		linkLabel: m.product_app_store_link,
-		shots: {
-			width: 640,
-			height: 1385,
-			images: [
-				{ src: { en: clariAddEn, es: clariAddEs }, alt: m.product_clari_shot_add_alt },
-				{ src: { en: clariSplitEn, es: clariSplitEs }, alt: m.product_clari_shot_split_alt },
-				{ src: { en: clariGroupsEn, es: clariGroupsEs }, alt: m.product_clari_shot_groups_alt },
-				{ src: { en: clariBalancesEn, es: clariBalancesEs }, alt: m.product_clari_shot_balances_alt },
-			],
-		},
-	},
-	{
-		name: "Reins",
-		icon: reinsIcon,
-		desc: m.product_reins_desc,
-		status: m.product_reins_status,
-		nodeStatus: () => "App Store",
-		live: true,
-		stack: ["Flutter", "Go"],
-		href: REINS_APP_STORE_URL,
-		linkLabel: m.product_app_store_link,
-		shots: {
-			width: 640,
-			height: 1385,
-			images: [
-				{ src: { en: reinsHostsEn, es: reinsHostsEs }, alt: m.product_shot_hosts_alt },
-				{ src: { en: reinsChatEn, es: reinsChatEs }, alt: m.product_shot_chat_alt },
-				{ src: { en: reinsUsageEn, es: reinsUsageEs }, alt: m.product_shot_usage_alt },
-				{ src: { en: reinsInboxEn, es: reinsInboxEs }, alt: m.product_shot_inbox_alt },
-			],
-		},
-	},
-	{
-		name: "Infinity",
-		icon: infinityIcon,
-		desc: m.product_infinity_desc,
-		status: m.product_infinity_status,
-		nodeStatus: () => "iOS · Play",
-		live: true,
-		stack: ["Flutter", "Rust", "Firebase"],
-		href: "https://apps.apple.com/app/id6802155816",
-		linkLabel: m.product_app_store_link,
-		altLink: {
-			href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.infinity",
-			label: m.product_google_play_link,
-		},
-		shots: {
-			width: 640,
-			height: 1392,
-			images: [
-				{ src: { en: infinityAudioEn, es: infinityAudioEs }, alt: m.product_infinity_shot_audio_alt },
-				{ src: { en: infinityTrimEn, es: infinityTrimEs }, alt: m.product_infinity_shot_trim_alt },
-				{ src: { en: infinityQualityEn, es: infinityQualityEs }, alt: m.product_infinity_shot_quality_alt },
-				{ src: { en: infinityFilesEn, es: infinityFilesEs }, alt: m.product_infinity_shot_files_alt },
-			],
-		},
-	},
-	{
-		name: "Pear Music",
-		icon: pearMusicIcon,
-		desc: m.product_pear_desc,
-		status: m.product_pear_status,
-		nodeStatus: () => "Google Play",
-		live: true,
-		stack: ["Flutter", "Rust", "Shorebird"],
-		href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.pearmusic",
-		linkLabel: m.product_google_play_link,
-		shots: {
-			width: 360,
-			height: 640,
-			images: [
-				{ src: { en: pearLibraryEn, es: pearLibraryEs }, alt: m.product_pear_shot_library_alt },
-				{ src: { en: pearLyricsEn, es: pearLyricsEs }, alt: m.product_pear_shot_lyrics_alt },
-			],
-		},
-	},
+  {
+    name: "Clari",
+    icon: clariIcon,
+    desc: "product_clari_desc",
+    status: "product_clari_status",
+    nodeStatus: "App Store",
+    live: true,
+    stack: ["Flutter", "Firebase"],
+    href: "https://apps.apple.com/app/id6826743525",
+    linkLabel: "product_app_store_link",
+    shots: {
+      width: 640,
+      height: 1385,
+      images: [
+        { src: { en: clariAddEn, es: clariAddEs }, alt: "product_clari_shot_add_alt" },
+        { src: { en: clariSplitEn, es: clariSplitEs }, alt: "product_clari_shot_split_alt" },
+        { src: { en: clariGroupsEn, es: clariGroupsEs }, alt: "product_clari_shot_groups_alt" },
+        {
+          src: { en: clariBalancesEn, es: clariBalancesEs },
+          alt: "product_clari_shot_balances_alt",
+        },
+      ],
+    },
+  },
+  {
+    name: "Reins",
+    icon: reinsIcon,
+    desc: "product_reins_desc",
+    status: "product_reins_status",
+    nodeStatus: "App Store",
+    live: true,
+    stack: ["Flutter", "Go"],
+    href: REINS_APP_STORE_URL,
+    linkLabel: "product_app_store_link",
+    shots: {
+      width: 640,
+      height: 1385,
+      images: [
+        { src: { en: reinsHostsEn, es: reinsHostsEs }, alt: "product_shot_hosts_alt" },
+        { src: { en: reinsChatEn, es: reinsChatEs }, alt: "product_shot_chat_alt" },
+        { src: { en: reinsUsageEn, es: reinsUsageEs }, alt: "product_shot_usage_alt" },
+        { src: { en: reinsInboxEn, es: reinsInboxEs }, alt: "product_shot_inbox_alt" },
+      ],
+    },
+  },
+  {
+    name: "Infinity",
+    icon: infinityIcon,
+    desc: "product_infinity_desc",
+    status: "product_infinity_status",
+    nodeStatus: "iOS · Play",
+    live: true,
+    stack: ["Flutter", "Rust", "Firebase"],
+    href: "https://apps.apple.com/app/id6802155816",
+    linkLabel: "product_app_store_link",
+    altLink: {
+      href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.infinity",
+      label: "product_google_play_link",
+    },
+    shots: {
+      width: 640,
+      height: 1392,
+      images: [
+        {
+          src: { en: infinityAudioEn, es: infinityAudioEs },
+          alt: "product_infinity_shot_audio_alt",
+        },
+        { src: { en: infinityTrimEn, es: infinityTrimEs }, alt: "product_infinity_shot_trim_alt" },
+        {
+          src: { en: infinityQualityEn, es: infinityQualityEs },
+          alt: "product_infinity_shot_quality_alt",
+        },
+        {
+          src: { en: infinityFilesEn, es: infinityFilesEs },
+          alt: "product_infinity_shot_files_alt",
+        },
+      ],
+    },
+  },
+  {
+    name: "Pear Music",
+    icon: pearMusicIcon,
+    desc: "product_pear_desc",
+    status: "product_pear_status",
+    nodeStatus: "Google Play",
+    live: true,
+    stack: ["Flutter", "Rust", "Shorebird"],
+    href: "https://play.google.com/store/apps/details?id=dev.endersonvizc.pearmusic",
+    linkLabel: "product_google_play_link",
+    shots: {
+      width: 360,
+      height: 640,
+      images: [
+        { src: { en: pearLibraryEn, es: pearLibraryEs }, alt: "product_pear_shot_library_alt" },
+        { src: { en: pearLyricsEn, es: pearLyricsEs }, alt: "product_pear_shot_lyrics_alt" },
+      ],
+    },
+  },
 ];
 
 export type Tool = {
-	name: string;
-	desc: () => string;
-	stack: string;
-	href: string;
+  name: string;
+  desc: MessageKey;
+  stack: string;
+  href: string;
 };
 
 export const tools: Array<Tool> = [
-	{
-		name: "perfscope",
-		desc: m.tool_perfscope_desc,
-		stack: "Dart · pub.dev",
-		href: "https://github.com/EndersonPro/perfscope",
-	},
-	{
-		name: "flutree",
-		desc: m.tool_flutree_desc,
-		stack: "Go · MCP",
-		href: "https://github.com/EndersonPro/flutree",
-	},
-	{
-		name: "codex-imagegen-cli",
-		desc: m.tool_imagegen_desc,
-		stack: "Python",
-		href: GITHUB_URL,
-	},
+  {
+    name: "perfscope",
+    desc: "tool_perfscope_desc",
+    stack: "Dart · pub.dev",
+    href: "https://github.com/EndersonPro/perfscope",
+  },
+  {
+    name: "flutree",
+    desc: "tool_flutree_desc",
+    stack: "Go · MCP",
+    href: "https://github.com/EndersonPro/flutree",
+  },
+  {
+    name: "codex-imagegen-cli",
+    desc: "tool_imagegen_desc",
+    stack: "Python",
+    href: GITHUB_URL,
+  },
 ];

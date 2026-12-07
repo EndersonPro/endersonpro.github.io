@@ -1,0 +1,304 @@
+/**
+ * Site-wide end-to-end checks, adapted from product-sites packages/testing/src/suite.ts
+ * @ be352828. Differences: no response-header test (GitHub Pages cannot set headers), the
+ * store-linked legacy pages are exempt from per-page checks (they are byte-identical copies,
+ * covered by tests/dist/url-compat.test.ts), and the theme is driven by `data-theme`.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { LinkChecker } from "linkinator";
+
+const SITE_URL = "https://endersonvizc.dev";
+const DIST = resolve(import.meta.dirname, "../../dist");
+/** axe tags: WCAG 2.0/2.1/2.2 A and AA. `wcag22aa` enables `target-size` (2.5.8). */
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const VIEWPORTS = [
+  { width: 360, height: 780 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+] as const;
+const LEGACY = /^\/(privacy|support|terms|child-safety|apps)\//;
+
+/** Every built Astro page as a URL path (404 and legacy pages are tested separately). */
+const discoverPages = () => {
+  const paths: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (entry === "index.html") {
+        const file = relative(DIST, full).split(sep).join("/");
+        paths.push(`/${file.replace(/index\.html$/, "")}`);
+      }
+    }
+  };
+  walk(DIST);
+  return paths.filter((path) => !LEGACY.test(path)).sort();
+};
+
+const pages = discoverPages();
+
+/** Collects console errors, uncaught exceptions and failed or 4xx/5xx requests. */
+const watchErrors = (page: Page) => {
+  const problems: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error") problems.push(`console.error: ${m.text()}`);
+  });
+  page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
+  page.on("requestfailed", (r) => problems.push(`failed: ${r.url()} ${r.failure()?.errorText}`));
+  page.on("response", (r) => {
+    if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  return () => problems;
+};
+
+const slug = (path: string) =>
+  path === "/" ? "home" : path.replace(/^\/|\/$/g, "").replaceAll("/", "-");
+
+test.describe("pages", () => {
+  for (const path of pages) {
+    test.describe(path, () => {
+      test("renders with 200, no errors and no third-party requests", async ({ page }) => {
+        const problems = watchErrors(page);
+        const foreign: string[] = [];
+        page.on("request", (r) => {
+          if (!r.url().startsWith("http://127.0.0.1") && !r.url().startsWith("data:"))
+            foreign.push(r.url());
+        });
+        const response = await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        expect(response?.status()).toBe(200);
+        expect(problems()).toEqual([]);
+        expect(foreign).toEqual([]);
+      });
+
+      test("has title, description, one h1, canonical, hreflang and JSON-LD", async ({ page }) => {
+        await page.goto(path);
+        await expect(page).toHaveTitle(/\S/);
+        await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /\S/);
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          "href",
+          `${SITE_URL}${path}`,
+        );
+        await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+          "content",
+          /^https:\/\/endersonvizc\.dev\/og\/(es|en)\.png$/,
+        );
+        const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+        expect(blocks.length, "JSON-LD blocks").toBeGreaterThan(0);
+        for (const block of blocks) expect(() => JSON.parse(block)).not.toThrow();
+      });
+
+      for (const vp of VIEWPORTS) {
+        test(`fits ${vp.width}px without horizontal overflow`, async ({ page }, testInfo) => {
+          await page.setViewportSize(vp);
+          await page.goto(path);
+          await page.waitForLoadState("networkidle");
+          await testInfo.attach(`${slug(path)}-${vp.width}.png`, {
+            body: await page.screenshot({ fullPage: true }),
+            contentType: "image/png",
+          });
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          expect(overflow, "horizontal overflow in px").toBeLessThanOrEqual(0);
+        });
+      }
+
+      for (const vp of [VIEWPORTS[0], VIEWPORTS[2]]) {
+        for (const scheme of ["light", "dark"] as const) {
+          test(`passes axe WCAG 2.2 AA at ${vp.width}px (${scheme})`, async ({
+            page,
+          }, testInfo) => {
+            await page.setViewportSize(vp);
+            await page.emulateMedia({ colorScheme: scheme });
+            await page.goto(path);
+            await page.waitForLoadState("networkidle");
+            await expect(page.locator("html")).toHaveAttribute("data-theme", scheme);
+            const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+            const evaluated = [
+              ...results.passes,
+              ...results.violations,
+              ...results.incomplete,
+              ...results.inapplicable,
+            ].map((r) => r.id);
+            expect(evaluated, "target-size (WCAG 2.5.8) must be evaluated").toContain(
+              "target-size",
+            );
+            if (results.incomplete.length) {
+              const note = results.incomplete.map((r) => `${r.id} (${r.nodes.length})`).join(", ");
+              testInfo.annotations.push({ type: "axe-incomplete", description: note });
+            }
+            const summary = results.violations.map(
+              (v) =>
+                `${v.id} [${v.impact}] ${v.help}\n${v.nodes.map((n) => `    ${n.target.join(" ")}`).join("\n")}`,
+            );
+            expect(summary, `axe violations (${scheme})`).toEqual([]);
+          });
+        }
+      }
+    });
+  }
+});
+
+test.describe("site", () => {
+  test("robots.txt and sitemaps are reachable with the right content types", async ({
+    request,
+  }) => {
+    const robots = await request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    expect(robots.headers()["content-type"]).toMatch(/^text\/plain/);
+    const sitemapUrl = (await robots.text()).match(/^Sitemap:\s*(\S+)/im)?.[1];
+    expect(sitemapUrl?.startsWith(`${SITE_URL}/`), "robots.txt Sitemap line").toBe(true);
+    const index = await request.get(new URL(sitemapUrl ?? "").pathname);
+    expect(index.status()).toBe(200);
+    const indexBody = await index.text();
+    expect(indexBody).toContain("<sitemapindex");
+    for (const [, loc] of indexBody.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      const child = await request.get(new URL(loc ?? "").pathname);
+      expect(child.status(), loc).toBe(200);
+      expect(child.headers()["content-type"]).toMatch(/xml/);
+    }
+  });
+
+  test("unknown URLs return the real 404 page", async ({ request, page }) => {
+    const notFound = readFileSync(join(DIST, "404.html"), "utf8");
+    const title = notFound.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+    for (const path of ["/does-not-exist/", "/does-not-exist", "/en/does-not-exist/"]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(404);
+      expect(await response.text()).toContain(`<title>${title}</title>`);
+    }
+    const response = await page.goto("/does-not-exist/");
+    expect(response?.status()).toBe(404);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
+  test("URLs without a trailing slash redirect to the slash form", async ({ request, baseURL }) => {
+    for (const path of pages.filter((p) => p !== "/")) {
+      const response = await request.get(path.slice(0, -1), { maxRedirects: 0 });
+      expect([301, 308], `${path.slice(0, -1)} status`).toContain(response.status());
+      expect(new URL(response.headers().location ?? "", baseURL).pathname).toBe(path);
+    }
+  });
+
+  test("navigation and the language switcher work", async ({ page, request }) => {
+    await page.goto("/reins/");
+    const hrefs = await page
+      .locator("header a[href^='/']")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+    for (const href of new Set(hrefs)) {
+      expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
+    }
+    await page.locator('.nav__lang a[hreflang="en"]').click();
+    await expect(page).toHaveURL(/\/en\/reins\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.locator('.nav__lang a[hreflang="es"]').click();
+    await expect(page).toHaveURL(/\/reins\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  });
+
+  test("the theme toggle switches and persists the theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await page.locator("[data-theme-toggle]").click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await page.goto("/projects/");
+    await expect(html).toHaveAttribute("data-theme", "dark");
+  });
+
+  test("the mobile menu opens, closes with Escape and exposes its state", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/");
+    const toggle = page.locator("[data-menu-toggle]");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#nav-menu a").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toBeFocused();
+  });
+
+  test("the Reins network tabs follow ?network= and the keyboard", async ({ page }) => {
+    await page.goto("/reins/?network=wifi");
+    const selected = page.locator('[role="tab"][aria-selected="true"]');
+    await expect(selected).toHaveCount(1);
+    const wifiTab = await selected.getAttribute("id");
+    expect(wifiTab).toMatch(/wifi/i);
+    await selected.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('[role="tab"][aria-selected="true"]')).not.toHaveAttribute(
+      "id",
+      wifiTab ?? "",
+    );
+    await expect(page).not.toHaveURL(/network=wifi/);
+  });
+
+  test("the pixel hero draws a still frame and hides pause with reduced motion", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const canvas = page.locator("canvas.pixel-hero__canvas");
+    await expect(canvas).toBeVisible();
+    expect((await canvas.boundingBox())?.height ?? 0).toBeGreaterThan(50);
+    await expect(page.locator(".pixel-hero__toggle")).toBeHidden();
+  });
+
+  test("the pixel hero caption matches the theme (no script swap)", async ({ browser }) => {
+    for (const [scheme, shown, hidden] of [
+      ["light", "day", "night"],
+      ["dark", "night", "day"],
+    ] as const) {
+      const context = await browser.newContext({ colorScheme: scheme });
+      const page = await context.newPage();
+      await page.goto("/");
+      await expect(page.locator(`.pixel-hero__caption--${shown}`)).toBeVisible();
+      await expect(page.locator(`.pixel-hero__caption--${hidden}`)).toBeHidden();
+      await context.close();
+    }
+  });
+
+  test("the pixel hero pause control works when motion is allowed", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "no-preference" });
+    const page = await context.newPage();
+    await page.goto("/en/");
+    const toggle = page.locator(".pixel-hero__toggle");
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await context.close();
+  });
+
+  test("reduced motion is honoured: no running CSS animations", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  });
+
+  test("every internal link resolves to a 200 without redirects (linkinator crawl)", async ({
+    baseURL,
+  }) => {
+    const origin = baseURL ?? "";
+    const result = await new LinkChecker().check({
+      path: origin,
+      recurse: true,
+      checkFragments: true,
+      redirects: "error",
+      linksToSkip: [`^(?!${origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}).*`],
+    });
+    const broken = result.links
+      .filter((l) => l.state === "BROKEN")
+      .map((l) => `${l.status ?? "ERR"} ${l.url} (from ${l.parent ?? "-"})`);
+    expect(broken).toEqual([]);
+    expect(result.links.length).toBeGreaterThan(pages.length);
+  });
+});

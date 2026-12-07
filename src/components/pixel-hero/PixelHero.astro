@@ -1,0 +1,62 @@
+---
+import { createT, type Locale } from "../../i18n/index";
+import { SCENE_H, SCENE_W } from "./layout";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = createT(Astro.props.locale);
+---
+
+<figure
+  class="pixel-hero"
+  aria-label={t("home_pixel_hero_label")}
+  data-label-play={t("home_pixel_hero_play")}
+  data-label-pause={t("home_pixel_hero_pause")}
+>
+  <div class="pixel-hero__stage">
+    <canvas
+      class="pixel-hero__canvas"
+      role="img"
+      aria-label={t("home_pixel_hero_alt")}
+      width={SCENE_W}
+      height={SCENE_H}
+    ></canvas>
+  </div>
+  <figcaption class="pixel-hero__bar">
+    <span class="pixel-hero__live">
+      <span class="pixel-hero__dot" aria-hidden="true"></span>
+      <span class="pixel-hero__caption pixel-hero__caption--day"
+        >{t("home_pixel_hero_caption_day")}</span
+      >
+      <span class="pixel-hero__caption pixel-hero__caption--night"
+        >{t("home_pixel_hero_caption")}</span
+      >
+    </span>
+    <button type="button" class="pixel-hero__toggle" aria-pressed="false" hidden>
+      {t("home_pixel_hero_pause")}
+    </button>
+  </figcaption>
+</figure>
+
+<style>
+/* Reserve the canvas box before JS runs (no CLS); the controller then snaps it to whole device pixels. */
+.pixel-hero__canvas {
+  width: min(100%, calc(clamp(200px, 62vh, 540px) * 256 / 124));
+  aspect-ratio: 256 / 124;
+  height: auto;
+}
+/* Both captions are server-rendered; the theme (set before first paint) picks one, so the
+   caption never flashes the wrong variant while the script loads. */
+:global(html[data-theme="dark"]) .pixel-hero__caption--day,
+:global(html:not([data-theme="dark"])) .pixel-hero__caption--night {
+  display: none;
+}
+</style>
+
+<script>
+import { mountPixelHeroes } from "./hero-controller";
+
+mountPixelHeroes();
+</script>

@@ -1,0 +1,77 @@
+---
+// Adapted from product-sites packages/seo/src/components/Seo.astro @ be352828
+// Changed: config comes from src/site.config.ts, locale is a prop, `<title>` is rendered by the
+// layout, robots is "index, follow"/"noindex, nofollow", og:locale(+alternate), per-locale default
+// image, x-default -> default locale, canonical/hreflang/og:url are omitted on `noindex` pages.
+import { SITE_ENV } from "astro:env/server";
+import { type Locale, localeTags } from "../../i18n";
+import { site } from "../../site.config.ts";
+import { absoluteUrl, localizedPath } from "./urls.ts";
+
+export interface OgImage {
+  /** Root-relative path of a 1200×630 image, e.g. `/og/es.png`. */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  /** Unlocalized path, e.g. `/reins/`. */
+  path: string;
+  /** Page-level noindex (404, OG page). Non-production builds are always noindex. */
+  noindex?: boolean;
+  ogImage?: OgImage;
+  ogType?: "website" | "profile" | "article";
+}
+
+const { title, description, locale, path, noindex = false, ogType = "website" } = Astro.props;
+
+const production = SITE_ENV === "production";
+const robots = noindex || !production ? "noindex, nofollow" : "index, follow";
+const ogImage: OgImage = Astro.props.ogImage ?? {
+  src: site.defaultOgImage.path[locale] ?? "",
+  width: site.defaultOgImage.width,
+  height: site.defaultOgImage.height,
+  alt: site.defaultOgImage.alt[locale] ?? "",
+};
+const canonicalUrl = absoluteUrl(site.siteUrl, localizedPath(path, locale, site));
+const imageUrl = absoluteUrl(site.siteUrl, ogImage.src);
+const alternates = noindex
+  ? []
+  : site.locales.map((l) => ({
+      hreflang: l,
+      href: absoluteUrl(site.siteUrl, localizedPath(path, l, site)),
+    }));
+const xDefault = alternates.find((a) => a.hreflang === site.defaultLocale);
+const ogLocale = localeTags[locale].og;
+const ogAlternates = (Object.keys(localeTags) as Locale[])
+  .filter((l) => l !== locale)
+  .map((l) => localeTags[l].og);
+---
+
+<meta name="description" content={description}>
+<meta name="robots" content={robots}>
+{!noindex && <link rel="canonical" href={canonicalUrl} />}
+{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
+<meta property="og:site_name" content={site.name}>
+<meta property="og:type" content={ogType}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+{!noindex && <meta property="og:url" content={canonicalUrl} />}
+<meta property="og:locale" content={ogLocale}>
+{ogAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
+<meta property="og:image" content={imageUrl}>
+<meta property="og:image:width" content={String(ogImage.width)}>
+<meta property="og:image:height" content={String(ogImage.height)}>
+<meta property="og:image:alt" content={ogImage.alt}>
+<meta name="twitter:card" content="summary_large_image">
+{site.twitter && <meta name="twitter:site" content={site.twitter.site} />}
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={imageUrl}>
+<meta name="twitter:image:alt" content={ogImage.alt}>

@@ -1,0 +1,153 @@
+{
+  "$comment": "Files served from public/ on main @ 692b643 (before the Astro migration). Store listings link to these URLs; they must stay byte-identical at the same path. Generated once from git; tests never read git history.",
+  "files": [
+    {
+      "path": "/CNAME",
+      "sha256": "9009fdb5fb5d18bfd0a330358059143ba03ee8dbf912620f9cfc94e317919814"
+    },
+    {
+      "path": "/app-ads.txt",
+      "sha256": "cfc61627335441dc225b8f062b806f76d0bf24b125e33d6b6ceed710e8e549db"
+    },
+    {
+      "path": "/apps/cf/delete-account.html",
+      "sha256": "2a830e32552bab08014e4bd6dd0d1270ba3cae718318d30f2cbf3ead1eda615e"
+    },
+    {
+      "path": "/apps/cf/imgs/icon_app.png",
+      "sha256": "157d06e9e2637878cf02eeb2b7430c87bc7664c8de01d688ef5c1821200f812d"
+    },
+    {
+      "path": "/apps/cf/privacy-policy.html",
+      "sha256": "264d897998455be6562018b38ac12109e6f55fed62db3715f5e016a869b73bd4"
+    },
+    {
+      "path": "/child-safety/assets/pooprivals.png",
+      "sha256": "a709d1a71bc0ac977cd524e0ab5be8a9b2d132bef6ecca9ef7d2f47eee6d8bbd"
+    },
+    {
+      "path": "/child-safety/pooprivals.html",
+      "sha256": "6568490f36364b41e50cff2f08abe6e66c63cb01fc6c9c5219f45bc758a4b8e2"
+    },
+    {
+      "path": "/favicon.ico",
+      "sha256": "0b41495dec18121ad767dcc6b2a991462b04c4244f9d0fcad11b578237c29e2f"
+    },
+    {
+      "path": "/fonts/cuenta-facil/HankenGrotesk-Medium.ttf",
+      "sha256": "20115b0287c67926c8b66eecef27a03abddcb20c276a4aa0f10881b01dc71e76"
+    },
+    {
+      "path": "/fonts/cuenta-facil/HankenGrotesk-Regular.ttf",
+      "sha256": "9593f76f767daecc8aee9da94771f80c4fdcf7060fff7c8c842f7030f2577683"
+    },
+    {
+      "path": "/fonts/cuenta-facil/HankenGrotesk-SemiBold.ttf",
+      "sha256": "c8c75a6210d4e8cff98ac3d89a88dec8f772d5f10660fdf5615cbd5d4cbd7aba"
+    },
+    {
+      "path": "/fonts/cuenta-facil/Newsreader-BoldItalic.ttf",
+      "sha256": "e3bbc36546b6d158daf46029ac1819973e1890cc1297d804024d06971000acb6"
+    },
+    {
+      "path": "/fonts/cuenta-facil/Newsreader-MediumItalic.ttf",
+      "sha256": "ba1dd047dfa43e54d72220eea9fb9b5486fd51580e79ce0ff217868bc4d70f68"
+    },
+    {
+      "path": "/fonts/cuenta-facil/OFL-HankenGrotesk.txt",
+      "sha256": "e02ccb89a86839b22feff7872ff5cc355cc0f58318d29eee20e2cf83a612f16d"
+    },
+    {
+      "path": "/fonts/cuenta-facil/OFL-Newsreader.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
+    },
+    {
+      "path": "/privacy/assets/cuenta-facil.png",
+      "sha256": "5b06d54d2d84dc451b8cfe2a9db8cce91b94a9aa84c9833e876afe6034e15d16"
+    },
+    {
+      "path": "/privacy/assets/infinity.png",
+      "sha256": "ebe2ee33a8fef01321d20f6824c1c74403be23c912c82d6711f10f25c82683e8"
+    },
+    {
+      "path": "/privacy/assets/pear-music.png",
+      "sha256": "95c2699b49cf44cbdf82b98c547a10dc3470c8822b66d13de289ba70c6a484be"
+    },
+    {
+      "path": "/privacy/assets/pooprivals.png",
+      "sha256": "a709d1a71bc0ac977cd524e0ab5be8a9b2d132bef6ecca9ef7d2f47eee6d8bbd"
+    },
+    {
+      "path": "/privacy/assets/reins.png",
+      "sha256": "c0391cf2800ab63270c9653bb2f244b3eeb0277dbfe99d9f20fe6654885f9e08"
+    },
+    {
+      "path": "/privacy/cuenta-facil.html",
+      "sha256": "5ea69d52f3df2cdbe8dd1f60e3ff8b59d6e8352d58ecdbb3648221f76ae4af25"
+    },
+    {
+      "path": "/privacy/infinity.html",
+      "sha256": "beb3f440e6e1df85785ea977c18596d8fbc65fe5b2f223453f3c6b9a6458937a"
+    },
+    {
+      "path": "/privacy/pear-music.html",
+      "sha256": "fb67a0be00fc75fb28194fb178dc29531a03258f1678d1026e8dd55f0bc586e0"
+    },
+    {
+      "path": "/privacy/pooprivals.html",
+      "sha256": "35e1bb5c2c4e0dae58682065bceecdc376830085376f2e3ab51c153d3f32a35f"
+    },
+    {
+      "path": "/privacy/reins.html",
+      "sha256": "1c0dfac32aaa538cdffd3b6dee021f074921b8060351169988246b22bbef8e0f"
+    },
+    {
+      "path": "/support/assets/cuenta-facil.png",
+      "sha256": "5b06d54d2d84dc451b8cfe2a9db8cce91b94a9aa84c9833e876afe6034e15d16"
+    },
+    {
+      "path": "/support/assets/infinity.png",
+      "sha256": "ebe2ee33a8fef01321d20f6824c1c74403be23c912c82d6711f10f25c82683e8"
+    },
+    {
+      "path": "/support/assets/pear-music.png",
+      "sha256": "95c2699b49cf44cbdf82b98c547a10dc3470c8822b66d13de289ba70c6a484be"
+    },
+    {
+      "path": "/support/assets/pooprivals.png",
+      "sha256": "a709d1a71bc0ac977cd524e0ab5be8a9b2d132bef6ecca9ef7d2f47eee6d8bbd"
+    },
+    {
+      "path": "/support/cuenta-facil.html",
+      "sha256": "8c6589f47bd49a4f8bc19035adcd4a309036bfe2dcd4968ffb326608a3a7e753"
+    },
+    {
+      "path": "/support/infinity.html",
+      "sha256": "b26df74cc608ac9a681537f1f5d1ab821d271bda9857e4e10f0f195a5ac3aec3"
+    },
+    {
+      "path": "/support/pear-music.html",
+      "sha256": "3758873fb802f9275befecc62dda8b5408ac77cd4566cb02e17fd20ba012e856"
+    },
+    {
+      "path": "/support/pooprivals.html",
+      "sha256": "e7c4e3c65c886025aa52b9e58cc7aad456192636a89425f9eb8aeb4235417ca5"
+    },
+    {
+      "path": "/terms/assets/cuenta-facil.png",
+      "sha256": "5b06d54d2d84dc451b8cfe2a9db8cce91b94a9aa84c9833e876afe6034e15d16"
+    },
+    {
+      "path": "/terms/assets/pooprivals.png",
+      "sha256": "a709d1a71bc0ac977cd524e0ab5be8a9b2d132bef6ecca9ef7d2f47eee6d8bbd"
+    },
+    {
+      "path": "/terms/cuenta-facil.html",
+      "sha256": "8855ba144d2186a3fa11b3bd93670346e5a6de2b2383207ce3e299b93b8512f2"
+    },
+    {
+      "path": "/terms/pooprivals.html",
+      "sha256": "3cc6995de3275b7eb922a7d40ef04e114a5f53c66b75c870daf2cbce4bca5ab6"
+    }
+  ]
+}

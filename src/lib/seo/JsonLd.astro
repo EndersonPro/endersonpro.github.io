@@ -1,0 +1,12 @@
+---
+// Adapted from product-sites packages/seo/src/components/JsonLd.astro @ be352828
+// Changed: import path only.
+import { serializeJsonLd } from "./serialize.ts";
+
+interface Props {
+  data: object | readonly object[];
+}
+const { data } = Astro.props;
+---
+
+<script type="application/ld+json" set:html={serializeJsonLd(data)} />

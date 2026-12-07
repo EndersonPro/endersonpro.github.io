@@ -1,0 +1,133 @@
+---
+import { alternates, createT, type Locale, localizedPath } from "../../i18n";
+
+interface Props {
+  locale: Locale;
+  /** Current unlocalized path, e.g. `/reins/`. */
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const t = createT(locale);
+// The 404 page has no per-locale counterpart: its switcher points to each locale's home.
+const switcherPath = path === "/404/" ? "/" : path;
+
+const links = [
+  { to: "/", label: t("nav_home") },
+  { to: "/projects/", label: t("nav_projects") },
+  { to: "/about/", label: t("nav_about") },
+  { to: "/reins/", label: t("nav_reins") },
+];
+---
+
+<header class="nav">
+  <div class="nav__inner">
+    <a href={localizedPath("/", locale)} class="nav__logo">
+      EV<span class="logo-accent">.</span><span class="sr-only"> {t("nav_home")}</span>
+    </a>
+    <nav aria-label={t("nav_primary_aria")} class="nav__primary">
+      <ul id="nav-menu" class="nav__menu">
+        {links.map(({ to, label }) => (
+          <li>
+            <a
+              href={localizedPath(to, locale)}
+              class:list={{ active: path === to }}
+              aria-current={path === to ? "page" : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="nav__tools">
+      {/* biome-ignore lint/a11y/useSemanticElements: a group of links, not form controls; <fieldset> would be wrong here. */}
+      <div class="nav__lang" role="group" aria-label={t("nav_lang_aria")}>
+        {alternates(switcherPath).map((alt) => (
+          <a
+            href={alt.path}
+            hreflang={alt.locale}
+            lang={alt.locale}
+            class:list={["nav__lang-btn", { "is-active": alt.locale === locale }]}
+            aria-current={alt.locale === locale ? "true" : undefined}
+          >
+            {alt.locale.toUpperCase()}
+          </a>
+        ))}
+      </div>
+      <button type="button" class="theme" aria-label={t("nav_theme_aria")} data-theme-toggle>
+        <svg
+          class="sun"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="3.6"></circle>
+          <path
+            d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6"
+          ></path>
+        </svg>
+        <svg
+          class="moon"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="nav__toggle"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label={t("nav_menu_aria")}
+        data-menu-toggle
+      >
+        <span class="nav__toggle-bar"></span>
+        <span class="nav__toggle-bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+// Theme toggle: the choice persists in localStorage and is applied before paint by
+// the inline bootstrap in BaseLayout. Without storage it lasts for the page only.
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+  button.addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Storage unavailable (private mode): the choice lasts for this page only.
+    }
+  });
+}
+
+// Mobile menu disclosure.
+for (const toggle of document.querySelectorAll<HTMLButtonElement>("[data-menu-toggle]")) {
+  const menu = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+  if (!menu) continue;
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.classList.toggle("is-open", open);
+    menu.classList.toggle("is-open", open);
+  };
+  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+}
+</script>
