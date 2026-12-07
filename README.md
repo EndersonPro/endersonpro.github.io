@@ -2,7 +2,7 @@
 
 Personal site of Enderson Vizcaino: a static, SEO-first [Astro](https://astro.build) site with a portfolio (home, projects, about) and a guide to Reins, in Spanish (default, at `/`) and English (under `/en/`). Production URL: <https://endersonvizc.dev>.
 
-Stack: Astro 7 (static output, zero JS by default), Tailwind CSS 4 theme tokens plus hand-written CSS, Geist and Geist Mono self-hosted via Astro Fonts, TypeScript, Biome, Playwright + axe-core, Lighthouse CI, html-validate. pnpm and Node >= 22.18.
+Stack: Astro 7 (static output, zero JS by default), Tailwind CSS 4 theme tokens plus hand-written CSS, Geist and Geist Mono self-hosted via Astro Fonts, TypeScript, Biome, Playwright + axe-core, Lighthouse CI, html-validate. pnpm and Node >= 22.23.4 (required by Astro 7).
 
 ## Commands
 

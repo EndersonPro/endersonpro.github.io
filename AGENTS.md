@@ -19,7 +19,7 @@ Personal site of Enderson Vizcaino, `https://endersonvizc.dev`: a static, SEO-fi
 
 ## Stack (see `package.json`; versions are exact)
 
-pnpm 10 / Node >= 22.18 (runs `.ts` scripts with type stripping; no Bun, no Turbo) / Astro 7 (static output) / TypeScript 6 (do not upgrade past what `astro check` supports) / Tailwind CSS 4 via `@tailwindcss/vite` / Biome (lint + format) / Playwright + axe-core / `@lhci/cli` / html-validate. Bump dependencies deliberately, in their own commit.
+pnpm 10 / Node >= 22.23.4 (required by Astro 7; runs `.ts` scripts with type stripping; no Bun, no Turbo) / Astro 7 (static output) / TypeScript 6 (do not upgrade past what `astro check` supports) / Tailwind CSS 4 via `@tailwindcss/vite` / Biome (lint + format) / Playwright + axe-core / `@lhci/cli` / html-validate. Bump dependencies deliberately, in their own commit.
 
 ## Conventions
 
