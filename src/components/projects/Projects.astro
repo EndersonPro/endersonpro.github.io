@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { createT, type Locale, localizedPath, type MessageKey } from "../../i18n";
-import { products, tools } from "../../lib/portfolio-data";
+import { createT, type Locale, type MessageKey } from "../../i18n";
+import { products, tools, urlFor } from "../../lib/portfolio-data";
 import "../../styles/pages/projects-about.css";
 import ArrowIcon from "../line/ArrowIcon.astro";
 
@@ -29,22 +29,24 @@ const external = (href: string, label: string): Action => ({ href, label, extern
 const actionsOf = (product: (typeof products)[number]): Array<Action> => {
   const out: Array<Action> = [];
   if (product.landing) {
-    out.push(external(product.landing, t("product_landing_link", { name: product.name })));
+    out.push(
+      external(urlFor(product.landing, locale), t("product_landing_link", { name: product.name })),
+    );
   }
   if (product.guide) {
     out.push({
-      href: localizedPath(product.guide, locale),
+      href: product.guide[locale],
       label: t("product_guide_link"),
-      external: false,
+      external: true,
     });
   }
   if (product.href && product.linkLabel) out.push(external(product.href, t(product.linkLabel)));
   if (product.altLink) out.push(external(product.altLink.href, t(product.altLink.label)));
   if (product.androidBeta) {
     out.push({
-      href: localizedPath(product.androidBeta, locale),
+      href: product.androidBeta[locale],
       label: t("product_android_beta_link"),
-      external: false,
+      external: true,
     });
   }
   return out;

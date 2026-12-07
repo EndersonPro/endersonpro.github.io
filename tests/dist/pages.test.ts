@@ -24,8 +24,6 @@ const nameOf = (stop: string) => stop.match(/<h3[^>]*>\s*([^<]+?)\s*<\/h3>/)?.[1
 const hrefsOf = (stop: string) => [...stop.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href]) => href);
 
 for (const locale of ["es", "en"]) {
-  const lp = locale === "es" ? "" : "/en";
-
   describe(`projects index (${locale})`, () => {
     const page = html(join(prefix(locale), "projects"));
 
@@ -39,17 +37,19 @@ for (const locale of ["es", "en"]) {
       assert.deepEqual(stops.map(nameOf), ["Clari", "Reins", "Infinity", "Pear Music"]);
       const [clari, reins, infinity, pear] = stops.map(hrefsOf);
       assert.deepEqual(clari, ["https://clari.endersonvizc.dev", "https://apps.apple.com/app/id6826743525"]);
+      const site = locale === "es" ? "https://reins.endersonvizc.dev/es/" : "https://reins.endersonvizc.dev/";
       assert.deepEqual(reins, [
-        `${lp}/reins/`,
+        site,
+        `${site}guide/`,
         "https://apps.apple.com/app/id6808745918",
-        `${lp}/reins/#installation-app`,
+        `${site}guide/#installation-app`,
       ]);
       assert.deepEqual(infinity, [
         "https://apps.apple.com/app/id6802155816",
         "https://play.google.com/store/apps/details?id=dev.endersonvizc.infinity",
       ]);
       assert.deepEqual(pear, ["https://play.google.com/store/apps/details?id=dev.endersonvizc.pearmusic"]);
-      assert.doesNotMatch(page, /reins\.endersonvizc\.dev/);
+      assert.doesNotMatch(page, /href="(\/en)?\/reins\//);
     });
 
     test("the three open-source tools link their repositories", () => {

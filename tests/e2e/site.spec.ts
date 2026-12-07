@@ -20,8 +20,14 @@ const VIEWPORTS = [
   { width: 1280, height: 800 },
 ] as const;
 const LEGACY = /^\/(privacy|support|terms|child-safety|apps)\//;
+/** Retired in-site Reins guide URLs: static redirect pages to reins.endersonvizc.dev. */
+const REDIRECTS = [
+  { path: "/reins/", target: "https://reins.endersonvizc.dev/es/guide/" },
+  { path: "/en/reins/", target: "https://reins.endersonvizc.dev/guide/" },
+] as const;
+const REDIRECT_PATHS: string[] = REDIRECTS.map((r) => r.path);
 
-/** Every built Astro page as a URL path (404 and legacy pages are tested separately). */
+/** Every built Astro page as a URL path (404, redirect and legacy pages are tested separately). */
 const discoverPages = () => {
   const paths: string[] = [];
   const walk = (dir: string) => {
@@ -35,7 +41,7 @@ const discoverPages = () => {
     }
   };
   walk(DIST);
-  return paths.filter((path) => !LEGACY.test(path)).sort();
+  return paths.filter((path) => !LEGACY.test(path) && !REDIRECT_PATHS.includes(path)).sort();
 };
 
 const pages = discoverPages();
@@ -188,7 +194,7 @@ test.describe("site", () => {
   });
 
   test("navigation and the language switcher work", async ({ page, request }) => {
-    await page.goto("/reins/");
+    await page.goto("/projects/");
     const hrefs = await page
       .locator("header a[href^='/']")
       .evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
@@ -196,10 +202,10 @@ test.describe("site", () => {
       expect((await request.get(href, { maxRedirects: 0 })).status(), href).toBe(200);
     }
     await page.locator('.nav__lang a[hreflang="en"]').click();
-    await expect(page).toHaveURL(/\/en\/reins\/$/);
+    await expect(page).toHaveURL(/\/en\/projects\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.locator('.nav__lang a[hreflang="es"]').click();
-    await expect(page).toHaveURL(/\/reins\/$/);
+    await expect(page).toHaveURL(/\/projects\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
   });
 
@@ -236,20 +242,24 @@ test.describe("site", () => {
     await expect(toggle).toBeFocused();
   });
 
-  test("the Reins network tabs follow ?network= and the keyboard", async ({ page }) => {
-    await page.goto("/reins/?network=wifi");
-    const selected = page.locator('[role="tab"][aria-selected="true"]');
-    await expect(selected).toHaveCount(1);
-    const wifiTab = await selected.getAttribute("id");
-    expect(wifiTab).toMatch(/wifi/i);
-    await selected.focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.locator('[role="tab"][aria-selected="true"]')).not.toHaveAttribute(
-      "id",
-      wifiTab ?? "",
-    );
-    await expect(page).not.toHaveURL(/network=wifi/);
-  });
+  for (const { path, target } of REDIRECTS) {
+    test(`${path} is a noindex redirect page to ${target}`, async ({ request }) => {
+      const response = await request.get(path);
+      expect(response.status()).toBe(200);
+      const html = await response.text();
+      expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${target}">`);
+      expect(html).toContain(`<link rel="canonical" href="${target}">`);
+      expect(html).toMatch(/<meta name="robots" content="[^"]*noindex/);
+    });
+
+    test(`${path} forwards ?network= and the #anchor to the new guide`, async ({ page }) => {
+      await page.route("https://reins.endersonvizc.dev/**", (route) =>
+        route.fulfill({ contentType: "text/html", body: "<!doctype html><title>stub</title>" }),
+      );
+      await page.goto(`${path}?network=wifi#installation`, { waitUntil: "commit" });
+      await page.waitForURL(`${target}?network=wifi#installation`);
+    });
+  }
 
   test("the pixel hero draws a still frame and hides pause with reduced motion", async ({
     page,

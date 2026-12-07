@@ -1,9 +1,0 @@
----
-interface Props {
-  tone?: "note" | "warning";
-}
-
-const { tone = "note" } = Astro.props;
----
-
-<p class={`note note--${tone}`}><slot /></p>

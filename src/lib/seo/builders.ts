@@ -69,7 +69,7 @@ export function profilePageJsonLd(
 
 export interface Crumb {
   name: string;
-  /** Unlocalized site path, e.g. `/reins/`. */
+  /** Unlocalized site path, e.g. `/projects/`. */
   path: string;
 }
 

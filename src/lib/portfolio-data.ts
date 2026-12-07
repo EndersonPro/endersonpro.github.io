@@ -32,7 +32,12 @@ import reinsHostsEs from "../assets/img/reins/es/hosts.webp";
 import reinsInboxEs from "../assets/img/reins/es/inbox.webp";
 import reinsUsageEs from "../assets/img/reins/es/usage.webp";
 import type { Locale, MessageKey } from "../i18n";
-import { REINS_APP_STORE_URL } from "./reins-links";
+import {
+  REINS_ANDROID_BETA_URL,
+  REINS_APP_STORE_URL,
+  REINS_GUIDE_URL,
+  REINS_LANDING_URL,
+} from "./reins-links";
 
 export const GITHUB_URL = "https://github.com/EndersonPro";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/endersonvizcaino/";
@@ -49,12 +54,12 @@ export type Product = {
   /** Internal route; used instead of `href` when set. */
   to?: string;
   linkLabel?: MessageKey;
-  /** The product's own landing page, when it has one (Clari today). */
-  landing?: string;
-  /** In-site guide route (unlocalized), used until the product has its own landing. */
-  guide?: string;
-  /** In-site anchor (unlocalized path + hash) where the closed Android beta is explained. */
-  androidBeta?: string;
+  /** The product's own landing page, when it has one (same URL, or one per locale). */
+  landing?: string | Record<Locale, string>;
+  /** The product site's setup guide, one URL per locale. */
+  guide?: Record<Locale, string>;
+  /** Where the closed Android beta is explained, one URL per locale. */
+  androidBeta?: Record<Locale, string>;
   /** Second store listing, shown next to the primary link. */
   altLink?: { href: string; label: MessageKey };
   shots?: {
@@ -63,6 +68,10 @@ export type Product = {
     images: Array<{ src: ImageMetadata | Record<Locale, ImageMetadata>; alt: MessageKey }>;
   };
 };
+
+/** Resolves a URL that may be shared by both locales or defined per locale. */
+export const urlFor = (url: string | Record<Locale, string>, locale: Locale): string =>
+  typeof url === "string" ? url : url[locale];
 
 export const products: Array<Product> = [
   {
@@ -97,8 +106,9 @@ export const products: Array<Product> = [
     live: true,
     stack: ["Flutter", "Go"],
     href: REINS_APP_STORE_URL,
-    guide: "/reins/",
-    androidBeta: "/reins/#installation-app",
+    landing: REINS_LANDING_URL,
+    guide: REINS_GUIDE_URL,
+    androidBeta: REINS_ANDROID_BETA_URL,
     linkLabel: "product_app_store_link",
     shots: {
       width: 640,
