@@ -1,0 +1,58 @@
+---
+/**
+ * Static redirect for the retired in-site Reins guide. GitHub Pages cannot send HTTP
+ * redirects, so the page combines a meta refresh (no JS needed), a canonical to the target,
+ * noindex, a visible link, and one tiny bundled script (hashed by the CSP, reads the canonical) that keeps `?network=` and the
+ * `#anchor` of the old URL (the new guide keeps the same section ids).
+ */
+import "../../styles/global.css";
+import { createT, type Locale, localeTags } from "../../i18n";
+import { REINS_GUIDE_URL } from "../../lib/reins-links";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createT(locale);
+const target = REINS_GUIDE_URL[locale];
+const title = `${t("reins_redirect_title")} | Enderson Vizcaino`;
+---
+
+<!doctype html>
+<html lang={localeTags[locale].lang}>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={t("reins_redirect_text")}>
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href={target}>
+    <meta http-equiv="refresh" content={`0; url=${target}`}>
+    <script>
+    // Bundled by Astro (not is:inline) so the CSP meta hashes it; static, the target is the canonical.
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) location.replace(canonical.href + location.search + location.hash);
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <meta name="color-scheme" content="light dark">
+  </head>
+  <body>
+    <main class="redirect">
+      <h1>{t("reins_redirect_title")}</h1>
+      <p>{t("reins_redirect_text")}</p>
+      <p><a href={target}>{t("reins_redirect_link")}</a></p>
+    </main>
+  </body>
+</html>
+
+<style>
+.redirect {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 4rem var(--pad);
+}
+.redirect a {
+  text-decoration: underline;
+}
+</style>

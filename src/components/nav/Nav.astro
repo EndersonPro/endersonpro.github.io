@@ -1,9 +1,10 @@
 ---
 import { alternates, createT, type Locale, localizedPath } from "../../i18n";
+import { REINS_LANDING_URL } from "../../lib/reins-links";
 
 interface Props {
   locale: Locale;
-  /** Current unlocalized path, e.g. `/reins/`. */
+  /** Current unlocalized path, e.g. `/projects/`. */
   path: string;
 }
 
@@ -16,8 +17,9 @@ const links = [
   { to: "/", label: t("nav_home") },
   { to: "/projects/", label: t("nav_projects") },
   { to: "/about/", label: t("nav_about") },
-  { to: "/reins/", label: t("nav_reins") },
 ];
+// Reins has its own site now: this entry leaves the site, so it is never the current page.
+const reinsHref = REINS_LANDING_URL[locale];
 ---
 
 <header class="nav">
@@ -34,6 +36,7 @@ const links = [
             </a>
           </li>
         ))}
+        <li><a href={reinsHref}>{t("nav_reins")}</a></li>
       </ul>
     </nav>
     <div class="nav__tools">

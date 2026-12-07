@@ -61,12 +61,13 @@ for (const locale of ["es", "en"]) {
       assert.ok(clari.indexOf("clari.endersonvizc.dev") < clari.indexOf("apps.apple.com"));
     });
 
-    test("Reins links to the in-site guide, the App Store and the Android beta", () => {
+    test("Reins links to its own site (landing, guide, Android beta) and the App Store", () => {
       const reins = homeCard(home, "Reins");
-      const guide = `${locale === "es" ? "" : "/en"}/reins/`;
-      assert.ok(reins.includes(`href="${guide}"`), "guide link");
-      assert.ok(reins.includes(`href="${guide}#installation-app"`), "Android beta link");
-      assert.doesNotMatch(reins, /reins\.endersonvizc\.dev/);
+      const site = locale === "es" ? "https://reins.endersonvizc.dev/es/" : "https://reins.endersonvizc.dev/";
+      assert.ok(reins.includes(`href="${site}"`), "landing link");
+      assert.ok(reins.includes(`href="${site}guide/"`), "guide link");
+      assert.ok(reins.includes(`href="${site}guide/#installation-app"`), "Android beta link");
+      assert.doesNotMatch(reins, /href="(\/en)?\/reins\//);
     });
 
     test("Infinity links both stores and Pear Music links Google Play", () => {
@@ -120,12 +121,6 @@ for (const locale of ["es", "en"]) {
       }
     });
 
-    test("the Reins guide links the iOS release twice and the Android beta opt-in", () => {
-      const guide = html(join(prefix(locale), "reins"));
-      assert.equal(guide.match(/href="https:\/\/apps\.apple\.com\/app\/id6808745918"/g)?.length, 2);
-      assert.match(guide, /href="https:\/\/play\.google\.com\/apps\/testing\/dev\.endersonvizc\.reins"/);
-      assert.doesNotMatch(guide, /TestFlight/i);
-    });
   });
 }
 

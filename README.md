@@ -1,6 +1,6 @@
 # endersonvizc.dev
 
-Personal site of Enderson Vizcaino: a static, SEO-first [Astro](https://astro.build) site with a portfolio (home, projects, about) and a guide to Reins, in Spanish (default, at `/`) and English (under `/en/`). Production URL: <https://endersonvizc.dev>.
+Personal site of Enderson Vizcaino: a static, SEO-first [Astro](https://astro.build) site with a portfolio (home, projects, about), in Spanish (default, at `/`) and English (under `/en/`). Production URL: <https://endersonvizc.dev>.
 
 Stack: Astro 7 (static output, zero JS by default), Tailwind CSS 4 theme tokens plus hand-written CSS, Geist and Geist Mono self-hosted via Astro Fonts, TypeScript, Biome, Playwright + axe-core, Lighthouse CI, html-validate. pnpm and Node >= 22.23.4 (required by Astro 7).
 
@@ -30,7 +30,7 @@ Run the production checks in order: `pnpm build:production`, then `pnpm seo:chec
 ```
 src/pages/          Spanish routes (/), src/pages/en/ English mirror, 404, robots, sitemap
 src/layouts/        BaseLayout (head, nav, footer)
-src/components/     Astro components by area (home, about, projects, reins, pixel-hero, ...)
+src/components/     Astro components by area (home, about, projects, redirect, pixel-hero, ...)
 src/i18n/           createT and locale helpers
 messages/           es.json and en.json: every user-facing string
 src/lib/seo/        <Seo>, <JsonLd>, JSON-LD builders (vendored from product-sites)
@@ -39,6 +39,10 @@ public/             static files served as-is, including the legacy store-linked
 scripts/            seo-check, lighthouse.cjs, serve-dist.ts, og-image.ts
 tests/              unit, dist (URL contract), e2e, fixtures
 ```
+
+## Reins redirects
+
+The Reins setup guide moved to <https://reins.endersonvizc.dev>. GitHub Pages cannot send HTTP redirects, so `/reins/` (ES) and `/en/reins/` (EN) are static pages (`src/components/redirect/ReinsRedirect.astro`) with a meta refresh to `/es/guide/` and `/guide/` on the new site, a canonical to the target, `noindex`, a visible link, and one hashed inline script that keeps `?network=` and the `#anchor`. They are excluded from the sitemap and carry no hreflang. `public/privacy/reins.html` (referenced by the App Store) is untouched.
 
 ## i18n
 

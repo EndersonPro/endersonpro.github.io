@@ -36,8 +36,11 @@ const LEGACY_PAGES = [
   "/apps/cf/delete-account.html",
 ];
 
-/** Pages that must never be indexed nor listed in the sitemap (unprefixed and per locale). */
-const EXCLUDED_PATHS = ["/404/", "/og/", "/en/404/", "/en/og/"];
+/**
+ * Pages that must never be indexed nor listed in the sitemap (unprefixed and per locale):
+ * 404, the OG render page and the retired Reins guide, now a redirect to reins.endersonvizc.dev.
+ */
+const EXCLUDED_PATHS = ["/404/", "/og/", "/en/404/", "/en/og/", "/reins/", "/en/reins/"];
 
 export default defineConfig({
   site: SITE_URL,

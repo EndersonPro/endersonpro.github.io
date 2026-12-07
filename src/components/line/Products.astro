@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { createT, type Locale, localizedPath, type MessageKey } from "../../i18n";
-import { products } from "../../lib/portfolio-data";
+import { createT, type Locale, type MessageKey } from "../../i18n";
+import { products, urlFor } from "../../lib/portfolio-data";
 import ArrowIcon from "./ArrowIcon.astro";
 
 interface Props {
@@ -20,16 +20,16 @@ const actionsOf = (product: (typeof products)[number]): Array<Action> => {
   const out: Array<Action> = [];
   if (product.landing) {
     out.push({
-      href: product.landing,
+      href: urlFor(product.landing, locale),
       label: t("product_landing_link", { name: product.name }),
       external: true,
     });
   }
   if (product.guide) {
     out.push({
-      href: localizedPath(product.guide, locale),
+      href: product.guide[locale],
       label: t("product_guide_link"),
-      external: false,
+      external: true,
     });
   }
   if (product.href && product.linkLabel) {
@@ -44,9 +44,9 @@ const actionsOf = (product: (typeof products)[number]): Array<Action> => {
   }
   if (product.androidBeta) {
     out.push({
-      href: localizedPath(product.androidBeta, locale),
+      href: product.androidBeta[locale],
       label: t("product_android_beta_link"),
-      external: false,
+      external: true,
     });
   }
   return out;
