@@ -595,7 +595,7 @@ html[data-theme="dark"] .theme .moon {
 }
 
 /* ─── The line, first viewport ───
- * Desktop (≥ 80rem) is drawn on a 1440 × 768 design grid scaled with the viewport
+ * Desktop (≥ 80rem) is drawn on a 1440 × 712 design grid scaled with the viewport
  * (`--u` = one design pixel; capped at 1440 wide). Text keeps rem floors so it never
  * shrinks below legible. Below that the line turns vertical, reversed (Siigo first).
  * The DOM is always the chronological ordered list.
@@ -781,7 +781,6 @@ html[data-theme="dark"] .theme .moon {
   border-radius: 10px;
   background: var(--plate-bg);
   color: var(--plate-fg);
-  box-shadow: 0 14px 26px -12px rgb(18 18 18 / 0.35);
 }
 
 .sign .st-name {
@@ -919,7 +918,7 @@ html[data-theme="dark"] .theme .moon {
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(381 * var(--u));
+    top: calc(341 * var(--u));
     height: calc(14 * var(--u));
     min-height: 10px;
     background: var(--accent);
@@ -929,7 +928,9 @@ html[data-theme="dark"] .theme .moon {
     position: relative;
     width: min(100%, 1440px);
     max-width: none;
-    height: calc(768 * var(--u));
+    /* Stage height in design pixels (also the SVG viewBox height and the sign's anchor). */
+    --stage-h: 712;
+    height: calc(var(--stage-h) * var(--u));
     padding: 0;
   }
 
@@ -993,7 +994,9 @@ html[data-theme="dark"] .theme .moon {
     fill: var(--station-fill);
   }
 
+  /* Not a containing block: the stage is, so the sign can anchor to its bottom edge. */
   .stations {
+    position: static;
     display: block;
   }
 
@@ -1040,14 +1043,17 @@ html[data-theme="dark"] .theme .moon {
   .st-head {
     position: absolute;
     left: calc(var(--x) * var(--u));
-    top: calc(298 * var(--u));
+    top: calc(258 * var(--u));
     width: calc(178 * var(--u));
     padding: 0;
   }
 
+  /* The longest name ("Condor Labs", 4.4 em) keeps >= 16 px from its neighbour in the 190u
+     columns: the size is clamped by the column pitch, and the box hugs the text. */
   .st-name {
+    width: fit-content;
     margin-bottom: 6px;
-    font-size: max(1.75rem, calc(40 * var(--u)));
+    font-size: min(max(1.75rem, calc(40 * var(--u))), calc((190 * var(--u) - 16px) / 4.5));
     white-space: nowrap;
   }
 
@@ -1058,7 +1064,7 @@ html[data-theme="dark"] .theme .moon {
   .dot {
     position: absolute;
     left: calc(var(--x) * var(--u));
-    top: calc(373 * var(--u));
+    top: calc(333 * var(--u));
     width: calc(30 * var(--u));
     height: calc(30 * var(--u));
     min-width: 20px;
@@ -1070,7 +1076,7 @@ html[data-theme="dark"] .theme .moon {
   .st-year {
     position: absolute;
     left: calc(var(--x) * var(--u));
-    top: calc(414 * var(--u));
+    top: calc(374 * var(--u));
     width: calc(86 * var(--u));
     padding: 0;
     font-size: max(1.5rem, calc(30 * var(--u)));
@@ -1079,28 +1085,30 @@ html[data-theme="dark"] .theme .moon {
   .st-proof {
     position: absolute;
     left: calc(var(--x) * var(--u));
-    top: calc(454 * var(--u));
-    width: calc(168 * var(--u));
+    top: calc(414 * var(--u));
+    width: calc(178 * var(--u));
     min-width: 7.5rem;
     padding: 0;
-    font-size: max(0.8125rem, calc(14 * var(--u)));
+    /* ink-2 on the bone ground 8.23:1, on the night ground (#b4b1a7 on #121211) 8.74:1. */
+    font-size: max(0.9375rem, calc(15 * var(--u)));
   }
 
   .stations > li:last-child .dot {
     left: calc((var(--x) - 4) * var(--u));
-    top: calc(369 * var(--u));
+    top: calc(329 * var(--u));
     width: calc(38 * var(--u));
     height: calc(38 * var(--u));
     min-width: 26px;
     min-height: 26px;
   }
 
-  /* Anchored to the stage's right edge so it never overflows on narrower desktops. */
+  /* Anchored to the page gutter (the nav's right edge) and to the dot below it, so the
+     connector stub always lands on the 2025 station. */
   .stations > li:last-child .st-head {
-    bottom: auto;
-    top: calc(132 * var(--u));
+    top: auto;
+    bottom: calc((var(--stage-h) - 305) * var(--u));
     left: auto;
-    right: calc(20 * var(--u));
+    right: calc(56 * var(--u));
     width: calc(224 * var(--u));
     min-width: 12.5rem;
     padding: 12px 14px 14px;
@@ -1109,10 +1117,11 @@ html[data-theme="dark"] .theme .moon {
   .sign::after {
     content: "";
     position: absolute;
-    left: 12px;
+    /* The dot's centre sits 51u from the sign's left edge (sign 224u wide, dot at 1211u). */
+    left: calc(51 * var(--u) - 6px);
     top: 100%;
     width: 6px;
-    height: calc(36 * var(--u));
+    height: calc(24 * var(--u) + 5px);
     background: var(--plate-fg);
   }
 
@@ -1124,7 +1133,7 @@ html[data-theme="dark"] .theme .moon {
     position: static;
     width: auto;
     min-width: 0;
-    font-size: max(0.8125rem, calc(13.5 * var(--u)));
+    font-size: max(0.875rem, calc(14 * var(--u)));
   }
 
   .sign .cta {
@@ -1136,7 +1145,7 @@ html[data-theme="dark"] .theme .moon {
   .legend {
     position: absolute;
     left: calc(56 * var(--u));
-    top: calc(556 * var(--u));
+    top: calc(516 * var(--u));
     width: calc(380 * var(--u));
     min-width: 17rem;
     padding: 0;
@@ -1192,7 +1201,7 @@ html[data-theme="dark"] .theme .moon {
   .term {
     position: absolute;
     left: calc(var(--tx) * var(--u) - 26 * var(--u));
-    top: calc(652 * var(--u));
+    top: calc(636 * var(--u));
     width: calc(212 * var(--u));
     min-width: 11rem;
     align-items: flex-start;
@@ -1695,7 +1704,6 @@ html[data-theme="dark"] .theme .moon {
   border-radius: 10px;
   background: var(--plate-bg);
   color: var(--plate-fg);
-  box-shadow: 0 14px 26px -12px rgb(18 18 18 / 0.35);
 }
 
 .plate::after {

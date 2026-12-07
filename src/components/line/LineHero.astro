@@ -12,19 +12,19 @@ const { locale } = Astro.props;
 const t = createT(locale);
 
 /**
- * Branch tracks on the 1440 × 768 design grid of the desktop first viewport: each leaves the
- * orange line (y 388) at x 1290/1320/1350/1380, runs left under the proof lines and drops to
+ * Branch tracks on the 1440 × 712 design grid of the desktop first viewport: each leaves the
+ * orange line (y 348) at x 1290/1320/1350/1380, runs left under the proof lines and drops to
  * its terminal. Colours come from the `b-green` / `b-blue` classes, so both themes work.
  */
 const branchPaths = [
-  { tone: "green", x: 1290, y: 540, tx: 500 },
-  { tone: "blue", x: 1320, y: 566, tx: 716 },
-  { tone: "green", x: 1350, y: 592, tx: 932 },
-  { tone: "blue", x: 1380, y: 618, tx: 1148 },
+  { tone: "green", x: 1290, y: 524, tx: 500 },
+  { tone: "blue", x: 1320, y: 548, tx: 716 },
+  { tone: "green", x: 1350, y: 572, tx: 932 },
+  { tone: "blue", x: 1380, y: 596, tx: 1148 },
 ].map(({ tone, x, y, tx }) => ({
   tone,
   x,
-  d: `M${x} 388V${y - 14}Q${x} ${y} ${x - 14} ${y}H${tx + 14}Q${tx} ${y} ${tx} ${y + 14}V652`,
+  d: `M${x} 348V${y - 14}Q${x} ${y} ${x - 14} ${y}H${tx + 14}Q${tx} ${y} ${tx} ${y + 14}V636`,
 }));
 
 const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
@@ -44,7 +44,7 @@ const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
 
     <svg
       class="line__branches"
-      viewBox="0 0 1440 768"
+      viewBox="0 0 1440 712"
       fill="none"
       stroke-width="10"
       aria-hidden="true"
@@ -53,7 +53,7 @@ const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
         <path class:list={["b-path", `b-${tone}`]} d={d} pathLength="1" />
       ))}
       {branchPaths.map(({ tone, x }) => (
-        <circle class:list={["b-dot", `b-${tone}`]} cx={x} cy="388" r="9" stroke-width="5" />
+        <circle class:list={["b-dot", `b-${tone}`]} cx={x} cy="348" r="9" stroke-width="5" />
       ))}
     </svg>
 

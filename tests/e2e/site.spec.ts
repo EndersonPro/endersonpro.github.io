@@ -214,6 +214,15 @@ test.describe("site", () => {
     await expect(html).toHaveAttribute("data-theme", "dark");
   });
 
+  test("projects category badges carry no numerals", async ({ page }) => {
+    for (const path of ["/projects/", "/en/projects/"]) {
+      await page.goto(path);
+      const badges = await page.locator(".pj-badge").allTextContents();
+      expect(badges.length, `${path} badges`).toBeGreaterThanOrEqual(6);
+      for (const text of badges) expect(text.trim()).not.toMatch(/^\d$/);
+    }
+  });
+
   test("the mobile menu opens, closes with Escape and exposes its state", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/");
@@ -337,6 +346,64 @@ test.describe("site", () => {
     const steps = xs.slice(1).map((x, i) => x - (xs[i] ?? 0));
     for (const step of steps) expect(step).toBe(190);
   });
+
+  test("the products heading shows above the fold at 1440x900 (es and en)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of ["/", "/en/"]) {
+      await page.goto(path);
+      const box = await page.locator("#productos-title").boundingBox();
+      expect(box, `${path} products heading box`).not.toBeNull();
+      expect(box?.y ?? 9999, `${path} products heading top`).toBeLessThan(900);
+    }
+  });
+
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`station names keep 16 px apart and the sign has a connector (${viewport.width}x${viewport.height})`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      for (const path of ["/", "/en/"]) {
+        await page.goto(path);
+        const boxes = await page
+          .locator(".stations > li:not(:last-child) .st-name")
+          .evaluateAll((els) =>
+            els.map((e) => {
+              const r = e.getBoundingClientRect();
+              return { left: r.left, right: r.right };
+            }),
+          );
+        expect(boxes).toHaveLength(6);
+        for (let i = 1; i < boxes.length; i++) {
+          const gap = (boxes[i]?.left ?? 0) - (boxes[i - 1]?.right ?? 0);
+          expect(gap, `${path} gap before station name ${i + 1}`).toBeGreaterThanOrEqual(16);
+        }
+        const connector = await page.evaluate(() => {
+          const sign = document.querySelector(".sign");
+          const dot = document.querySelector(".stations > li:last-child .dot");
+          if (!sign || !dot) return null;
+          const after = getComputedStyle(sign, "::after");
+          const s = sign.getBoundingClientRect();
+          const d = dot.getBoundingClientRect();
+          const stubX =
+            s.left + 3 + Number.parseFloat(after.left) + Number.parseFloat(after.width) / 2;
+          return {
+            content: after.content,
+            height: Number.parseFloat(after.height),
+            reach: d.top - s.bottom,
+            offset: Math.abs(stubX - (d.left + d.width / 2)),
+          };
+        });
+        expect(connector, `${path} connector`).not.toBeNull();
+        expect(connector?.content).not.toBe("none");
+        expect(connector?.height ?? 0, "stub height").toBeGreaterThan(12);
+        expect(connector?.reach ?? 99, "stub reaches the dot").toBeLessThan(connector?.height ?? 0);
+        expect(connector?.offset ?? 99, "stub is centred on the dot").toBeLessThanOrEqual(2);
+      }
+    });
+  }
 
   test("the line is vertical and reversed on mobile (Siigo first)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

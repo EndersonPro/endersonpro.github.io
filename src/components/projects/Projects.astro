@@ -119,17 +119,16 @@ const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
 <div class="pj">
   <header class="pj-head">
     <div class="pj-sign">
+      <span class="roundel" aria-hidden="true">EV.</span>
       <h1>{t("projects_title")}</h1>
     </div>
     <p class="pj-lede">{t("projects_lead")}</p>
     <nav class="pj-map" aria-label={t("projects_nav_aria")}>
       <ul>
-        {lines.map(({ id, tone, label, stops }, index) => (
+        {lines.map(({ id, tone, label, stops }) => (
           <li>
             <a class="pj-map__link" href={`#${id}`}>
-              <span class={`pj-badge pj-badge--${tone}`} aria-hidden="true">
-                {index + 1}
-              </span>
+              <span class={`pj-badge pj-badge--${tone}`} aria-hidden="true"></span>
               <span class="pj-map__label">{t(label)}</span>
               <span class="pj-map__count tnum">{stops.length}</span>
             </a>
@@ -139,12 +138,10 @@ const slug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
     </nav>
   </header>
 
-  {lines.map(({ id, tone, label, listClass, stops }, index) => (
+  {lines.map(({ id, tone, label, listClass, stops }) => (
     <section class={`pj-line pj-line--${tone}`} id={id} aria-labelledby={`${id}-title`}>
       <div class="pj-line__head">
-        <span class={`pj-badge pj-badge--${tone}`} aria-hidden="true">
-          {index + 1}
-        </span>
+        <span class={`pj-badge pj-badge--${tone}`} aria-hidden="true"></span>
         <h2 class="pj-line__title" id={`${id}-title`}>
           {t(label)}
         </h2>

@@ -4,10 +4,7 @@
  * these pages so the cascade order between this file and global.css never matters.
  *
  * Contrast (WCAG, computed with .astro/t1/contrast.py; text needs 4.5:1, graphics 3:1):
- *   line badges, day    white on green #0b6e4f 6.25 · white on blue #1d4e89 8.39
- *                       ink #121212 on orange #ff4a1c 5.57 · ink on grey track #8f8c84 5.58
- *   line badges, night  ink #121212 on green #3fbf8c 8.07 · on blue #6fa3e8 7.21
- *                       ink #f1efe8 on grey track #6b6962 4.78 (ink on it was 3.41, so flipped)
+ *   line badges         now numeral-free dots (green, orange, grey fill, ink ring): graphics only
  *   terminus signs      white on ink 18.7 (day) · #121212 on #f1efe8 16.28 (night)
  *   body copy           ink-2 on bone 8.23 · ink-3 on bone 5.94 (night 6.41)
  *   platform and depot  plate-mute #4a4842 on white 9.14 (night #b4b1a7 on #1c1c1a 7.9)
@@ -22,36 +19,21 @@
   padding: clamp(0.75rem, 2vw, 1.5rem) var(--pad) clamp(4rem, 8vw, 7rem);
 }
 
-/* ─── Tones: one line colour and the text colour that sits on it ─── */
+/* ─── Tones: one line colour per category ─── */
 
 .pj-badge--green,
 .pj-line--green {
   --c: var(--green);
-  --on-c: #fff;
 }
 
 .pj-badge--orange,
 .pj-line--orange {
   --c: var(--accent);
-  --on-c: #121212;
 }
 
 .pj-badge--grey,
 .pj-line--grey {
   --c: var(--track);
-  --on-c: #121212;
-}
-
-html[data-theme="dark"] .pj-badge--green,
-html[data-theme="dark"] .pj-line--green,
-html[data-theme="dark"] .pj-badge--orange,
-html[data-theme="dark"] .pj-line--orange {
-  --on-c: #121212;
-}
-
-html[data-theme="dark"] .pj-badge--grey,
-html[data-theme="dark"] .pj-line--grey {
-  --on-c: #f1efe8;
 }
 
 /* ─── Terminus signs (projects h1 and about h1) ─── */
@@ -59,15 +41,23 @@ html[data-theme="dark"] .pj-line--grey {
 .pj-sign,
 .ab-terminus {
   border-radius: 10px;
-  border-left: 1.25rem solid var(--accent);
   background: var(--sign-bg);
   color: var(--sign-fg);
 }
 
+/* Same treatment as the home sign: a round badge inside the plate, no side stripe. */
 .pj-sign {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
   max-width: 100%;
-  padding: 0.75rem 1.5rem 0.875rem 1rem;
+  padding: 0.75rem 1.5rem 0.75rem 0.75rem;
+}
+
+.pj-sign .roundel {
+  width: clamp(3.5rem, 9vw, 5.5rem);
+  height: clamp(3.5rem, 9vw, 5.5rem);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
 }
 
 .pj-sign h1,
@@ -128,15 +118,11 @@ html[data-theme="dark"] .pj-line--grey {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
   background: var(--c);
-  color: var(--on-c);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.375rem;
-  line-height: 1;
+  border: 5px solid var(--station-ring);
 }
 
 .pj-line {
@@ -153,9 +139,8 @@ html[data-theme="dark"] .pj-line--grey {
 }
 
 .pj-line__head .pj-badge {
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.875rem;
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .pj-line__title {
@@ -515,10 +500,19 @@ html[data-theme="dark"] .pj-line--grey {
 .ab-plate {
   padding: 1rem 1.25rem 1.125rem;
   border: 3px solid var(--plate-fg);
-  border-left: 1.25rem solid var(--track);
   border-radius: 10px;
   background: var(--plate-bg);
   color: var(--plate-fg);
+}
+
+.ab-plate__label::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--track);
 }
 
 .ab-plate__label {
