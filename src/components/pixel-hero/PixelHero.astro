@@ -12,8 +12,6 @@ const t = createT(Astro.props.locale);
 <figure
   class="pixel-hero"
   aria-label={t("home_pixel_hero_label")}
-  data-caption-night={t("home_pixel_hero_caption")}
-  data-caption-day={t("home_pixel_hero_caption_day")}
   data-label-play={t("home_pixel_hero_play")}
   data-label-pause={t("home_pixel_hero_pause")}
 >
@@ -29,7 +27,12 @@ const t = createT(Astro.props.locale);
   <figcaption class="pixel-hero__bar">
     <span class="pixel-hero__live">
       <span class="pixel-hero__dot" aria-hidden="true"></span>
-      <span class="pixel-hero__caption">{t("home_pixel_hero_caption_day")}</span>
+      <span class="pixel-hero__caption pixel-hero__caption--day"
+        >{t("home_pixel_hero_caption_day")}</span
+      >
+      <span class="pixel-hero__caption pixel-hero__caption--night"
+        >{t("home_pixel_hero_caption")}</span
+      >
     </span>
     <button type="button" class="pixel-hero__toggle" aria-pressed="false" hidden>
       {t("home_pixel_hero_pause")}
@@ -43,6 +46,12 @@ const t = createT(Astro.props.locale);
   width: min(100%, calc(clamp(200px, 62vh, 540px) * 256 / 124));
   aspect-ratio: 256 / 124;
   height: auto;
+}
+/* Both captions are server-rendered; the theme (set before first paint) picks one, so the
+   caption never flashes the wrong variant while the script loads. */
+:global(html[data-theme="dark"]) .pixel-hero__caption--day,
+:global(html:not([data-theme="dark"])) .pixel-hero__caption--night {
+  display: none;
 }
 </style>
 

@@ -252,6 +252,20 @@ test.describe("site", () => {
     await expect(page.locator(".pixel-hero__toggle")).toBeHidden();
   });
 
+  test("the pixel hero caption matches the theme (no script swap)", async ({ browser }) => {
+    for (const [scheme, shown, hidden] of [
+      ["light", "day", "night"],
+      ["dark", "night", "day"],
+    ] as const) {
+      const context = await browser.newContext({ colorScheme: scheme });
+      const page = await context.newPage();
+      await page.goto("/");
+      await expect(page.locator(`.pixel-hero__caption--${shown}`)).toBeVisible();
+      await expect(page.locator(`.pixel-hero__caption--${hidden}`)).toBeHidden();
+      await context.close();
+    }
+  });
+
   test("the pixel hero pause control works when motion is allowed", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const page = await context.newPage();

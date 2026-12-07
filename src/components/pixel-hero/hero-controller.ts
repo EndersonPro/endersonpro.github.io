@@ -9,7 +9,6 @@ export const initPixelHero = (root: HTMLElement) => {
   const wrap = root.querySelector<HTMLElement>(".pixel-hero__stage");
   const canvas = root.querySelector<HTMLCanvasElement>(".pixel-hero__canvas");
   const dot = root.querySelector<HTMLElement>(".pixel-hero__dot");
-  const caption = root.querySelector<HTMLElement>(".pixel-hero__caption");
   const toggle = root.querySelector<HTMLButtonElement>(".pixel-hero__toggle");
   if (!wrap || !canvas) return;
 
@@ -30,11 +29,6 @@ export const initPixelHero = (root: HTMLElement) => {
   const draw = () => scene.render(frame());
 
   const syncUi = () => {
-    const theme = themeFromAttribute(document.documentElement.dataset.theme);
-    if (caption) {
-      const text = theme === "day" ? root.dataset.captionDay : root.dataset.captionNight;
-      if (text && caption.textContent !== text) caption.textContent = text;
-    }
     dot?.classList.toggle("is-on", !(still() || paused));
     if (toggle) {
       toggle.hidden = still();
