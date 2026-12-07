@@ -26,6 +26,7 @@ None. Every file is byte-identical to upstream, with these additions only:
 | core-web-vitals | addyosmani/web-quality-skills | skills/core-web-vitals | afa8da942115f2961fdbfa80807ea0b232ff6c00 | MIT | 731aa78c0347e8b3e191b75962175bee058ce73817278e610ac0fe546e685914 | LICENSE added from repo root |
 | web-quality-audit | addyosmani/web-quality-skills | skills/web-quality-audit | afa8da942115f2961fdbfa80807ea0b232ff6c00 | MIT | 1903cfb4dcba987d50dc7a51f6c19ec43830ff924c2c8f78979d8775fbe20f91 | LICENSE added from repo root; `scripts/analyze.sh` NOT vendored (checklist item 5: no executable scripts) |
 | schema | coreyhaines31/marketingskills | skills/schema | 7f27586ad939437a79600c5643278073cdbc089d | MIT | 673fa46bad2f2d4649955c473b11778bd2d258317662df670b31414e28725a84 | LICENSE added from repo root |
+| impeccable | pbakaus/impeccable | .agents/skills/impeccable | 2c8eadfe116fd49e53ac8bc7e0b90495758335e5 (engine 0.1.35) | Apache-2.0 | 7c06f7835f0aecb31f5a76e80d33db2703679c44e4a93fdf3af6d180f2b7465a | LICENSE added from repo root; **exception to checklist items 5 and 7** (see below) |
 
 ## Known gaps and caveats
 
@@ -33,6 +34,16 @@ None. Every file is byte-identical to upstream, with these additions only:
 - `chrome-devtools` shows an example MCP config with `chrome-devtools-mcp@latest`. This repo has no browser MCP config; pin an exact version if you add one. The vendored text is left untouched.
 - `web-design-guidelines` contains an "Updating the Guidelines" section with a `curl ... -o` command. It is documentation for a human bump of the pin; agents must not run it.
 - `frontend-design` encourages "bold aesthetic risk"; the site's own design tokens win (see AGENTS.md and DESIGN.md).
+
+## Exception: impeccable ships an executable engine (owner decision, 2026-12-06)
+
+`impeccable` is the one skill that runs code. Its `scripts/impeccable` launcher (POSIX sh) and `scripts/*.js` helpers drive a self-contained engine binary. Vendored by explicit owner choice ("Vendorizar con binario") so its `context`, `detect`, `critique-storage` and `live-server` verbs work. Reviewed controls:
+
+- The launcher downloads the engine only from `https://github.com/pbakaus/impeccable/releases/download` (override `IMPECCABLE_DOWNLOAD_BASE`) and verifies it against the SHA-256 pinned in the vendored `scripts/engine-checksums.txt`, never against anything published beside the binary.
+- The binary is cached outside the repo in `~/.impeccable/` (or `IMPECCABLE_HOME`); a sibling `scripts/bin/` is git-ignored and must never be committed.
+- No hooks are installed: the `hooks on` verb is not run in this repo, so nothing executes automatically on edits.
+- Fetched with `git clone --depth 1` at the commit in the inventory; the copy is byte-identical to upstream `.agents/skills/impeccable` plus `LICENSE`.
+- On every bump: read the launcher diff and `engine-checksums.txt`, and run the engine once in a scratch shell before use.
 
 ## Security review checklist (applied to every file before vendoring)
 
