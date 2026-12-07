@@ -1,7 +1,7 @@
 # Feature: astro-seo-migration
 
 Objective: migrate endersonvizc.dev (Vite + React 19 SPA on GitHub Pages) to static, SEO-first Astro using the product-sites techniques, preserving the current design/identity and every public URL.
-Branch: `feat/astro-seo-migration` · Delivery: `ask-on-risk` (forecast > 400 lines → feature-branch chain proposed, see Delivery) · Runner: `node --test` (Node 26 type stripping) + Playwright · Status: **PLAN — awaiting user approval (Phase 1). No migration code written.**
+Branch: `feat/astro-seo-migration` · Delivery: `ask-on-risk` (forecast > 400 lines → feature-branch chain proposed, see Delivery) · Runner: `node --test` (Node 26 type stripping) + Playwright · Status: **Phase 2 implemented on the branch (not pushed). Pending: AFTER Lighthouse results, independent verifier (risk items 3 and 5), owner review of flagged decisions.**
 
 ## Diagnosis (verified 2026-12-06 against production and `main` @ 692b643)
 
@@ -72,21 +72,21 @@ App routes: `/` 200 today; `/reins`, `/about`, `/projects` 404 today → become 
 
 ## Tasks
 
-Forecast: ~5–6k authored changed lines (much of it moved CSS/markup), so ~12–14 work-unit commits of ~400 lines. Route = inline unless a Writer trigger reason is named.
+Forecast was ~5–6k authored lines; actual 152 files, +12.8k/−8.4k excluding lockfile and vendored skills (most of it moved CSS/markup, Biome reformatting and the ported seo-check). Routes and evidence below.
 
-- T0 — S9: BEFORE baseline: Lighthouse mobile+desktop on production `/` and current `vite preview`, screenshots 360/768/1280 light/dark, curl matrix of the URL inventory saved to `odd/evidence/before/`. Route: delegated (Haiku; mechanical, keeps parent context thin). Status: pending.
-- T1 — S1, S12: Astro skeleton on the branch: `astro.config.ts` (static, trailing slash, i18n, CSP, sitemap, fonts, Tailwind), Biome, tsconfig, remove Vite/React/Paraglide/ESLint deps once pages are ported (last). Route: inline. Status: pending.
-- T2 — S3: URL-compatibility test first (RED): `tests/url-compat.test.ts` asserts every inventory file exists in `dist/` byte-identical to `main`'s `public/` copy, and an e2e check (Playwright against a static server emulating GitHub Pages: 200 for exact + extensionless, 301 slash for app routes, 404 for unknown) + `scripts/check-live-urls.mjs` for post-deploy smoke. Route: inline. Risk: item 3 (public URLs). Status: pending.
-- T3 — S4, S11: i18n helper + messages parity test; layout (`BaseLayout`, nav with locale switcher as links, theme toggle script, footer, skip link). Route: inline. Status: pending.
-- T4 — S5, S6, S8: vendored+adapted SEO lib (`<Seo>`, `<JsonLd>`, builders, robots) and `seo-check` script with provenance + unit tests. Route: delegated writer (Sonnet) — Writer trigger (a): independent unit, disjoint surface, run in parallel with T5/T6. Status: pending.
-- T5 — S1, S2, S7: pixel hero as Astro component + vanilla controller, reduced motion, pause, theme sync, no CLS. Route: delegated writer (Sonnet) — Writer trigger (a). Status: pending.
-- T6 — S2, S11: pages Home, Projects, About, Reins (ES+EN) with ported CSS, `astro:assets` images, flow diagram/loop/timeline/toc/code-block as Astro + minimal scripts; port release assertions to built HTML. Route: inline (parent), parallel with T4/T5. Status: pending.
-- T7 — S5: OG image generation script + assets; JSON-LD wiring; 404 page; sitemap/robots via config; delete hand-written `public/sitemap.xml`/`robots.txt`/`404.html` redirect trick. Route: inline. Status: pending.
-- T8 — S7: fonts self-hosted, framer-motion → CSS view transitions, remove unused `bg*.jpg`, budgets check. Route: inline. Status: pending.
-- T9 — S9: Playwright + axe suite (adapted from `packages/testing` `siteSuite`), html-validate, Lighthouse CI configs mobile/desktop with the product-sites budgets. Route: inline. Status: pending.
-- T10 — S9, S12: CI workflow: quality → build+seo-check → e2e + lhci → deploy (deploy step unchanged target: GitHub Pages; `SITE_ENV=production` only there). Not pushed without approval. Route: inline. Risk: item 5 (CI/deploy). Status: pending.
-- T11 — S10: `AGENTS.md`, `CLAUDE.md`, `.agents/skills/` (vendored unmodified: seo, schema, accessibility, core-web-vitals, web-quality-audit, a11y-debugging, debug-optimize-lcp, chrome-devtools, frontend-design, web-design-guidelines + `VENDORED.md`; adapted: technical-seo-audit, web-design-review, lighthouse-audit, astro-landing-page→astro-personal-site; skipped: turborepo, new-product-generator, wrangler/cloudflare-*), README, reconcile `DESIGN.md` with real tokens (D9). Route: inline. Status: pending.
-- T12 — S9, S13: AFTER measurements vs T0, browser review of production build EN/ES mobile/desktop, iPhone 14 screenshots; independent verifier (Sonnet) for the Risk items 3 and 5 over the whole feature. Route: delegated verifier. Status: pending.
+- T0 — S9: BEFORE baseline → `odd/evidence/before/` (Lighthouse prod+local mobile/desktop, 14 screenshots, curl matrix). Route: delegated (Haiku, mechanical). Status: done. Evidence: prod mobile perf 94 / a11y 92 / BP 100 / SEO 100, LCP 2898 ms; 4 third-party font requests; JS 175 kB gz.
+- T1 — S1, S12: Astro skeleton. Route: inline. Status: done (7009e50).
+- T2 — S3: URL-compatibility test (RED: /sitemap.xml and real 404 failed; GREEN 68/68) + `scripts/serve-dist.ts` (GitHub Pages semantics) + legacy manifest `tests/fixtures/legacy-files.json` (37 files, sha256). Route: inline. Risk: item 3. Status: done (9420d35).
+- T3 — S4, S11: i18n helper, layout, nav/footer, parity tests. Route: inline. Status: done (7009e50, e7f6369).
+- T4 — S5, S6, S8: SEO lib + seo-check (adapted from product-sites @ be352828). Route: delegated writer (Sonnet; Writer trigger (a), parallel with T5/T6). Status: done (d557b4b, d54a795 loopback rule narrowed test-first).
+- T5 — S1, S2, S7: pixel hero island. Route: delegated writer (Sonnet; trigger (a)). Status: done (17cf274, a4e3e81 caption fix).
+- T6 — S2, S11: pages. Home/Projects/About inline (4f018ab); Reins guide delegated writer (Sonnet; trigger (a)) (1524f1c). Release assertions ported to dist (7ea12fa). Status: done.
+- T7 — S5: OG cards (4b544d5), JSON-LD wiring, 404, sitemap/robots. Route: inline. Status: done.
+- T8 — S7: fonts self-hosted, framer-motion → view transitions, unused images removed (7009e50). Status: done.
+- T9 — S9: Playwright + axe suite (be48264, 84 tests green), html-validate, LHCI configs (e68a588). a11y fixes for pre-existing violations (1726750, 72b5483). Route: inline. Status: done; LHCI AFTER run delegated (Haiku) — pending result.
+- T10 — S9, S12: CI workflow (aaf19cc). Route: inline. Risk: item 5. Status: done, not pushed.
+- T11 — S10: AGENTS.md, CLAUDE.md, skills, README, DESIGN.md (6e018b0). Route: delegated writer (Sonnet; trigger (a), parallel with parent's T9/T12 work). Status: done.
+- T12 — S9, S13: AFTER screenshots `odd/evidence/after/` (iPhone 14 ES/EN light/dark, desktop, inner pages) reviewed; independent verifier (Sonnet) for Risk items 3 and 5. Status: in progress.
 
 ## Delivery
 
@@ -111,3 +111,7 @@ Branch `feat/astro-seo-migration`; one Conventional Commit per work unit (~400 l
 - L4: Next step: user approval of this plan (and of the locale decision ES `/` + EN `/en/` and staying on GitHub Pages).
 - L5 (2026-12-06, user via parent thread, verbatim): "Sí. Empieza". Aprobación anticipada: cuando termines el feature doc, NO te detengas a pedir aprobación; muéstrame un resumen corto del plan y pasa directo a la Fase 2 (implementación en la rama `feat/astro-seo-migration`, commits por unidad). Si en el plan aparece una decisión genuinamente mía (p. ej. cambio de hosting/DNS o una URL que no se pueda conservar), elige la opción que no requiere tocar nada externo (seguir en GitHub Pages, conservar URLs) y anótala para que yo la revise. Siguen vigentes: sin push, PR, merge, deploy ni cambios de DNS/hosting/secretos."
 - L6: Phase 2 started. Decisions taken per L5, flagged for owner review: (a) hosting stays on GitHub Pages (no DNS/hosting change); (b) every inventory URL kept (no URL dropped); (c) locale strategy ES `/` + EN `/en/`.
+- L7: Subagents per L2: Haiku for T0 and the LHCI run; Sonnet for T4, T5, T6-Reins, T11 and the verifier.
+- L8: Findings during Phase 2: (a) GitHub Pages serves `/reins` etc. as 404 today; now real pages with 301 to the slash form. (b) The old release test already failed on main (expected 2 Infinity screenshots, data has 4); ported test follows the published data. (c) axe found pre-existing WCAG AA issues (tertiary text and small orange text contrast, 14×22 px language targets, logo name mismatch, non-focusable scrollable code blocks, long URLs overflowing at 360 px); fixed with minimal token additions (`--ink-3` values, `--accent-text`, `--accent-large`), brand orange unchanged elsewhere. (d) `apps/cf/delete-account.html` contains `endersonpro.github.io`; left byte-identical (seo-check warning only). (e) Legacy pages fail html-validate; excluded via `.htmlvalidateignore` because they must stay byte-identical. (f) New UI strings added only for the 404 page (`not_found_*`).
+- L9: Decisions flagged for owner review (per L5): hosting stays GitHub Pages with the same gh-pages deploy mechanism; `/sitemap.xml` kept as a sitemap index (robots now points to `/sitemap-index.xml`); ES `/` + EN `/en/`; `/reins`, `/about`, `/projects` 301 to trailing-slash URLs; cross-link to `reins.endersonvizc.dev` deferred until it resolves (S6); CI now blocks deploys on failing gates.
+
