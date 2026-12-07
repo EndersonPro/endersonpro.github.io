@@ -18,10 +18,10 @@ Branch: `feat/impeccable-redesign` · Delivery: ask-on-risk · Runner: `pnpm tes
 ## Tasks
 
 - T1 — S2, S3, S4, S6, S8: world foundation (tokens, fonts, signage components, nav/footer) + home. Route: delegated writer (Sonnet) — long-session context backstop on the parent. Status: done (53b3fce). Parent fixes after review: station names were anchored off-screen (bottom: 420u on a shorter stage) → top anchor; scaled horizontal line broke at 1100 px → horizontal line from 80rem (1280 px), vertical below.
-- T2 — S5, S6: projects + about in the world. Route: delegated writer (Sonnet), parallel with T3 after T1 (Writer trigger (a): disjoint surfaces; T2 owns messages). Status: in progress.
-- T3 — S5, S6: Reins guide + 404 in the world. Route: delegated writer (Sonnet), parallel with T2 after T1 (no messages edits). Status: in progress.
-- T4 — S6, S7: tests/OG images/lint/perf pass across the site. Route: inline or delegated per size. Status: pending.
-- T5 — S9: finish review (impeccable-finish-reviewer) + documenter (DESIGN.md). Route: delegated reviewer/documenter. Status: pending.
+- T2 — S5, S6: projects + about in the world. Route: delegated writer (Sonnet), parallel with T3 after T1 (Writer trigger (a): disjoint surfaces; T2 owns messages). Status: done (da52c35).
+- T3 — S5, S6: Reins guide + 404 in the world. Route: delegated writer (Sonnet), parallel with T2 after T1 (no messages edits). Status: done (36aacae).
+- T4 — S6, S7: legacy.css removed, OG cards redrawn, LHCI. Route: inline. Status: done (c14bb60, 8309712).
+- T5 — S9: finish review (fresh Sonnet agents following impeccable_finish_reviewer, since the harness cannot spawn it by name: recapture → fix → verdict ship), fixes (fc2b020, 2213c9e Taller depot), documenter overwrote DESIGN.md + .impeccable/design.json (601e799). Status: done.
 
 ## Log
 
@@ -31,3 +31,4 @@ Branch: `feat/impeccable-redesign` · Delivery: ask-on-risk · Runner: `pnpm tes
 - L4: Direction roll (seed:aea0f18497d6997c) assigned candidate 6 «La línea»; owner asked for mockups ("Pero muéstrame maquetas de las propuestas"), four HTML mockups built, owner chose "La línea". Code-led (no image generation).
 - L5: T1 verified: check 0 errors, unit 67, dist 93, e2e 92 (axe WCAG 2.2 AA light/dark), seo-check and validate pass; fonts Barlow Condensed 700 + Barlow 400 = 44.6 KB; CSS 48.7 KB over the 20 KB warn budget until legacy.css is removed (T4); JS 34.3 KB over the 30 KB warn budget (to check in T4).
 - L6 (2026-12-07): finish review round 1 → recapture (invalid captures redone); round 2 → fix: side-stripe on title signs, numerals on Projects categories, next heading not at the desktop fold, station-name gap, detached platform sign, small proof lines, border+shadow ghost cards, Taller off-world. Owner on Taller, verbatim choice: "Integrarla a la línea (Recommended)" — keep it as the line's depot, the orange line ends at its door, framed in signage, animation untouched.
+- L7: Close. Verdict pass: all 8 fixes resolved, disposition ship (remaining nit: depot scene sits ~8 px above the siding). Gates: lint, check 0, unit 67, dist 131, e2e 96 (axe WCAG 2.2 AA light/dark), seo-check, validate. Lighthouse CI on the final build: 8 pages × mobile and desktop all 100/100/100/100; mobile LCP 752–1055 ms, desktop 203–283 ms, TBT 0, CLS 0. iPhone 14 captures in odd/evidence/linea/. Not pushed; publishing is the owner's decision.
