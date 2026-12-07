@@ -1,0 +1,113 @@
+# Feature: astro-seo-migration
+
+Objective: migrate endersonvizc.dev (Vite + React 19 SPA on GitHub Pages) to static, SEO-first Astro using the product-sites techniques, preserving the current design/identity and every public URL.
+Branch: `feat/astro-seo-migration` · Delivery: `ask-on-risk` (forecast > 400 lines → feature-branch chain proposed, see Delivery) · Runner: `node --test` (Node 26 type stripping) + Playwright · Status: **PLAN — awaiting user approval (Phase 1). No migration code written.**
+
+## Diagnosis (verified 2026-12-06 against production and `main` @ 692b643)
+
+| # | Finding | Evidence |
+|---|---|---|
+| D1 | SPA shell: `<div id="root"></div>`, all content rendered client-side; crawlers without JS see no text. | `index.html:45` |
+| D2 | `/reins`, `/about`, `/projects` answer **HTTP 404** (GitHub Pages serves `404.html` with status 404; the `?redirect=` hop is JS only). Google cannot index them, yet `/reins` is in the sitemap. | `curl` 2026-12-06: `/reins 404`, `/about 404`, `/projects 404`; `public/404.html`, `index.html:7-11` |
+| D3 | `og:url` = `https://endersonpro.github.io` while the canonical host is `endersonvizc.dev` (CNAME; github.io 301s to it). | `index.html:33`, `public/CNAME` |
+| D4 | No `<link rel=canonical>`, no hreflang/x-default, no `og:image`, `twitter:card=summary`, no JSON-LD. | `index.html` |
+| D5 | i18n is not URL-addressable: Paraglide strategy `localStorage` + `baseLocale: es`; EN and ES share one URL, metadata is swapped at runtime (`App.tsx:30-38`). EN is invisible to search engines. | `vite.config.ts:12`, `project.inlang/settings.json` |
+| D6 | Google Fonts via CDN (Geist, Geist Mono): third-party request, render-blocking CSS. | `index.html:13-15` |
+| D7 | `framer-motion` (~40 kB gz) used only for the route fade in `App.tsx`; React + React Router + react-icons (3 icons) all ship to the client. | `App.tsx:1`, `grep react-icons` |
+| D8 | Hand-written sitemap mixes `.html` and extensionless URLs, omits `/privacy/reins.html`, lists a 404 (`/reins`), has no hreflang alternates. | `public/sitemap.xml` |
+| D9 | `DESIGN.md` documents an "xAI" palette (`#0a0a0a`, sunset `#ff7a17`, Universal Sans) that does not match the real tokens (`--ground #f2f1ec`, `--accent #ff4a1c`, Geist). | `DESIGN.md:1-60` vs `src/index.css:31-50` |
+| D10 | ~8 MB of unreferenced images (`src/assets/img/bg.jpg`, `bg1.jpg`, `bg2.jpg`). | `grep` finds no reference |
+| D11 | No security headers beyond GitHub's HSTS; no CSP; `cache-control: max-age=600` on everything (GitHub Pages fixed). | `curl -I` |
+| D12 | CI only builds and deploys (`peaceiris/actions-gh-pages`, Node 20, `pnpm@latest-10`); no lint/test/SEO/a11y/perf gates. README is the Vite template. | `.github/workflows/static.yml`, `README.md` |
+| D13 | Two linters configured (ESLint + Biome devDep). Tests render React components through a Vite SSR server; they will not survive the port as-is. | `package.json`, `tests/portfolio-release.test.mjs` |
+| D14 | `reins.endersonvizc.dev` does not resolve yet (curl → 000). | `curl` 2026-12-06 |
+| D15 | Positive: the pixel hero is dependency-free Canvas 2D with reduced-motion, IntersectionObserver and visibility pausing — portable to vanilla TS. | `src/components/pixel-hero/pixel-hero.tsx` |
+
+## URL inventory (production 2026-12-06)
+
+Legacy static files (must stay byte-identical, same URL, HTTP 200): `/privacy/{infinity,pear-music,cuenta-facil,pooprivals,reins}.html`, `/support/{infinity,pear-music,cuenta-facil,pooprivals}.html`, `/terms/{cuenta-facil,pooprivals}.html`, `/child-safety/pooprivals.html`, `/apps/cf/{privacy-policy,delete-account}.html`, `/app-ads.txt`, `/robots.txt`, `/sitemap.xml`, `/favicon.ico`, `/fonts/cuenta-facil/*` (used by the Cuenta Fácil pages).
+Extensionless variants (`/privacy/infinity`, `/apps/cf/delete-account`, …) currently answer 200 via GitHub Pages extension resolution and must keep doing so.
+App routes: `/` 200 today; `/reins`, `/about`, `/projects` 404 today → become real pages.
+
+## Specs
+
+- S1 — Static Astro build, zero JS by default; every indexable page ships full HTML content. Islands only with written justification (pixel hero canvas; tiny vanilla scripts for nav menu, theme toggle, code-block copy). No React runtime unless a page proves it needs it.
+- S2 — Visual identity preserved: current tokens, Geist typography, layout, light/dark theme with persisted choice, the "pixel-art app factory" hero (T7 of `odd/tasks/pixel-hero.md`) with pause control and `prefers-reduced-motion` still frame. Before/after screenshots at 360/768/1280 in EN/ES must match intent.
+- S3 — URL compatibility (user, verbatim): "deben seguir respondiendo 200 en la MISMA URL exacta (o redirección permanente justificada). Incluye un test que lo compruebe." Covers every URL in the inventory above, including extensionless variants.
+- S4 — i18n with URL-addressable locales, hreflang per page + `x-default`, per-locale unique title/description, `<html lang>` correct, language switcher links to the counterpart page. Strategy: **ES unprefixed at `/`, EN under `/en/`** (assumption to confirm at approval; rationale in Decisions).
+- S5 — SEO head on every indexable page: canonical (absolute, `https://endersonvizc.dev`, trailing slash), OG + Twitter (`summary_large_image`) with a 1200×630 `og:image`, one `h1`, JSON-LD `Person` + `WebSite` (+ `ProfilePage` on About if the checker allowlist is extended). Generated sitemap (indexable pages + legacy legal pages, hreflang alternates, no `lastmod`) and robots; non-production builds `noindex` + `Disallow: /`. 404 page is `noindex` and returns a real 404.
+- S6 — Cross-linking to product sites (e.g. `reins.endersonvizc.dev`) in visible links and JSON-LD only once the host resolves with 200; never link private repositories (Reins repo is private).
+- S7 — Performance: self-hosted fonts (Astro Fonts API, latin subset, `swap`, ≤ 2 families), images via `astro:assets` with width/height (LCP not lazy), framer-motion replaced by CSS (cross-document View Transitions + keyframes) gated by `prefers-reduced-motion: no-preference`. Budgets: Lighthouse perf ≥ 0.95 (median), a11y/BP/SEO = 1, LCP ≤ 2.5 s, TBT ≤ 200 ms, CLS ≤ 0.1, mobile and desktop.
+- S8 — Security: Astro hash-based CSP `<meta>` (no `unsafe-inline`/`unsafe-eval`), no third-party requests, no secrets. Header-level policy depends on hosting (see Decisions/H).
+- S9 — Quality gates: Biome lint, `astro check` typecheck, unit tests, html-validate, `seo-check` on `dist/`, Playwright + axe (WCAG 2.2 AA tags `wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`) at 360/1280 in light and dark, Lighthouse CI mobile + desktop, CI running them on PRs. Measured BEFORE (current production + current build) and AFTER.
+- S10 — Agent tooling: `AGENTS.md` (+ `CLAUDE.md` with `@AGENTS.md`) adapted from product-sites; `.agents/skills/` with vendored skills copied unmodified + `VENDORED.md`, project-owned skills adapted to this repo.
+- S11 — Content fidelity: all existing copy (both locales), product data, store links, legal pages migrated faithfully; no invented products, metrics, testimonials or legal text. Existing release assertions (Clari/Reins links, screenshot counts, product order, Reins icon) keep passing against the built HTML.
+- S12 — Hard limits (user, verbatim summary): no push, PR, merge, deploy, DNS/GitHub Pages/Cloudflare or secret changes without explicit approval; do not modify `/home/h4ck3rm4n/Proyectos/product-sites`; technical artifacts in English; commits conventional, no AI attribution or Co-Authored-By.
+- S13 — Phase 2 close: production build reviewed in a browser, EN and ES, mobile and desktop; iPhone 14 screenshots of the home sent to the user.
+
+## Decisions (proposed)
+
+- **Locale prefix (S4).** ES at `/`, EN at `/en/`. Why: `baseLocale` is `es`, `/` has been indexed with Spanish title/description, and the audience/legal context is Colombian; keeping ES at root avoids changing the language of the one URL with history. Tradeoff: differs from product-sites (EN root). Alternative (EN root, ES `/es/`) only if the user wants an English-first positioning. No automatic locale redirect (bad for crawlers); the switcher links to the counterpart page. Old `localStorage` locale preference is not honored by URL (EN visitors land on ES `/` once; the switcher fixes it).
+- **Trailing slash.** `trailingSlash: "always"`, `build.format: "directory"` for Astro pages. GitHub Pages 301s `/reins` → `/reins/` when `reins/index.html` exists (justified permanent redirect; today `/reins` is a 404). Legacy `.html` files are untouched and keep their exact URLs.
+- **Legacy pages.** Copied verbatim to `public/` (they are self-contained HTML with inline scripts/styles). Not rewritten in Astro in this feature (content fidelity, App Store/Play links). They are outside the Astro meta CSP; any header CSP must keep their inline scripts working.
+- **Reuse of `packages/seo` / `packages/config`: copy and adapt, not a dependency.** Why: private Bun/Turbo monorepo with `workspace:*` + `catalog:` versions, not published; `seo-check` uses a Bun shebang and `.ts` imports; the schema requires a product-oriented `app` field; JSON-LD allowlist lacks `ProfilePage`. Plan: vendor into `src/lib/seo/` and `scripts/seo-check/` with a provenance header (source path + product-sites commit SHA), relax `app` to optional, add `ProfilePage`, add `*.github.io` to forbidden URLs, run under Node 26 type stripping. `defineProductSite()` inlined as this repo's `astro.config.ts` (same settings). Tradeoff: drift from upstream; mitigated by the provenance header and a note in AGENTS.md.
+- **i18n source.** Keep `messages/{es,en}.json` as the single source (418 keys, preserves content fidelity and diffs); drop Paraglide; add a typed `createT`-style helper (key type from the JSON, `{param}` interpolation, fallback to default locale) + a parity unit test (same keys, same params in both locales).
+- **Styling.** Tailwind v4 via `@tailwindcss/vite` with `@theme inline` mapping the existing CSS variables (ground/ink/accent…); the existing 2.4k-line component CSS is ported as-is (split per component, scoped where safe) rather than rewritten into utilities — a rewrite risks design drift (S2) for no SEO gain. New code uses tokens/utilities. CSS budget (20 kB warning) measured; overruns documented, not silently cut.
+- **Motion.** framer-motion route fade → `@view-transition { navigation: auto }` + CSS fade inside `@media (prefers-reduced-motion: no-preference)`. Pixel hero → Astro component + vanilla TS controller (same scene modules, React hooks replaced by observers); LCP must be the `h1`, not the canvas; canvas reserves its box (no CLS).
+- **Fonts.** Astro Fonts API with `fontsource()`: Geist (variable weights in use) + Geist Mono 400/500, latin, `swap`, metric fallbacks.
+- **OG image.** No 1200×630 asset exists. Generate one from existing identity (name, statement, a still frame of the pixel hero) via a Playwright script screenshotting a `noindex` `/og/` page, committed as a static asset per locale. Not invented content: reuses existing copy.
+- **H — Hosting (no change without explicit approval).**
+
+  | | GitHub Pages (stay) | Cloudflare Workers Static Assets |
+  |---|---|---|
+  | DNS / risk | No change | DNS + new deploy pipeline + token secret |
+  | Headers | Cannot set headers: no `frame-ancestors`, no immutable caching (fixed `max-age=600`) | `_headers`: CSP header, COOP, Permissions-Policy, immutable `/_astro/*` |
+  | 404 / slash | Real 404 page; directory 301 to slash | `not_found_handling: 404-page`; `html_handling` |
+  | Legacy `.html` | Exact URLs + extensionless resolution work today | `force-trailing-slash` would **redirect** `/privacy/x.html` → `/privacy/x/` (breaks S3); needs `html_handling: "none"` + explicit extensionless redirects, or per-path rules — must be proven by the S3 test |
+  | Consistency | Different from product-sites | Same stack as product-sites, `wrangler dev` for e2e |
+
+  Recommendation: ship the migration on **GitHub Pages** (S3 guaranteed, zero DNS risk, meta CSP covers script/style), and evaluate Cloudflare as a separate follow-up feature that needs its own approval. Lighthouse BP/SEO are achievable on Pages.
+- **Toolchain.** Keep pnpm + Node (repo already uses them; Bun not required). Biome only (remove ESLint). Upgrade CI to Node 22+ with pinned pnpm.
+- **Subagents.** Per user (L2): Sonnet or Haiku depending on need — Sonnet for writers/verifier (porting pages, hero, SEO lib), Haiku for mechanical work (URL inventory checks, running Lighthouse/before-after measurements, screenshot collection).
+
+## Tasks
+
+Forecast: ~5–6k authored changed lines (much of it moved CSS/markup), so ~12–14 work-unit commits of ~400 lines. Route = inline unless a Writer trigger reason is named.
+
+- T0 — S9: BEFORE baseline: Lighthouse mobile+desktop on production `/` and current `vite preview`, screenshots 360/768/1280 light/dark, curl matrix of the URL inventory saved to `odd/evidence/before/`. Route: delegated (Haiku; mechanical, keeps parent context thin). Status: pending.
+- T1 — S1, S12: Astro skeleton on the branch: `astro.config.ts` (static, trailing slash, i18n, CSP, sitemap, fonts, Tailwind), Biome, tsconfig, remove Vite/React/Paraglide/ESLint deps once pages are ported (last). Route: inline. Status: pending.
+- T2 — S3: URL-compatibility test first (RED): `tests/url-compat.test.ts` asserts every inventory file exists in `dist/` byte-identical to `main`'s `public/` copy, and an e2e check (Playwright against a static server emulating GitHub Pages: 200 for exact + extensionless, 301 slash for app routes, 404 for unknown) + `scripts/check-live-urls.mjs` for post-deploy smoke. Route: inline. Risk: item 3 (public URLs). Status: pending.
+- T3 — S4, S11: i18n helper + messages parity test; layout (`BaseLayout`, nav with locale switcher as links, theme toggle script, footer, skip link). Route: inline. Status: pending.
+- T4 — S5, S6, S8: vendored+adapted SEO lib (`<Seo>`, `<JsonLd>`, builders, robots) and `seo-check` script with provenance + unit tests. Route: delegated writer (Sonnet) — Writer trigger (a): independent unit, disjoint surface, run in parallel with T5/T6. Status: pending.
+- T5 — S1, S2, S7: pixel hero as Astro component + vanilla controller, reduced motion, pause, theme sync, no CLS. Route: delegated writer (Sonnet) — Writer trigger (a). Status: pending.
+- T6 — S2, S11: pages Home, Projects, About, Reins (ES+EN) with ported CSS, `astro:assets` images, flow diagram/loop/timeline/toc/code-block as Astro + minimal scripts; port release assertions to built HTML. Route: inline (parent), parallel with T4/T5. Status: pending.
+- T7 — S5: OG image generation script + assets; JSON-LD wiring; 404 page; sitemap/robots via config; delete hand-written `public/sitemap.xml`/`robots.txt`/`404.html` redirect trick. Route: inline. Status: pending.
+- T8 — S7: fonts self-hosted, framer-motion → CSS view transitions, remove unused `bg*.jpg`, budgets check. Route: inline. Status: pending.
+- T9 — S9: Playwright + axe suite (adapted from `packages/testing` `siteSuite`), html-validate, Lighthouse CI configs mobile/desktop with the product-sites budgets. Route: inline. Status: pending.
+- T10 — S9, S12: CI workflow: quality → build+seo-check → e2e + lhci → deploy (deploy step unchanged target: GitHub Pages; `SITE_ENV=production` only there). Not pushed without approval. Route: inline. Risk: item 5 (CI/deploy). Status: pending.
+- T11 — S10: `AGENTS.md`, `CLAUDE.md`, `.agents/skills/` (vendored unmodified: seo, schema, accessibility, core-web-vitals, web-quality-audit, a11y-debugging, debug-optimize-lcp, chrome-devtools, frontend-design, web-design-guidelines + `VENDORED.md`; adapted: technical-seo-audit, web-design-review, lighthouse-audit, astro-landing-page→astro-personal-site; skipped: turborepo, new-product-generator, wrangler/cloudflare-*), README, reconcile `DESIGN.md` with real tokens (D9). Route: inline. Status: pending.
+- T12 — S9, S13: AFTER measurements vs T0, browser review of production build EN/ES mobile/desktop, iPhone 14 screenshots; independent verifier (Sonnet) for the Risk items 3 and 5 over the whole feature. Route: delegated verifier. Status: pending.
+
+## Delivery
+
+Branch `feat/astro-seo-migration`; one Conventional Commit per work unit (~400 lines; T2 and T10 isolated because they carry Risk items 3/5). Because `main` auto-deploys, nothing merges to `main` until the whole migration is green. Proposed PR strategy (on publish, only with approval): **feature-branch-chain** — slice PRs into `feat/astro-seo-migration`, then one final PR to `main`; alternative single PR with reviewable commits.
+
+## Risks
+
+- R1 URL breakage for store-linked legal pages → T2 test + live curl smoke after deploy; legal files copied byte-identical.
+- R2 Locale change: EN visitors relying on `localStorage` now land on ES `/` → visible switcher; hreflang lets Google serve `/en/` to English searchers.
+- R3 Design drift during CSS port → screenshot comparison before/after (T0/T12).
+- R4 Hash CSP vs inline theme bootstrap script and hero script → verify Astro hashes `is:inline` scripts; fallback external module.
+- R5 GitHub Pages cannot set headers (frame-ancestors, immutable cache) → documented limitation; Cloudflare follow-up.
+- R6 Vendored SEO code drifts from product-sites → provenance header.
+- R7 Lighthouse perf ≥ 0.95 on mobile with the animated canvas → start loop after idle/visibility, keep LCP on text.
+- R8 `reins.endersonvizc.dev` not live → cross-link gated (S6).
+
+## Log
+
+- L1 (2026-12-06, user, verbatim): "Objetivo: preparar (y, solo tras mi aprobación, ejecutar) la migración de este sitio personal (`endersonvizc.dev`, repo `EndersonPro/EndersonPro.github.io`, hoy Vite + React 19 + React Router + Paraglide + framer-motion, publicado en GitHub Pages) a **Astro estático, SEO-first**, aplicando las mismas técnicas, reglas y skills que usamos en el monorepo `/home/h4ck3rm4n/Proyectos/product-sites` (sitios de producto como `reins.endersonvizc.dev`)." Followed by Phase 1 (plan only: explore repo, read product-sites docs/packages/skills read-only, deliver this feature doc covering diagnosis, URL inventory + compatibility test, target architecture, packages reuse decision, hosting comparison, skills + AGENTS.md, quality gates with budgets perf ≥ 0.95, a11y/BP/SEO = 1, LCP ≤ 2.5 s, TBT ≤ 200 ms, CLS ≤ 0.1 and before/after, risks, ~400-line commits and PR strategy; then summarize, ask for approval and stop), Phase 2 (after approval: implement on `feat/astro-seo-migration`, conventional commits without AI attribution or Co-Authored-By, browser review of the production build EN/ES mobile/desktop, iPhone 14 home screenshots) and hard rules (no push/PR/merge/deploy/DNS/GitHub Pages/Cloudflare/secrets without explicit approval; no invented data; no private repo links (Reins is private); do not modify product-sites; technical artifacts in English, conversation in Spanish).
+- L2 (2026-12-06, user, verbatim): "Sub agentes con sonnet o haiku depende de la necesidad"
+- L3: Exploration: repo read directly; product-sites mapped by one read-only explorer + one parent spot check (`packages/config/src/define-product-site.ts:30-70`, `apps/reins/public/_headers`). product-sites is Bun + Turbo (not pnpm), Astro 7.4.14, Tailwind 4.3.5, Playwright 1.65.2, @lhci/cli 0.16.1, html-validate 11.25.0, Biome 2.6.10; Cloudflare Workers Static Assets with `force-trailing-slash` and `404-page`.
+- L4: Next step: user approval of this plan (and of the locale decision ES `/` + EN `/en/` and staying on GitHub Pages).
+- L5 (2026-12-06, user via parent thread, verbatim): "Sí. Empieza". Aprobación anticipada: cuando termines el feature doc, NO te detengas a pedir aprobación; muéstrame un resumen corto del plan y pasa directo a la Fase 2 (implementación en la rama `feat/astro-seo-migration`, commits por unidad). Si en el plan aparece una decisión genuinamente mía (p. ej. cambio de hosting/DNS o una URL que no se pueda conservar), elige la opción que no requiere tocar nada externo (seguir en GitHub Pages, conservar URLs) y anótala para que yo la revise. Siguen vigentes: sin push, PR, merge, deploy ni cambios de DNS/hosting/secretos."
+- L6: Phase 2 started. Decisions taken per L5, flagged for owner review: (a) hosting stays on GitHub Pages (no DNS/hosting change); (b) every inventory URL kept (no URL dropped); (c) locale strategy ES `/` + EN `/en/`.
