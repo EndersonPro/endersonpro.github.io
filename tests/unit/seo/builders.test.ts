@@ -4,6 +4,7 @@ import {
   breadcrumbJsonLd,
   personId,
   personJsonLd,
+  personNode,
   profilePageJsonLd,
   websiteId,
   websiteJsonLd,
@@ -85,7 +86,11 @@ describe("jsonld builders", () => {
     assert.equal(en["@type"], "ProfilePage");
     assert.equal(en.url, "https://endersonvizc.dev/en/about/");
     assert.equal(en.inLanguage, "en");
-    assert.deepEqual(en.mainEntity, { "@id": "https://endersonvizc.dev/#person" });
+    // Google requires mainEntity to be a typed Person/Organization on the page itself:
+    // a bare @id reference fails Search Console ("mainEntity" object type is not valid).
+    assert.deepEqual(en.mainEntity, personNode(config, "en"));
+    assert.equal((en.mainEntity as { "@type": string })["@type"], "Person");
+    assert.equal((en.mainEntity as { "@id": string })["@id"], "https://endersonvizc.dev/#person");
     assert.deepEqual(en.isPartOf, { "@id": "https://endersonvizc.dev/#website" });
   });
 
