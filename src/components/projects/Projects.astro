@@ -1,0 +1,107 @@
+---
+import { createT, type Locale, type MessageKey, localizedPath } from "../../i18n";
+import { products, tools } from "../../lib/portfolio-data";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = createT(locale);
+
+const clientWork: Array<{ title: string; description: MessageKey; url: string }> = [
+  {
+    title: "Melonn Drivers",
+    description: "projects_melonn_drivers_desc",
+    url: "https://play.google.com/store/apps/details?id=com.melonn.drivers",
+  },
+  { title: "Melonn Ops", description: "projects_melonn_ops_desc", url: "https://melonn.com/" },
+  {
+    title: "EstarBien Uninorte",
+    description: "projects_estarbien_desc",
+    url: "https://play.google.com/store/apps/details?id=co.edu.uninorte.estarbien.dev",
+  },
+  { title: "Solutoday", description: "projects_solutoday_desc", url: "https://solutoday.com/" },
+];
+
+type Row = {
+  title: string;
+  description: string;
+  meta: string;
+  links: Array<{ label: string; href?: string; to?: string }>;
+};
+
+const groups: Array<{ label: MessageKey; rows: Row[] }> = [
+  {
+    label: "projects_group_products",
+    rows: products.map(({ name, desc, stack, status, href, to, linkLabel, altLink }) => ({
+      title: name,
+      description: t(desc),
+      meta: `${t(status)} · ${stack.join(" · ")}`,
+      links: [
+        ...(linkLabel ? [{ label: t(linkLabel), href, to }] : []),
+        ...(altLink ? [{ label: t(altLink.label), href: altLink.href }] : []),
+      ],
+    })),
+  },
+  {
+    label: "projects_group_tools",
+    rows: tools.map(({ name, desc, stack, href }) => ({
+      title: name,
+      description: t(desc),
+      meta: stack,
+      links: [{ label: t("projects_link_repo"), href }],
+    })),
+  },
+  {
+    label: "projects_group_client",
+    rows: clientWork.map(({ title, description, url }) => ({
+      title,
+      description: t(description),
+      meta: "Flutter",
+      links: [{ label: t("projects_link_project"), href: url }],
+    })),
+  },
+];
+---
+
+<div class="page-wrap projects">
+  <header class="page-head">
+    <span class="eyebrow">{t("projects_eyebrow")}</span>
+    <h1 class="sec-title">{t("projects_title")}</h1>
+    <p class="sec-lede">{t("projects_lead")}</p>
+  </header>
+
+  {
+    groups.map(({ label, rows }) => (
+      <section class="pgroup">
+        <h2 class="pgroup__label">{t(label)}</h2>
+        <ol class="prows">
+          {rows.map(({ title, description, meta, links }, index) => (
+            <li class="prow">
+              <span class="prow__no">{String(index + 1).padStart(2, "0")}</span>
+              <h3 class="prow__title" translate="no">
+                {title}
+              </h3>
+              <div class="prow__body">
+                <p>{description}</p>
+                <span class="prow__meta">{meta}</span>
+              </div>
+              <div class="prow__link">
+                {links.map((link) =>
+                  link.to ? (
+                    <a href={localizedPath(link.to, locale)}>{link.label} →</a>
+                  ) : (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      {link.label} ↗
+                    </a>
+                  ),
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>

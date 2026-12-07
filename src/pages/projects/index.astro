@@ -1,0 +1,26 @@
+---
+import Projects from "../../components/projects/Projects.astro";
+import { createT } from "../../i18n";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { breadcrumbJsonLd } from "../../lib/seo/jsonld";
+
+const locale = "es";
+const t = createT(locale);
+const title = `${t("projects_title")} | Enderson Vizcaino`;
+---
+
+<BaseLayout
+  locale={locale}
+  path="/projects/"
+  title={title}
+  description={t("projects_lead")}
+  jsonLd={breadcrumbJsonLd(
+    [
+      { name: t("nav_home"), path: "/" },
+      { name: t("projects_title"), path: "/projects/" },
+    ],
+    locale,
+  )}
+>
+  <Projects locale={locale} />
+</BaseLayout>

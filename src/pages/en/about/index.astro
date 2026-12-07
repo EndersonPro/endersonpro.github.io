@@ -1,0 +1,30 @@
+---
+import About from "../../../components/about/About.astro";
+import { createT } from "../../../i18n";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { breadcrumbJsonLd, profilePageJsonLd } from "../../../lib/seo/jsonld";
+
+const locale = "en";
+const t = createT(locale);
+const title = `${t("about_sidebar_heading")} | Enderson Vizcaino`;
+---
+
+<BaseLayout
+  locale={locale}
+  path="/about/"
+  title={title}
+  description={t("home_hero_intro")}
+  ogType="profile"
+  jsonLd={[
+    profilePageJsonLd(locale),
+    breadcrumbJsonLd(
+      [
+        { name: t("nav_home"), path: "/" },
+        { name: t("about_sidebar_heading"), path: "/about/" },
+      ],
+      locale,
+    ),
+  ]}
+>
+  <About locale={locale} />
+</BaseLayout>

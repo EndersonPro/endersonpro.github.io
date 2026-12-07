@@ -1,9 +1,19 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import Home from "../components/home/Home.astro";
 import { createT } from "../i18n";
-const t = createT("es");
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { personJsonLd, websiteJsonLd } from "../lib/seo/jsonld";
+
+const locale = "es";
+const t = createT(locale);
 ---
 
-<BaseLayout locale="es" path="/" title={t("meta_title")} description={t("meta_description")}>
-  <h1>{t("meta_title")}</h1>
+<BaseLayout
+  locale={locale}
+  path="/"
+  title={t("meta_title")}
+  description={t("meta_description")}
+  jsonLd={[websiteJsonLd(locale), personJsonLd(locale)]}
+>
+  <Home locale={locale} />
 </BaseLayout>
