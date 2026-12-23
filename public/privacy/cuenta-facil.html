@@ -81,7 +81,7 @@ const policyCopy = {
 		pageLabel: "Privacy policy",
 		title: "Clari Privacy Policy",
 		intro: "Clari (formerly Cuenta Fácil) helps you record personal and shared expenses, organize groups and keep payment records. This policy explains what the app collects, why, who processes it and the choices you have. It applies to the Clari apps for Android, iOS and web, developed by Enderson Vizcaino.",
-		updated: "Last updated: 20 November 2026",
+		updated: "Last updated: 22 December 2026",
 		sections: [
 			{
 				title: "Information you provide",
@@ -117,13 +117,15 @@ const policyCopy = {
 					"Notifications are optional. The app asks for your device's permission only after you save your first expense with a group or when you turn notifications on in Profile > Notifications, never when it first opens. If you refuse, nothing below happens and the rest of the app keeps working. In Profile > Notifications you can switch each category on or off: new expenses, payments, settle requests, debt reminders and recurring expense reminders.",
 					"Push notifications are sent only to group members who have an account and are on the expense in question. They show the name of the person who acted, the expense title, an amount and the group name. The app notifies you when you are added to a new expense, when someone records a payment to you, when someone asks you to mark an expense as settled, and when a creditor sends you a debt reminder. Only the creditor side of an expense can send a debt reminder, and at most one per person and expense every 24 hours. No push is sent to people without an account; for them the app only offers to share the message yourself.",
 					"To send these notifications our servers store, for each of your devices, a push token, the platform and the app language, and, for your account, your switches for the categories above. The token is removed when you sign out of that device and when you delete your account, and tokens that the push delivery service reports as invalid are removed too. A push service provider delivers the notifications to your device.",
-					"Reminders for your own recurring expenses are local notifications: the app schedules them on your device with only the expense title and amount, and they are never sent to our servers or to anyone else. They are cancelled when you stop the expense, turn the category off or sign out.",
+					"Reminders for your own recurring expenses with a fixed amount are local notifications: the app schedules them on your device with only the expense title and amount. They are cancelled when you stop the expense, turn the category off or sign out.",
+					"When a recurring expense has an amount that changes each time, our servers send its creator a push notification that asks how much it was. They also send one when a recurring expense stops repeating. These notifications show the expense title and, if it belongs to a group, the group name.",
 				],
 			},
 			{
 				title: "AI-assisted expense drafts",
 				paragraphs: [
-					"When you write or dictate an expense in the composer, the app first tries to understand it on your device. If that is not enough, the app sends the text you wrote, your language, a currency hint, today's date and the names of the people you mentioned to our servers, which forward the request to an artificial intelligence provider to propose a draft. You review and confirm the draft before anything is saved.",
+					"Clari can use artificial intelligence to understand the expenses you write or dictate. It uses Gemini, a Google service. From version 1.5.0, the app asks for your permission before it sends anything to it for the first time. If you say no, drafts are made only on your phone. You can change your answer at any time in Profile > AI drafts.",
+					"Simple expenses are read on your device. For the rest, if you gave permission, the app sends our servers, which forward it to Gemini: the message you wrote or dictated, the draft on screen, your earlier messages about that same expense, the names of the people you mention or tag and of the members of the group, your language, the currency and today's date. You review and confirm the draft before the expense is saved.",
 					"Receipt photos and the text recognized from them are not part of this request. Usage of this feature may be limited; when the limit is reached, the app creates the draft on your phone instead.",
 				],
 			},
@@ -154,7 +156,7 @@ const policyCopy = {
 					"Configuration delivery: delivers app settings.",
 					"Push notification delivery: delivers notifications to your device, only if you turned them on, as described in the Notifications section.",
 					"An error reporting service: collects crash reports and diagnostics unless you turned them off, as described above.",
-					"An artificial intelligence provider: AI-assisted drafts, as described above.",
+					"Google (Gemini), an artificial intelligence provider: AI-assisted drafts, only with your permission, as described above.",
 					"An analytics service: anonymous usage statistics, unless you turned them off, as described above.",
 					"A subscription management service: records your purchases and subscription status, linked to your account identifier, as described in the Purchases section.",
 				],
@@ -222,7 +224,7 @@ const policyCopy = {
 		pageLabel: "Política de privacidad",
 		title: "Política de privacidad de Clari",
 		intro: "Clari (antes Cuenta Fácil) te ayuda a registrar gastos personales y compartidos, organizar grupos y llevar el registro de pagos. Esta política explica qué recopila la app, para qué, quién lo procesa y qué opciones tienes. Aplica a las apps de Clari para Android, iOS y web, desarrolladas por Enderson Vizcaino.",
-		updated: "Última actualización: 20 de noviembre de 2026",
+		updated: "Última actualización: 22 de diciembre de 2026",
 		sections: [
 			{
 				title: "Información que proporcionas",
@@ -258,13 +260,15 @@ const policyCopy = {
 					"Las notificaciones son opcionales. La app solicita el permiso de tu dispositivo solo después de que guardes tu primer gasto con un grupo o cuando actives las notificaciones en Perfil > Notificaciones, nunca al abrirse por primera vez. Si lo rechazas, no ocurre nada de lo descrito aquí y el resto de la app sigue funcionando. En Perfil > Notificaciones puedes activar o desactivar cada categoría: gastos nuevos, pagos, solicitudes de saldar, recordatorios de deuda y recordatorios de gastos recurrentes.",
 					"Las notificaciones push se envían solo a miembros de un grupo que tienen cuenta y participan en el gasto correspondiente. Muestran el nombre de la persona que realizó la acción, el título del gasto, un monto y el nombre del grupo. La app te avisa cuando te agregan a un gasto nuevo, cuando alguien registra un pago a tu favor, cuando alguien te pide marcar un gasto como saldado y cuando un acreedor te envía un recordatorio de deuda. Solo el lado acreedor de un gasto puede enviar un recordatorio de deuda, y como máximo uno por persona y gasto cada 24 horas. No se envía ninguna notificación push a personas sin cuenta; para ellas la app solo ofrece compartir el mensaje tú mismo.",
 					"Para enviar estas notificaciones nuestros servidores guardan, por cada uno de tus dispositivos, un token de notificaciones, la plataforma y el idioma de la app y, por tu cuenta, tus ajustes de las categorías anteriores. El token se elimina cuando cierras sesión en ese dispositivo y cuando eliminas tu cuenta, y también se eliminan los tokens que el servicio de entrega de notificaciones reporta como inválidos. Un proveedor de servicio de notificaciones push las entrega a tu dispositivo.",
-					"Los recordatorios de tus propios gastos recurrentes son notificaciones locales: la app las programa en tu dispositivo solo con el título y el monto del gasto, y nunca se envían a nuestros servidores ni a otras personas. Se cancelan cuando detienes el gasto, desactivas la categoría o cierras sesión.",
+					"Los recordatorios de tus propios gastos recurrentes con monto fijo son notificaciones locales: la app las programa en tu dispositivo solo con el título y el monto del gasto. Se cancelan cuando detienes el gasto, desactivas la categoría o cierras sesión.",
+					"Cuando un gasto recurrente tiene un monto que cambia cada vez, nuestros servidores le envían a quien lo creó una notificación push que pregunta cuánto fue. También envían una cuando un gasto recurrente deja de repetirse. Estas notificaciones muestran el título del gasto y, si es de un grupo, el nombre del grupo.",
 				],
 			},
 			{
 				title: "Borradores de gastos asistidos por IA",
 				paragraphs: [
-					"Cuando escribes o dictas un gasto en el compositor, la app primero intenta entenderlo en tu dispositivo. Si no es suficiente, la app envía el texto que escribiste, tu idioma, una pista de moneda, la fecha de hoy y los nombres de las personas que mencionaste a nuestros servidores, que reenvían la solicitud a un proveedor de inteligencia artificial para proponer un borrador. Tú revisas y confirmas el borrador antes de que se guarde algo.",
+					"Clari puede usar inteligencia artificial para entender los gastos que escribes o dictas. Usa Gemini, un servicio de Google. Desde la versión 1.5.0, la app te pide permiso antes de enviarle algo por primera vez. Si dices que no, los borradores se arman solo en tu teléfono. Puedes cambiar tu respuesta cuando quieras en Perfil > Borradores con IA.",
+					"Los gastos sencillos se leen en tu dispositivo. Para los demás, si diste permiso, la app envía a nuestros servidores, que lo reenvían a Gemini: el mensaje que escribiste o dictaste, el borrador en pantalla, tus mensajes anteriores sobre ese mismo gasto, los nombres de las personas que mencionas o etiquetas y de los miembros del grupo, tu idioma, la moneda y la fecha de hoy. Tú revisas y confirmas el borrador antes de que se guarde el gasto.",
 					"Las fotos de recibos y el texto reconocido de ellas no forman parte de esta solicitud. El uso de esta función puede estar limitado; cuando se alcanza el límite, la app crea el borrador en tu teléfono.",
 				],
 			},
@@ -295,7 +299,7 @@ const policyCopy = {
 					"Entrega de configuración: entrega ajustes de la app.",
 					"Entrega de notificaciones push: entrega las notificaciones a tu dispositivo, solo si las activaste, como se describe en la sección Notificaciones.",
 					"Un servicio de reportes de errores: recopila informes de fallos y diagnósticos salvo que los hayas desactivado, como se describe arriba.",
-					"Un proveedor de inteligencia artificial: borradores asistidos por IA, como se describe arriba.",
+					"Google (Gemini), un proveedor de inteligencia artificial: borradores asistidos por IA, solo con tu permiso, como se describe arriba.",
 					"Un servicio de analítica: estadísticas de uso anónimas, salvo que las hayas desactivado, como se describe arriba.",
 					"Un servicio de gestión de suscripciones: registra tus compras y el estado de tu suscripción, vinculados al identificador de tu cuenta, como se describe en la sección Compras.",
 				],
